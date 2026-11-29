@@ -848,6 +848,10 @@ button.bz-list__main:hover b {
   .bz-pagehead h1 {
     font-size: 28px;
   }
+  .bz-pagehead__actions {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
   .bz-step__text small {
     display: none;
   }

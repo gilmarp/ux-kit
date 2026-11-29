@@ -1627,3 +1627,70 @@ code {
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 16px;
 }
+
+/* ---------- celular: topo e cartão da malha ---------- */
+@media (max-width: 720px) {
+  .app-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+  .app-left {
+    gap: 10px;
+    min-width: 0;
+  }
+  .app-user {
+    gap: 8px;
+  }
+  .app-top .bz-tabs {
+    justify-self: stretch;
+    scrollbar-width: none;
+  }
+  /* os painéis da malha saem de cima do globo e ficam um embaixo do outro */
+  .net {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+    padding: 18px;
+    overflow: hidden;
+  }
+  .net > *:not(.bz-globe) {
+    position: static;
+  }
+  .net .bz-globe {
+    position: relative;
+    inset: auto;
+    order: 2;
+    height: 300px;
+    margin: 0 -18px;
+  }
+  .net__head {
+    order: 0;
+    gap: 10px;
+  }
+  .net__status {
+    flex: none;
+    white-space: nowrap;
+  }
+  .net__load {
+    order: 1;
+    width: auto;
+  }
+  .net__flight {
+    order: 3;
+    width: auto;
+  }
+  .net__foot {
+    order: 4;
+    justify-items: start;
+  }
+}
+@media (max-width: 420px) {
+  /* o botão do UX Kit fica só com o ícone */
+  .app-left .bz-btn {
+    width: 36px;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+  }
+}
