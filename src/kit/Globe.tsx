@@ -1,6 +1,15 @@
 import { useEffect, useRef } from 'react'
 
-export type GlobePoint = { id: string; lat: number; lon: number; kind?: 'hub' | 'dest' | 'delay' }
+export type GlobePoint = {
+  id: string
+  lat: number
+  lon: number
+  kind?: 'hub' | 'dest' | 'delay'
+  /** Texto ao lado do ponto. Sem ele aparece o `id`. */
+  label?: string
+  /** Lado do texto na vista de horizonte. O padrão é 'right'. */
+  labelSide?: 'left' | 'right'
+}
 export type GlobeRoute = { from: string; to: string; status?: 'normal' | 'delay' | 'focus'; label?: string; progress?: number }
 
 type Props = {
@@ -8,8 +17,17 @@ type Props = {
   routes: GlobeRoute[]
   /** centro inicial da vista */
   center?: { lat: number; lon: number }
-  /** posição do globo dentro do cartão, de 0 a 1 */
+  /** posição do globo dentro do cartão, de 0 a 1. Não vale na vista de horizonte. */
   anchor?: { x: number; y: number }
+  /**
+   * 'globe' mostra o planeta inteiro e deixa arrastar. 'horizon' mostra só a calota de cima, com a curva
+   * do horizonte, sobre fundo claro ou escuro. Nela as rotas são pontilhadas, com uma luz que corre até o destino.
+   */
+  view?: 'globe' | 'horizon'
+  /** Pontos de terra do app, em pares latitude, longitude. Sem isto o kit usa um contorno simples. */
+  land?: readonly number[]
+  /** Na vista de horizonte, esmaece as laterais e a base. */
+  fade?: boolean
 }
 
 /* Contornos bem simples dos continentes, em [lon, lat]. Servem só para saber onde pintar os pontos. */
@@ -57,7 +75,8 @@ function landDots() {
 }
 
 /** Globo pontilhado em canvas, com rotas em arco e aviões. Arraste para girar. */
-export function Globe({ points, routes, center = { lat: 8, lon: -38 }, anchor = { x: 0.62, y: 0.54 } }: Props) {
+export function Globe({ points, routes, center = { lat: 8, lon: -38 }, anchor = { x: 0.62, y: 0.54 }, view = 'globe', land, fade }: Props) {
+  const horizon = view === 'horizon'
   const wrap = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
 
@@ -65,7 +84,11 @@ export function Globe({ points, routes, center = { lat: 8, lon: -38 }, anchor = 
     const el = wrap.current!
     const cv = canvas.current!
     const ctx = cv.getContext('2d')!
-    const dots = landDots()
+    let dots = landDots()
+    if (land) {
+      dots = []
+      for (let i = 0; i + 1 < land.length; i += 2) dots.push(vec(land[i], land[i + 1]))
+    }
     const byId = new Map(points.map((p) => [p.id, p]))
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -106,6 +129,10 @@ export function Globe({ points, routes, center = { lat: 8, lon: -38 }, anchor = 
         return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`
       }
       return {
+        c50: rgb('--bz-primary-50', '#f0f9f7'),
+        c100: rgb('--bz-primary-100', '#e0f4ef'),
+        c400: rgb('--bz-primary-400', '#5cc4b2'),
+        c500: rgb('--bz-primary-500', '#2ba695'),
         c200: rgb('--bz-primary-200', '#c1eae0'),
         c300: rgb('--bz-primary-300', '#93dacb'),
         c600: rgb('--bz-primary-600', '#1a8a7e'),
@@ -117,12 +144,158 @@ export function Globe({ points, routes, center = { lat: 8, lon: -38 }, anchor = 
     let pal = readPal()
     let palAt = 0
 
+    /* Vista de horizonte: o planeta é maior que a área e o centro fica embaixo dela. */
+    const drawHorizon = (t: number) => {
+      const dark = document.documentElement.dataset.bzMode === 'dark'
+      const c = dark
+        ? {
+            air: pal.c300, airAlpha: 0.34,
+            body: [`rgba(${pal.c400},.24)`, `rgba(${pal.c800},.3)`, `rgba(${pal.c900},.62)`],
+            edge: `rgba(${pal.c200},.5)`,
+            land: '255,255,255', landBase: 0.1, landGain: 0.3,
+            route: `rgba(${pal.c100},.85)`, light: '255,255,255',
+            ring: pal.c200, halo: `rgba(${pal.c300},.45)`, point: '#fff',
+            text: 'rgba(255,255,255,.95)', textEdge: `rgba(${pal.c900},.9)`,
+            hub: '241,192,79',
+          }
+        : {
+            air: pal.c600, airAlpha: 0.2,
+            body: [`rgba(${pal.c50},.95)`, `rgba(${pal.c100},.9)`, `rgba(${pal.c200},.85)`],
+            edge: `rgba(${pal.c600},.45)`,
+            land: pal.c800, landBase: 0.16, landGain: 0.5,
+            route: `rgba(${pal.c600},.85)`, light: pal.c500,
+            ring: pal.c600, halo: `rgba(${pal.c400},.4)`, point: `rgb(${pal.c600})`,
+            text: `rgba(${pal.ink},.95)`, textEdge: 'rgba(255,255,255,.92)',
+            hub: '227,162,26',
+          }
+      const R = Math.max(h * 0.8, w * 0.74)
+      const cx = w / 2
+      // baixo o bastante para o brilho em cima do horizonte caber inteiro
+      const cy = R * 1.1 + 6
+      const Y = yaw + (still ? 0 : Math.sin((t / 26) * Math.PI * 2) * 5)
+      const pr = (v: V3): V3 => {
+        const r = rot(v, Y, pitch)
+        return [cx + r[0] * R, cy - r[1] * R, r[2]]
+      }
+
+      ctx.clearRect(0, 0, w, h)
+
+      const air = ctx.createRadialGradient(cx, cy, R * 0.97, cx, cy, R * 1.09)
+      air.addColorStop(0, `rgba(${c.air},${c.airAlpha})`)
+      air.addColorStop(1, `rgba(${c.air},0)`)
+      ctx.fillStyle = air
+      ctx.beginPath()
+      ctx.arc(cx, cy, R * 1.09, 0, Math.PI * 2)
+      ctx.fill()
+
+      const body = ctx.createRadialGradient(cx, cy - R * 0.55, R * 0.1, cx, cy, R)
+      body.addColorStop(0, c.body[0])
+      body.addColorStop(0.7, c.body[1])
+      body.addColorStop(1, c.body[2])
+      ctx.fillStyle = body
+      ctx.beginPath()
+      ctx.arc(cx, cy, R, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.strokeStyle = c.edge
+      ctx.lineWidth = 1.2
+      ctx.stroke()
+
+      // terra: os pontos diminuem e clareiam perto da borda
+      const dot = Math.max(1.1, R * 0.0042)
+      for (const d of dots) {
+        const [x, y, z] = pr(d)
+        if (z <= 0.03 || x < -4 || x > w + 4 || y < -4 || y > h + 4) continue
+        ctx.fillStyle = `rgba(${c.land},${c.landBase + c.landGain * z})`
+        ctx.beginPath()
+        ctx.arc(x, y, dot * (0.45 + 0.55 * z), 0, Math.PI * 2)
+        ctx.fill()
+      }
+
+      // rotas pontilhadas, cada uma com uma luz de cauda indo até o destino
+      routes.forEach((r, index) => {
+        const a = byId.get(r.from)
+        const b = byId.get(r.to)
+        if (!a || !b) return
+        const va = vec(a.lat, a.lon)
+        const vb = vec(b.lat, b.lon)
+        const om = Math.acos(Math.max(-1, Math.min(1, va[0] * vb[0] + va[1] * vb[1] + va[2] * vb[2])))
+        if (om < 1e-6) return
+        const lift = 0.06 + om * 0.42
+        const N = 48
+        const path: V3[] = []
+        for (let i = 0; i <= N; i++) {
+          const k = i / N
+          const s0 = Math.sin((1 - k) * om) / Math.sin(om)
+          const s1 = Math.sin(k * om) / Math.sin(om)
+          const m = 1 + Math.sin(Math.PI * k) * lift
+          path.push(pr([(va[0] * s0 + vb[0] * s1) * m, (va[1] * s0 + vb[1] * s1) * m, (va[2] * s0 + vb[2] * s1) * m]))
+        }
+        ctx.lineCap = 'round'
+        ctx.lineWidth = 2
+        ctx.strokeStyle = c.route
+        ctx.setLineDash([1, 6])
+        ctx.beginPath()
+        path.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)))
+        ctx.stroke()
+        ctx.setLineDash([])
+
+        const k = still ? r.progress ?? 0.5 : (t / 5.5 + index * 0.23) % 1
+        const head = Math.floor(k * N)
+        const tail = 9
+        for (let i = 0; i <= tail; i++) {
+          const p = path[Math.max(0, head - i)]
+          ctx.fillStyle = `rgba(${c.light},${0.95 * (1 - i / (tail + 1))})`
+          ctx.beginPath()
+          ctx.arc(p[0], p[1], 2.6 * (1 - i / (tail + 3)), 0, Math.PI * 2)
+          ctx.fill()
+        }
+      })
+
+      // pontos: um anel que cresce e some; o hub é maior e âmbar
+      points.forEach((p, index) => {
+        const [x, y, z] = pr(vec(p.lat, p.lon))
+        if (z <= 0) return
+        const hub = p.kind === 'hub'
+        const beat = still ? 0 : (t / (hub ? 2.4 : 3.2) + index * 0.31) % 1
+        ctx.strokeStyle = `rgba(${hub ? c.hub : c.ring},${(hub ? 0.85 : 0.8) * (1 - beat)})`
+        ctx.lineWidth = hub ? 2 : 1.5
+        ctx.beginPath()
+        ctx.arc(x, y, (hub ? 8 : 5) + beat * (hub ? 22 : 16), 0, Math.PI * 2)
+        ctx.stroke()
+        ctx.fillStyle = hub ? `rgba(${c.hub},.35)` : c.halo
+        ctx.beginPath()
+        ctx.arc(x, y, hub ? 12 : 7.5, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.fillStyle = hub ? `rgb(${c.hub})` : p.kind === 'delay' ? '#ef7f68' : c.point
+        ctx.beginPath()
+        ctx.arc(x, y, hub ? 6 : 3.8, 0, Math.PI * 2)
+        ctx.fill()
+
+        const left = p.labelSide === 'left'
+        const gap = hub ? 18 : 13
+        ctx.font = `700 ${hub ? 15 : 12.5}px Urbanist Variable, Urbanist, sans-serif`
+        ctx.textBaseline = 'middle'
+        ctx.textAlign = left ? 'right' : 'left'
+        ctx.lineJoin = 'round'
+        ctx.lineWidth = 4
+        ctx.strokeStyle = c.textEdge
+        ctx.strokeText(p.label ?? p.id, x + (left ? -gap : gap), y)
+        ctx.fillStyle = c.text
+        ctx.fillText(p.label ?? p.id, x + (left ? -gap : gap), y)
+      })
+    }
+
     const draw = (now: number) => {
       if (now - palAt > 400) {
         pal = readPal()
         palAt = now
       }
       const t = (now - t0) / 1000
+      if (horizon) {
+        drawHorizon(t)
+        if (!still) raf = requestAnimationFrame(draw)
+        return
+      }
       const sway = still || drag ? 0 : Math.sin(t / 7) * 9
       const Y = yaw + sway
       const P = pitch
@@ -286,9 +459,11 @@ export function Globe({ points, routes, center = { lat: 8, lon: -38 }, anchor = 
     }
 
     const redraw = () => {
+      palAt = 0
       if (still) draw(performance.now())
     }
     const down = (e: PointerEvent) => {
+      if (horizon) return
       drag = { x: e.clientX, y: e.clientY, yaw, pitch }
       el.setPointerCapture(e.pointerId)
     }
@@ -309,7 +484,7 @@ export function Globe({ points, routes, center = { lat: 8, lon: -38 }, anchor = 
     ro.observe(el)
     // redesenha quando o tema da página muda
     const mo = new MutationObserver(redraw)
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-bz-theme'] })
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-bz-theme', 'data-bz-mode'] })
     resize()
     el.addEventListener('pointerdown', down)
     el.addEventListener('pointermove', move)
@@ -326,10 +501,15 @@ export function Globe({ points, routes, center = { lat: 8, lon: -38 }, anchor = 
       el.removeEventListener('pointerup', up)
       el.removeEventListener('pointercancel', up)
     }
-  }, [points, routes, center.lat, center.lon, anchor.x, anchor.y])
+  }, [points, routes, center.lat, center.lon, anchor.x, anchor.y, horizon, land])
 
   return (
-    <div className="bz-globe" ref={wrap} aria-label="Globo com as rotas da malha. Arraste para girar.">
+    <div
+      className={horizon ? `bz-globe bz-globe--horizon${fade ? ' bz-globe--fade' : ''}` : 'bz-globe'}
+      ref={wrap}
+      aria-label={horizon ? undefined : 'Globo com as rotas da malha. Arraste para girar.'}
+      aria-hidden={horizon || undefined}
+    >
       <canvas ref={canvas} />
     </div>
   )

@@ -50,6 +50,7 @@ src/
     display.tsx       Table, StatCard, List, Timeline, Alert, Spinner, Skeleton,
                       EmptyState, AvatarGroup, Divider, Kbd
     form.ts           useForm e as regras required, minLength, email e rules
+    help.tsx          HelpDrawer, HelpTerms, HelpTopics e HelpExample
     charts.tsx        AreaChart, BarChart, StackedBarChart, SkylineChart, Donut, Sparkline, Gauge, HeatGrid,
                       RouteBars, SeatMap, Barcode
     Globe.tsx         globo pontilhado em canvas, com rotas e aviões
@@ -120,6 +121,45 @@ const form = useForm({
 
 Na `Table`, a prop `expand={(linha) => ...}` põe uma seta em cada linha que abre os detalhes embaixo dela.
 
+## Ajuda de tela
+
+`HelpDrawer` é o botão redondo de interrogação que abre uma gaveta ao lado com a explicação da tela. As seções abrem e fecham, e a primeira já vem aberta.
+
+```tsx
+import { HelpDrawer, HelpTerms, HelpTopics, HelpExample, Badge } from './kit'
+
+<HelpDrawer
+  title="Como ler a tela de voos"
+  subtitle="O que cada parte mostra"
+  sections={[
+    { id: 'colunas', title: 'Colunas', content: <HelpTerms items={[{ term: 'Ocupação', text: 'Assentos vendidos sobre o total.' }]} /> },
+    { id: 'estados', title: 'Estados', content: <HelpExample badge={<Badge tone="coral">Atrasado</Badge>}>Mais de 15 minutos depois do planejado.</HelpExample> },
+    { id: 'dicas', title: 'Dicas', content: <HelpTopics items={['Clique em uma linha para ver os detalhes.']} /> },
+  ]}
+/>
+```
+
+O texto da dica do botão vem do idioma do kit (`helpScreen`) ou da prop `label`. O que for passado como `children` aparece antes das seções.
+
+## Globo com vista de horizonte
+
+```tsx
+<Globe view="horizon" fade points={pontos} routes={rotas} center={{ lat: 16, lon: -94 }} land={PONTOS_DE_TERRA} />
+```
+
+Com `view="horizon"` o planeta fica maior que a área e só a calota de cima aparece, com a curva do horizonte. Serve em fundo claro e escuro, e as cores seguem o tema. O ponto com `kind: 'hub'` sai maior e em âmbar; `label` e `labelSide` controlam o texto de cada ponto. As rotas são pontilhadas, com uma luz que corre de `from` até `to`. Os pontos precisam ficar ao norte do `center` para aparecer (uns 20 a 40 graus, conforme a proporção da área). `land` recebe os pontos de terra do app em pares latitude, longitude; sem ele o kit usa um contorno simples. `fade` esmaece as laterais e a base. Nessa vista não dá para arrastar, e `anchor` e o `status` das rotas não valem.
+
+## Dica que não sai da janela
+
+A dica dos gráficos do kit já fica dentro da janela. Para a dica de outra biblioteca, use o mesmo hook:
+
+```tsx
+const ref = useKeepOnScreen()
+<div ref={ref} className="minha-dica">...</div>
+```
+
+Ele mede a caixinha a cada desenho e empurra com `translate`, com 8px de folga. Desligue a animação da dica na biblioteca, senão a medida pega a posição no meio do caminho.
+
 ## Barra presa no topo
 
 `StickyBar` é uma versão curta do cabeçalho que desliza para dentro quando a página rola. O marco é um elemento vazio logo depois do cabeçalho normal.
@@ -154,8 +194,8 @@ npm run pack:kit        # gera releases/brisa-ux-kit-<versão>.tgz
 No outro projeto:
 
 ```bash
-mkdir -p vendor && cp /caminho/para/ux-kit/releases/brisa-ux-kit-0.3.5.tgz vendor/
-npm i ./vendor/brisa-ux-kit-0.3.5.tgz
+mkdir -p vendor && cp /caminho/para/ux-kit/releases/brisa-ux-kit-0.3.6.tgz vendor/
+npm i ./vendor/brisa-ux-kit-0.3.6.tgz
 npm i react react-dom lucide-react   # se o projeto ainda não tiver
 ```
 
@@ -173,7 +213,7 @@ import { Card, FlipCounter, Button } from '@brisa/ux-kit'
 
 O `style.css` já traz a fonte Urbanist. O pacote funciona no Next (o arquivo começa com `'use client'`).
 
-Para lançar uma versão nova: mude `version` no `package.json`, faça o commit, crie a tag (`git tag v0.3.6`) e rode `npm run pack:kit`. No outro projeto, copie o arquivo novo para `vendor`, apague o antigo e instale de novo.
+Para lançar uma versão nova: mude `version` no `package.json`, faça o commit, crie a tag (`git tag v0.3.7`) e rode `npm run pack:kit`. No outro projeto, copie o arquivo novo para `vendor`, apague o antigo e instale de novo.
 
 Correção achada no outro projeto é feita aqui, no kit, e chega lá na versão seguinte. O pacote instalado não deve ser editado.
 

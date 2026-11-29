@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Button, CommandPalette, ConfirmProvider, DatePicker, Drawer, Menu, Modal, Popover, ToastProvider, Tooltip, useConfirm, useHotkey, useToast, type Command } from '..'
+import { Button, CommandPalette, ConfirmProvider, DatePicker, Drawer, HelpDrawer, HelpTerms, HelpTopics, Menu, Modal, Popover, ToastProvider, Tooltip, useConfirm, useHotkey, useToast, type Command } from '..'
 
 function ModalDemo({ size }: { size?: 'full' }) {
   const [open, setOpen] = useState(false)
@@ -268,5 +268,28 @@ describe('Popup dentro de popup', () => {
     // clicar fora fecha tudo
     await user.click(document.body)
     expect(screen.queryByRole('button', { name: /^De:/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('HelpDrawer', () => {
+  it('abre a gaveta com a primeira seção aberta', async () => {
+    const user = userEvent.setup()
+    render(
+      <HelpDrawer
+        title="Como ler"
+        sections={[
+          { id: 'a', title: 'Colunas', content: <HelpTerms items={[{ term: 'Ocupação', text: 'Assentos vendidos' }]} /> },
+          { id: 'b', title: 'Dicas', content: <HelpTopics items={['Clique na linha']} /> },
+        ]}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Como ler esta tela' }))
+    expect(screen.getByRole('dialog', { name: 'Como ler' })).toBeInTheDocument()
+    expect(screen.getByText('Assentos vendidos')).toBeVisible()
+    expect(screen.getByText('Clique na linha')).not.toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Dicas' }))
+    expect(screen.getByText('Clique na linha')).toBeVisible()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })

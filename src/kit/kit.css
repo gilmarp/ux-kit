@@ -773,6 +773,17 @@ button {
 .bz-globe:active {
   cursor: grabbing;
 }
+.bz-globe--horizon,
+.bz-globe--horizon:active {
+  cursor: default;
+  touch-action: auto;
+}
+.bz-globe--fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 94%), linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, #000 58%, transparent 94%), linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  mask-composite: intersect;
+}
 .bz-globe canvas {
   display: block;
   width: 100%;

@@ -449,3 +449,60 @@
   font-size: 13px;
   color: var(--bz-muted);
 }
+
+/* ---------- Ajuda de tela ---------- */
+.bz-help {
+  display: grid;
+  gap: 16px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--bz-ink-2);
+}
+.bz-help p {
+  margin: 0;
+}
+.bz-help .bz-acc__panel > * + * {
+  margin-top: 12px;
+}
+.bz-help__terms {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.bz-help__terms > div {
+  display: grid;
+  grid-template-columns: minmax(96px, 30%) minmax(0, 1fr);
+  gap: 12px;
+}
+.bz-help__terms dt {
+  font-weight: 700;
+  color: var(--bz-ink);
+}
+.bz-help__terms dd {
+  margin: 0;
+}
+.bz-help__topics {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+}
+.bz-help__topics li::marker {
+  color: var(--bz-primary-icon);
+}
+.bz-help__example {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.bz-help__badge {
+  flex: none;
+  display: inline-flex;
+  min-width: 96px;
+}
+@media (max-width: 520px) {
+  .bz-help__terms > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}

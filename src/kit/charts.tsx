@@ -2,6 +2,7 @@ import { useText } from './i18n'
 import { useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Plane } from 'lucide-react'
 import { Delta } from './components'
+import { useKeepOnScreen } from './floating'
 
 /** Mede a largura do elemento para o SVG desenhar em pixels reais. */
 export function useWidth<T extends HTMLElement>() {
@@ -23,8 +24,9 @@ type TipRow = { color?: string; label?: string; value: string }
 
 /** Caixinha que aparece em cima do ponto ou da barra sob o mouse. */
 function ChartTip({ x, y, w, title, rows }: { x: number; y: number; w: number; title?: ReactNode; rows: TipRow[] }) {
+  const ref = useKeepOnScreen()
   return (
-    <div className="bz-charttip" role="status" style={{ left: Math.max(64, Math.min(w - 64, x)), top: Math.max(0, y) }}>
+    <div ref={ref} className="bz-charttip" role="status" style={{ left: Math.max(64, Math.min(w - 64, x)), top: Math.max(0, y) }}>
       {title && <b>{title}</b>}
       {rows.map((r, i) => (
         <span key={i}>

@@ -1,6 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Bell, CalendarDays, Copy, CreditCard, Inbox, Lock, Mail, MoreHorizontal, Pencil, Plane, PlaneTakeoff, Search, Send, Ticket, Trash2, TrendingUp, UserRound, Users } from 'lucide-react'
 import {
+  HelpDrawer,
+  HelpExample,
+  HelpTerms,
+  HelpTopics,
+  type GlobePoint,
+  type GlobeRoute,
   StackedBarChart,
   stackColor,
   email,
@@ -152,7 +158,7 @@ function KitBar({ show }: { show: boolean }) {
           <b>Brisa UX Kit</b>
           <small className="bz-sticky__facts">
             <span>
-              <b>77</b> componentes
+              <b>81</b> componentes
             </span>
           </small>
         </>
@@ -216,6 +222,16 @@ function FormDemo() {
   )
 }
 
+const HORIZON_POINTS: GlobePoint[] = [
+  { id: 'GRU', label: 'São Paulo', lat: -23.43, lon: -46.47, kind: 'hub' },
+  { id: 'REC', label: 'Recife', lat: -8.13, lon: -34.92 },
+  { id: 'MAO', label: 'Manaus', lat: -3.04, lon: -60.05 },
+  { id: 'BOG', label: 'Bogotá', lat: 4.7, lon: -74.15, labelSide: 'left' },
+  { id: 'LIM', label: 'Lima', lat: -12.02, lon: -77.11, labelSide: 'left' },
+  { id: 'SCL', label: 'Santiago', lat: -33.39, lon: -70.79, labelSide: 'left' },
+]
+const HORIZON_ROUTES: GlobeRoute[] = HORIZON_POINTS.slice(1).map((p) => ({ from: p.id, to: 'GRU' }))
+
 function Demo({ name, code, wide, dark, col, children }: { name: string; code: string; wide?: boolean; dark?: boolean; col?: boolean; children: ReactNode }) {
   return (
     <Card className={wide ? 'kit-demo kit-demo--wide' : 'kit-demo'} variant={dark ? 'dark' : 'glass'}>
@@ -274,7 +290,7 @@ export function KitPage() {
           </p>
         </div>
         <div className="app-hero__counters">
-          <FlipCounter label="Componentes" value="77" caption="prontos para usar" />
+          <FlipCounter label="Componentes" value="81" caption="prontos para usar" />
           <FlipCounter label="Tokens" value="72" caption="cores, raios, sombras" />
         </div>
       </section>
@@ -821,6 +837,44 @@ export function KitPage() {
             </div>
           </div>
         </Demo>
+        <Demo name="HelpDrawer" code="<HelpDrawer title subtitle sections />">
+          <HelpDrawer
+            title="Como ler a tela de voos"
+            subtitle="O que cada parte mostra e de onde vem o número"
+            sections={[
+              {
+                id: 'colunas',
+                title: 'Colunas da tabela',
+                content: (
+                  <HelpTerms
+                    items={[
+                      { term: 'Ocupação', text: 'Assentos vendidos sobre o total do avião.' },
+                      { term: 'Portão', text: 'Muda até 40 minutos antes da partida.' },
+                      { term: 'Atraso', text: 'Diferença entre a partida prevista e a real, em minutos.' },
+                    ]}
+                  />
+                ),
+              },
+              {
+                id: 'estados',
+                title: 'Estados do voo',
+                content: (
+                  <>
+                    <HelpExample badge={<Badge tone="primary">No horário</Badge>}>Partida prevista dentro de 15 minutos do planejado.</HelpExample>
+                    <HelpExample badge={<Badge tone="coral">Atrasado</Badge>}>Mais de 15 minutos depois do planejado.</HelpExample>
+                  </>
+                ),
+              },
+              {
+                id: 'dicas',
+                title: 'Dicas',
+                content: <HelpTopics items={['Clique em uma linha para ver os passageiros.', 'O filtro vale também para o arquivo exportado.']} />,
+              },
+            ]}
+          >
+            <p>Esta tela junta as partidas do dia de todas as bases. Os números são atualizados a cada minuto.</p>
+          </HelpDrawer>
+        </Demo>
         <Demo name="Accordion" code="<Accordion items multiple />" wide>
           <div className="kit-fill">
             <Accordion items={FAQ.slice(0, 3)} defaultOpen={['f1']} />
@@ -954,6 +1008,11 @@ export function KitPage() {
         <Demo name="Globe" code="<Globe points routes center />" dark>
           <div className="kit-globe">
             <Globe points={AIRPORTS} routes={ROUTES} anchor={{ x: 0.5, y: 0.5 }} />
+          </div>
+        </Demo>
+        <Demo name="Globe, horizonte" code={'<Globe view="horizon" fade points routes center />'}>
+          <div className="kit-globe">
+            <Globe view="horizon" fade points={HORIZON_POINTS} routes={HORIZON_ROUTES} center={{ lat: -62, lon: -58 }} />
           </div>
         </Demo>
         <div className="pg-stack">

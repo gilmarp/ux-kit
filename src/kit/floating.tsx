@@ -61,6 +61,36 @@ export function useFloating(
 }
 
 /**
+ * Mantém uma caixinha dentro da janela, com 8px de folga. Ponha o `ref` na caixinha.
+ * Mede em todo desenho, porque ela anda com o mouse e muda de tamanho, e empurra com `translate`.
+ * Serve também para a dica de uma biblioteca de gráficos; nesse caso desligue a animação da dica.
+ */
+export function useKeepOnScreen<T extends HTMLElement = HTMLDivElement>() {
+  const ref = useRef<T>(null)
+  useIsoLayoutEffect(() => {
+    const fit = () => {
+      const el = ref.current
+      if (!el) return
+      const margin = 8
+      el.style.translate = ''
+      const box = el.getBoundingClientRect()
+      let dx = 0
+      let dy = 0
+      if (box.right > window.innerWidth - margin) dx = window.innerWidth - margin - box.right
+      if (box.left + dx < margin) dx = margin - box.left
+      if (box.bottom > window.innerHeight - margin) dy = window.innerHeight - margin - box.bottom
+      if (box.top + dy < margin) dy = margin - box.top
+      el.style.translate = dx || dy ? `${Math.round(dx)}px ${Math.round(dy)}px` : ''
+    }
+    fit()
+    // de novo no próximo quadro, para quem posiciona a caixinha depois do desenho
+    const frame = requestAnimationFrame(fit)
+    return () => cancelAnimationFrame(frame)
+  })
+  return ref
+}
+
+/**
  * Fecha ao clicar fora ou apertar Esc.
  * `inside` guarda o último clique que veio de dentro pela árvore do React. Serve para o popup
  * que abre dentro de outro: ele mora em outro portal, então o `contains` não acha.
