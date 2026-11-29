@@ -117,15 +117,23 @@ A largura máxima da barra vem de `--bz-sticky-max` (padrão 1412px); ajuste par
 
 ## Usar o kit em outro projeto
 
-O kit é um pacote, `@brisa/ux-kit`. Ele não está no registro do npm; o outro projeto instala direto deste repositório git, apontando para uma tag.
+O kit é um pacote, `@brisa/ux-kit`. Ele não está no registro do npm. Ele vai para o outro projeto como um arquivo `.tgz`, que fica guardado dentro do repositório desse projeto. Assim o build funciona em qualquer servidor, sem acesso a este repositório.
+
+Aqui, no kit:
 
 ```bash
-# repositório nesta máquina
-npm i "git+file:///caminho/para/ux-kit#v0.3.0"
-# repositório em um servidor git
-npm i "git+ssh://git@servidor/usuario/ux-kit.git#v0.3.0"
+npm run pack:kit        # gera releases/brisa-ux-kit-<versão>.tgz
+```
+
+No outro projeto:
+
+```bash
+mkdir -p vendor && cp /caminho/para/ux-kit/releases/brisa-ux-kit-0.3.1.tgz vendor/
+npm i ./vendor/brisa-ux-kit-0.3.1.tgz
 npm i react react-dom lucide-react   # se o projeto ainda não tiver
 ```
+
+O arquivo `.tgz` entra no commit do outro projeto, junto com o `package.json` e o `package-lock.json`.
 
 ```tsx
 import '@brisa/ux-kit/style.css'   // uma vez, na entrada do app
@@ -139,7 +147,9 @@ import { Card, FlipCounter, Button } from '@brisa/ux-kit'
 
 O `style.css` já traz a fonte Urbanist. O pacote funciona no Next (o arquivo começa com `'use client'`).
 
-Para lançar uma versão nova: mude `version` no `package.json`, faça o commit e crie a tag (`git tag v0.3.1`). No outro projeto, troque a tag no `package.json` e rode `npm install`. O npm baixa o código da tag e roda `npm run build:kit` sozinho.
+Para lançar uma versão nova: mude `version` no `package.json`, faça o commit, crie a tag (`git tag v0.3.2`) e rode `npm run pack:kit`. No outro projeto, copie o arquivo novo para `vendor`, apague o antigo e instale de novo.
+
+Correção achada no outro projeto é feita aqui, no kit, e chega lá na versão seguinte. O pacote instalado não deve ser editado.
 
 Dentro deste repositório, `npm run build:kit` gera a pasta `lib` (JavaScript, tipos e um CSS só) e `npm run dev` abre o app de exemplo.
 

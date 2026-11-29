@@ -25,7 +25,8 @@
     "build": "tsc --noEmit && vite build",
     "build:kit": "vite build --config vite.lib.config.ts && tsc -p tsconfig.lib.json && node scripts/clean-types.mjs",
     "prepare": "npm run build:kit",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "pack:kit": "mkdir -p releases && npm pack --pack-destination releases"
   },
   "peerDependencies": {
     "lucide-react": ">=0.400.0",
