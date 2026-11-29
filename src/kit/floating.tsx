@@ -112,7 +112,7 @@ export function Floating({
 }) {
   const ref = useFloating(open, anchor, { placement, match, gap })
   useDismiss(open, onClose, [anchor, ref])
-  if (!open) return null
+  if (!open || typeof document === 'undefined') return null
   return createPortal(
     <div ref={ref} className={cx('bz-pop', className)} role={role} style={HIDDEN}>
       {children}

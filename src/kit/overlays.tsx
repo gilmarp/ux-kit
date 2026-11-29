@@ -93,7 +93,7 @@ function Head({ id, title, subtitle, onClose }: { id: string; title?: ReactNode;
 export function Modal({ open, onClose, title, subtitle, footer, size = 'md', children }: WindowProps & { size?: 'sm' | 'md' | 'lg' }) {
   const ref = useOverlay(open, onClose)
   const id = useId()
-  if (!open) return null
+  if (!open || typeof document === 'undefined') return null
   return createPortal(
     <div className="bz-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={ref} className={cx('bz-modal', `bz-modal--${size}`)} role="dialog" aria-modal="true" aria-labelledby={title ? id : undefined} tabIndex={-1}>
@@ -110,7 +110,7 @@ export function Modal({ open, onClose, title, subtitle, footer, size = 'md', chi
 export function Drawer({ open, onClose, title, subtitle, footer, width = 420, children }: WindowProps & { width?: number }) {
   const ref = useOverlay(open, onClose)
   const id = useId()
-  if (!open) return null
+  if (!open || typeof document === 'undefined') return null
   return createPortal(
     <div className="bz-overlay bz-overlay--side" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={ref} className="bz-drawer" style={{ width }} role="dialog" aria-modal="true" aria-labelledby={title ? id : undefined} tabIndex={-1}>
@@ -285,10 +285,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     [remove],
   )
 
+  // No servidor não existe document, então a caixa dos avisos só entra depois de montar no navegador.
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+
   return (
     <ToastContext.Provider value={push}>
       {children}
-      {createPortal(
+      {mounted &&
+        createPortal(
         <div className="bz-toasts" role="region" aria-label={tx.notices} aria-live="polite">
           {list.map((t) => (
             <div key={t.id} className={cx('bz-toast', `bz-toast--${t.tone ?? 'success'}`)}>
@@ -314,9 +319,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               </button>
             </div>
           ))}
-        </div>,
-        document.body,
-      )}
+          </div>,
+          document.body,
+        )}
     </ToastContext.Provider>
   )
 }
