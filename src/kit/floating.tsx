@@ -2,6 +2,9 @@ import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode,
 import { createPortal } from 'react-dom'
 import { cx } from './components'
 
+// No servidor o useLayoutEffect só gera aviso, então lá usamos o useEffect.
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
+
 export type Placement = 'bottom-start' | 'bottom-end' | 'bottom' | 'top' | 'right'
 
 /**
@@ -15,7 +18,7 @@ export function useFloating(
 ) {
   const ref = useRef<HTMLDivElement>(null)
 
-  useLayoutEffect(() => {
+  useIsoLayoutEffect(() => {
     if (!open) return
     const update = () => {
       const a = anchor.current?.getBoundingClientRect()

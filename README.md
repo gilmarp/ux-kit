@@ -115,10 +115,19 @@ A largura máxima da barra vem de `--bz-sticky-max` (padrão 1412px); ajuste par
 
 ## Usar o kit em outro projeto
 
-Copie a pasta `src/kit` e instale `lucide-react` e `@fontsource-variable/urbanist`.
+O kit é um pacote, `@brisa/ux-kit`. Ele não está no registro do npm; o outro projeto instala direto deste repositório git, apontando para uma tag.
+
+```bash
+# repositório nesta máquina
+npm i "git+file:///caminho/para/ux-kit#v0.3.0"
+# repositório em um servidor git
+npm i "git+ssh://git@servidor/usuario/ux-kit.git#v0.3.0"
+npm i react react-dom lucide-react   # se o projeto ainda não tiver
+```
 
 ```tsx
-import { Card, FlipCounter, Button } from './kit'
+import '@brisa/ux-kit/style.css'   // uma vez, na entrada do app
+import { Card, FlipCounter, Button } from '@brisa/ux-kit'
 
 <Card title="Pontualidade" subtitle="Hoje">
   <FlipCounter label="No horário" value="93,6%" caption="+1,8 pt" />
@@ -126,53 +135,11 @@ import { Card, FlipCounter, Button } from './kit'
 </Card>
 ```
 
-O kit vem com cinco temas de cores: `brisa` (padrão), `oceano`, `uva`, `floresta` e `grafite`. Para trocar:
+O `style.css` já traz a fonte Urbanist. O pacote funciona no Next (o arquivo começa com `'use client'`).
 
-```tsx
-import { setTheme, useTheme, ThemePicker } from './kit'
+Para lançar uma versão nova: mude `version` no `package.json`, faça o commit e crie a tag (`git tag v0.3.1`). No outro projeto, troque a tag no `package.json` e rode `npm install`. O npm baixa o código da tag e roda `npm run build:kit` sozinho.
 
-setTheme('oceano')            // troca a página toda e guarda a escolha no navegador
-const [theme, set] = useTheme()
-<ThemePicker />               // cartões prontos para a pessoa escolher
-```
-
-Também dá para pintar só um trecho com `<div data-bz-theme="uva">`.
-
-Cada tema tem modo claro e escuro:
-
-```tsx
-import { setMode, useMode, ModeSwitch } from './kit'
-
-setMode('dark')               // 'light', 'dark' ou 'auto' (segue o sistema)
-<ModeSwitch />                // botões Claro, Escuro e Automático
-```
-
-O modo escuro liga com `data-bz-mode="dark"` no `<html>`. Para um componente novo funcionar nos dois modos, use `--bz-paper` no lugar de branco, `--bz-edge` nas bordas claras e `--bz-primary-soft`, `--bz-primary-text` e `--bz-primary-icon` para fundo suave, texto e ícone na cor principal.
-
-As paletas ficam em `src/kit/tokens.css`. A cor principal de cada tema é a escala `--bz-primary-*`. Para criar um tema, copie um bloco `[data-bz-theme='...']`, mude as cores e inclua o nome na lista `THEMES` de `src/kit/theme.tsx`.
-
-Para usar os avisos rápidos, ponha o `ToastProvider` em volta do app:
-
-```tsx
-import { ToastProvider, useToast, Button } from './kit'
-
-function Salvar() {
-  const toast = useToast()
-  return <Button onClick={() => toast({ title: 'Salvo', text: 'Tudo certo.' })}>Salvar</Button>
-}
-
-<ToastProvider>
-  <Salvar />
-</ToastProvider>
-```
-
-Um formulário com erro, lista e data:
-
-```tsx
-<Input label="E-mail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} error={erro} />
-<Select label="Área" value={area} onChange={setArea} options={[{ value: 'ops', label: 'Operações' }]} />
-<DatePicker label="Prazo" value={prazo} onChange={setPrazo} min={new Date()} />
-```
+Dentro deste repositório, `npm run build:kit` gera a pasta `lib` (JavaScript, tipos e um CSS só) e `npm run dev` abre o app de exemplo.
 
 ## Detalhes
 
