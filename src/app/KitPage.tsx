@@ -2,6 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Bell, CalendarDays, Copy, CreditCard, Inbox, Lock, Mail, MoreHorizontal, Pencil, Plane, PlaneTakeoff, Search, Send, Ticket, Trash2, TrendingUp, UserRound, Users } from 'lucide-react'
 import {
   StickyBar,
+  StickyBarExtra,
+  useTheme,
   useScrolledPast,
   Accordion,
   Alert,
@@ -143,7 +145,7 @@ function KitBar({ show }: { show: boolean }) {
           <b>Brisa UX Kit</b>
           <small className="bz-sticky__facts">
             <span>
-              <b>74</b> componentes
+              <b>75</b> componentes
             </span>
           </small>
         </>
@@ -195,6 +197,8 @@ export function KitPage() {
   const [picked, setPicked] = useState<string[]>(['m2'])
   const { ref: heroEnd, past } = useScrolledPast()
   const confirm = useConfirm()
+  const [full, setFull] = useState(false)
+  const [theme] = useTheme()
   const [person, setPerson] = useState<string | null>(null)
   const [bases, setBases] = useState<string[]>(['GRU', 'LIS'])
   const [period, setPeriod] = useState<DateRange>({ from: null, to: null })
@@ -208,20 +212,24 @@ export function KitPage() {
     <main className="kit">
       <section className="app-hero">
         <div>
-          <p className="app-hero__date">Brisa UX Kit, versão 0.2</p>
+          <p className="app-hero__date">Brisa UX Kit, versão 0.3</p>
           <h1>Tudo que monta as telas do Rota</h1>
           <p className="app-hero__sub">
             Tokens em <code>src/kit/tokens.css</code>, estilos em <code>src/kit/kit.css</code> e componentes React em <code>src/kit</code>.
           </p>
         </div>
         <div className="app-hero__counters">
-          <FlipCounter label="Componentes" value="74" caption="prontos para usar" />
+          <FlipCounter label="Componentes" value="75" caption="prontos para usar" />
           <FlipCounter label="Tokens" value="72" caption="cores, raios, sombras" />
         </div>
       </section>
 
       <div ref={heroEnd} className="bz-sticky__mark" aria-hidden />
       <KitBar show={past} />
+      <StickyBarExtra>
+        <small>Tema</small>
+        <b style={{ textTransform: 'capitalize' }}>{theme}</b>
+      </StickyBarExtra>
 
       <h2 className="kit-h" id="kit-fundamentos">Fundamentos</h2>
       <div className="kit-grid">
@@ -455,6 +463,7 @@ export function KitPage() {
         <Demo name="Select e DatePicker" code="<Select options value onChange />" col>
           <Select
             label="Base"
+            searchable
             value={city}
             onChange={setCity}
             options={[
@@ -528,6 +537,16 @@ export function KitPage() {
       <div className="kit-grid">
         <Demo name="Modal e Drawer" code="<Modal open onClose title footer />">
           <Button onClick={() => setModal(true)}>Abrir janela</Button>
+          <Button variant="outline" onClick={() => setFull(true)}>
+            Janela cheia
+          </Button>
+          <Modal open={full} onClose={() => setFull(false)} size="full" title="Relatório do mês" subtitle="Modal com size full: ocupa quase a janela toda e o corpo rola por dentro" footer={<Button onClick={() => setFull(false)}>Fechar</Button>}>
+            <div className="kit-fullmodal">
+              {USAGE.map((u) => (
+                <StatCard key={u.label} label={u.label} value={u.value} caption="reservas, em milhares" />
+              ))}
+            </div>
+          </Modal>
           <Button variant="soft" onClick={() => setDrawer(true)}>
             Abrir gaveta
           </Button>

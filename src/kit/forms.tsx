@@ -1,4 +1,5 @@
 import {
+  forwardRef,
   useEffect,
   useId,
   useRef,
@@ -42,35 +43,39 @@ export function FormField({ label, hint, error, optional, htmlFor, children }: S
 /* ---------- Campo de texto ---------- */
 type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & Shell & { icon?: ReactNode; trailing?: ReactNode }
 
-export function Input({ label, hint, error, optional, icon, trailing, className, id, ...rest }: InputProps) {
+/** Aceita `ref`, então funciona com bibliotecas de formulário como o react-hook-form. */
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ label, hint, error, optional, icon, trailing, className, id, ...rest }, ref) {
   const auto = useId()
   const fid = id ?? auto
   return (
     <FormField label={label} hint={hint} error={error} optional={optional} htmlFor={fid}>
       <div className={cx('bz-input', !!error && 'bz-input--error', rest.disabled && 'is-disabled', className)}>
         {icon && <span className="bz-input__icon">{icon}</span>}
-        <input id={fid} aria-invalid={!!error || undefined} {...rest} />
+        <input ref={ref} id={fid} aria-invalid={!!error || undefined} {...rest} />
         {trailing}
       </div>
     </FormField>
   )
-}
+})
 
 type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & Shell
 
-export function Textarea({ label, hint, error, optional, className, id, rows = 4, ...rest }: TextareaProps) {
+export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea({ label, hint, error, optional, className, id, rows = 4, ...rest }, ref) {
   const auto = useId()
   const fid = id ?? auto
   return (
     <FormField label={label} hint={hint} error={error} optional={optional} htmlFor={fid}>
       <div className={cx('bz-input bz-input--area', !!error && 'bz-input--error', rest.disabled && 'is-disabled', className)}>
-        <textarea id={fid} rows={rows} aria-invalid={!!error || undefined} {...rest} />
+        <textarea ref={ref} id={fid} rows={rows} aria-invalid={!!error || undefined} {...rest} />
       </div>
     </FormField>
   )
-}
+})
 
 /* ---------- Lista de escolha ---------- */
+/** Tira acentos e caixa para a busca achar "sao" em "São". */
+const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 export type Option<T extends string> = { value: T; label: string; hint?: string; icon?: ReactNode }
 
 export function Select<T extends string>({
@@ -84,6 +89,7 @@ export function Select<T extends string>({
   placeholder: placeholderProp,
   disabled,
   size = 'md',
+  searchable,
 }: Shell & {
   options: Option<T>[]
   value: T | null
@@ -91,6 +97,8 @@ export function Select<T extends string>({
   placeholder?: string
   disabled?: boolean
   size?: 'md' | 'sm'
+  /** Põe um campo de busca no topo da lista. Para escolher vários itens ou buscar digitando no próprio campo, use o Combobox. */
+  searchable?: boolean
 }) {
   const { t } = useText()
   const placeholder = placeholderProp ?? t.choose
@@ -98,10 +106,20 @@ export function Select<T extends string>({
   const anchor = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
-  const current = options.find((o) => o.value === value)
+  const [query, setQuery] = useState('')
+  const search = useRef<HTMLInputElement>(null)
+  // O foco vai em um efeito porque a lista nasce invisível, e elemento invisível não aceita foco.
+  useEffect(() => {
+    if (open && searchable) search.current?.focus()
+  }, [open, searchable])
+  const all = options
+  const current = all.find((o) => o.value === value)
+  const q = plain(query.trim())
+  if (searchable && q) options = all.filter((o) => plain(`${o.label} ${o.hint ?? ''}`).includes(q))
 
   const show = () => {
-    setActive(Math.max(0, options.findIndex((o) => o.value === value)))
+    setQuery('')
+    setActive(Math.max(0, all.findIndex((o) => o.value === value)))
     setOpen(true)
   }
   const pick = (o: Option<T>) => {
@@ -120,10 +138,10 @@ export function Select<T extends string>({
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
       const step = e.key === 'ArrowDown' ? 1 : -1
-      setActive((a) => (a + step + options.length) % options.length)
-    } else if (e.key === 'Enter' || e.key === ' ') {
+      if (options.length) setActive((a) => (a + step + options.length) % options.length)
+    } else if (e.key === 'Enter' || (e.key === ' ' && !searchable)) {
       e.preventDefault()
-      pick(options[active])
+      if (options[active]) pick(options[active])
     } else if (e.key === 'Tab') {
       setOpen(false)
     }
@@ -148,6 +166,22 @@ export function Select<T extends string>({
         <ChevronDown size={16} className="bz-select__chev" />
       </button>
       <Floating open={open} anchor={anchor} onClose={() => setOpen(false)} match className="bz-menu" role="listbox">
+        {searchable && (
+          <div className="bz-menu__search">
+            <input
+              ref={search}
+              placeholder={t.search}
+              aria-label={t.search}
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value)
+                setActive(0)
+              }}
+              onKeyDown={onKey}
+            />
+          </div>
+        )}
+        {searchable && options.length === 0 && <p className="bz-menu__none">{t.noResults}</p>}
         {options.map((o, i) => (
           <button
             key={o.value}

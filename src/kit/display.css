@@ -1248,3 +1248,23 @@ button.bz-list__main:hover b {
     transition: none;
   }
 }
+
+/* pedaço que uma parte da página põe na barra, com StickyBarExtra */
+.bz-sticky__extra {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.bz-sticky__extra:empty {
+  display: none;
+}
+.bz-sticky__extra:not(:empty) {
+  padding-left: 14px;
+  border-left: 1px solid var(--bz-line-strong);
+}
+.bz-sticky__extra small {
+  color: var(--bz-muted);
+}

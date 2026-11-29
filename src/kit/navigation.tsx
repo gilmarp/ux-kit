@@ -216,6 +216,8 @@ export function useScrolledPast<T extends HTMLElement = HTMLDivElement>() {
   return { ref, past }
 }
 
+const EXTRA_ID = 'bz-sticky-extra'
+
 /**
  * Versão curta do cabeçalho da página. Fica presa no topo da janela e desliza para dentro
  * quando `show` é true, para o principal da página não sumir ao rolar.
@@ -252,10 +254,34 @@ export function StickyBar({
       <div className="bz-sticky__in">
         {home && <div className="bz-sticky__home">{home}</div>}
         <div className="bz-sticky__lead">{lead}</div>
+        {/* uma parte da página pode pôr o seu pedaço aqui, veja StickyBarExtra */}
+        <div className="bz-sticky__extra" id={EXTRA_ID} />
         {children && <div className="bz-sticky__mid">{children}</div>}
         {actions && <div className="bz-sticky__actions">{actions}</div>}
       </div>
     </div>,
     document.body,
   )
+}
+
+/**
+ * Deixa uma parte da página pôr algo na StickyBar dessa página, logo depois do `lead`.
+ * Por exemplo o item que está aberto dentro de uma aba. Vale para uma StickyBar por página.
+ */
+export function StickyBarExtra({ children }: { children: ReactNode }) {
+  const [target, setTarget] = useState<HTMLElement | null>(null)
+
+  useEffect(() => {
+    // A barra só é desenhada depois da primeira renderização, então o lugar pode ainda não existir.
+    let frame = 0
+    const find = () => {
+      const el = document.getElementById(EXTRA_ID)
+      if (el) setTarget(el)
+      else frame = requestAnimationFrame(find)
+    }
+    find()
+    return () => cancelAnimationFrame(frame)
+  }, [])
+
+  return target ? createPortal(children, target) : null
 }

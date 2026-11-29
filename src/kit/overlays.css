@@ -398,3 +398,52 @@
     display: none;
   }
 }
+
+/* ---------- Janelas grandes ---------- */
+.bz-modal--xl {
+  width: 1040px;
+}
+/* ocupa quase a janela toda, com o corpo rolando por dentro */
+.bz-modal--full {
+  width: min(1480px, calc(100vw - 48px));
+  height: calc(100vh - 48px);
+}
+@media (max-width: 720px) {
+  .bz-modal--full {
+    width: 100%;
+    height: calc(100vh - 24px);
+  }
+}
+
+/* ---------- Busca dentro do Select ---------- */
+.bz-menu__search {
+  position: sticky;
+  top: -6px;
+  z-index: 1;
+  margin: -6px -6px 4px;
+  padding: 8px;
+  border-radius: 18px 18px 0 0;
+  background: var(--bz-paper);
+  border-bottom: 1px solid var(--bz-line);
+}
+.bz-menu__search input {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--bz-line-strong);
+  border-radius: 10px;
+  background: var(--bz-field-bg);
+  font: 600 13px/1 var(--bz-font);
+  color: var(--bz-ink);
+  outline: none;
+}
+.bz-menu__search input:focus {
+  border-color: var(--bz-primary-500);
+  box-shadow: var(--bz-focus);
+}
+.bz-menu__none {
+  margin: 0;
+  padding: 12px;
+  font-size: 13px;
+  color: var(--bz-muted);
+}

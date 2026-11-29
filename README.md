@@ -46,7 +46,7 @@ src/
                       ConfirmProvider e useConfirm, CommandPalette, useHotkey
     shell.tsx         AppShell, a moldura do app com menu lateral e barra de cima
     navigation.tsx    Sidebar, Breadcrumbs, PageHeader, LineTabs, Pagination, Accordion, Steps,
-                      StickyBar e useScrolledPast
+                      StickyBar, StickyBarExtra e useScrolledPast
     display.tsx       Table, StatCard, List, Timeline, Alert, Spinner, Skeleton,
                       EmptyState, AvatarGroup, Divider, Kbd
     charts.tsx        AreaChart, BarChart, SkylineChart, Donut, Sparkline, Gauge, HeatGrid,
@@ -110,6 +110,8 @@ const { ref, past } = useScrolledPast()
   <LineTabs items={tabs} value={tab} onChange={setTab} />
 </StickyBar>
 ```
+
+Uma parte da página pode pôr um pedaço na barra, logo depois do `lead`, com `<StickyBarExtra>...</StickyBarExtra>`. Serve para mostrar o item que está aberto dentro de uma aba.
 
 A largura máxima da barra vem de `--bz-sticky-max` (padrão 1412px); ajuste para a largura do conteúdo da sua página. Detalhes dentro de `.bz-sticky__facts` somem em tela estreita.
 

@@ -90,7 +90,7 @@ function Head({ id, title, subtitle, onClose }: { id: string; title?: ReactNode;
 }
 
 /* ---------- Janela modal ---------- */
-export function Modal({ open, onClose, title, subtitle, footer, size = 'md', children }: WindowProps & { size?: 'sm' | 'md' | 'lg' }) {
+export function Modal({ open, onClose, title, subtitle, footer, size = 'md', children }: WindowProps & { size?: 'sm' | 'md' | 'lg' | 'xl' | 'full' }) {
   const ref = useOverlay(open, onClose)
   const id = useId()
   if (!open || typeof document === 'undefined') return null
