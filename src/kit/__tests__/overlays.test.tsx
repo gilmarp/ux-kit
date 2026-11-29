@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Button, CommandPalette, ConfirmProvider, Drawer, Menu, Modal, Popover, ToastProvider, Tooltip, useConfirm, useHotkey, useToast, type Command } from '..'
+import { Button, CommandPalette, ConfirmProvider, DatePicker, Drawer, Menu, Modal, Popover, ToastProvider, Tooltip, useConfirm, useHotkey, useToast, type Command } from '..'
 
 function ModalDemo({ size }: { size?: 'full' }) {
   const [open, setOpen] = useState(false)
@@ -241,5 +241,32 @@ describe('CommandPalette e useHotkey', () => {
     )
     await user.keyboard('{Control>}k{/Control}{ArrowUp}{Enter}')
     expect(b).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('Popup dentro de popup', () => {
+  it('clicar no popup de dentro não fecha o de fora', async () => {
+    const user = userEvent.setup()
+    function Demo() {
+      const [date, setDate] = useState<Date | null>(null)
+      return (
+        <Popover trigger={<Button>Período</Button>}>
+          <DatePicker label="De" value={date} onChange={setDate} />
+        </Popover>
+      )
+    }
+    render(<Demo />)
+    await user.click(screen.getByRole('button', { name: 'Período' }))
+    await user.click(screen.getByRole('button', { name: /^De:/ }))
+    await user.click(screen.getByRole('button', { name: 'Próximo mês' }))
+    expect(screen.getByRole('button', { name: 'Próximo mês' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^De:/ })).toBeInTheDocument()
+    // escolher um dia fecha só o calendário
+    await user.click(screen.getByText('15'))
+    expect(screen.queryByRole('button', { name: 'Próximo mês' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^De:/ })).toBeInTheDocument()
+    // clicar fora fecha tudo
+    await user.click(document.body)
+    expect(screen.queryByRole('button', { name: /^De:/ })).not.toBeInTheDocument()
   })
 })

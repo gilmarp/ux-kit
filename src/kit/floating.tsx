@@ -60,8 +60,12 @@ export function useFloating(
   return ref
 }
 
-/** Fecha ao clicar fora ou apertar Esc. */
-export function useDismiss(open: boolean, onClose: () => void, refs: RefObject<HTMLElement>[]) {
+/**
+ * Fecha ao clicar fora ou apertar Esc.
+ * `inside` guarda o último clique que veio de dentro pela árvore do React. Serve para o popup
+ * que abre dentro de outro: ele mora em outro portal, então o `contains` não acha.
+ */
+export function useDismiss(open: boolean, onClose: () => void, refs: RefObject<HTMLElement>[], inside?: RefObject<Event | null>) {
   const close = useRef(onClose)
   close.current = onClose
   const list = useRef(refs)
@@ -70,6 +74,7 @@ export function useDismiss(open: boolean, onClose: () => void, refs: RefObject<H
   useEffect(() => {
     if (!open) return
     const down = (e: MouseEvent) => {
+      if (inside?.current === e) return
       const t = e.target as Node
       if (list.current.some((r) => r.current?.contains(t))) return
       close.current()
@@ -114,10 +119,11 @@ export function Floating({
   children: ReactNode
 }) {
   const ref = useFloating(open, anchor, { placement, match, gap })
-  useDismiss(open, onClose, [anchor, ref])
+  const inside = useRef<Event | null>(null)
+  useDismiss(open, onClose, [anchor, ref], inside)
   if (!open || typeof document === 'undefined') return null
   return createPortal(
-    <div ref={ref} className={cx('bz-pop', className)} role={role} style={HIDDEN}>
+    <div ref={ref} className={cx('bz-pop', className)} role={role} style={HIDDEN} onMouseDown={(e) => (inside.current = e.nativeEvent)}>
       {children}
     </div>,
     document.body,
