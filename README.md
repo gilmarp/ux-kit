@@ -151,6 +151,8 @@ Para lançar uma versão nova: mude `version` no `package.json`, faça o commit,
 
 Correção achada no outro projeto é feita aqui, no kit, e chega lá na versão seguinte. O pacote instalado não deve ser editado.
 
+`npm test` roda os testes do kit (ficam em `src/kit/__tests__`), e o `pack:kit` só gera o arquivo se eles passarem.
+
 Dentro deste repositório, `npm run build:kit` gera a pasta `lib` (JavaScript, tipos e um CSS só) e `npm run dev` abre o app de exemplo.
 
 ## Detalhes

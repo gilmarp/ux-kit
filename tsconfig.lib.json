@@ -7,5 +7,10 @@
     "rootDir": "src/kit",
     "outDir": "lib/types"
   },
-  "include": ["src/kit"]
+  "include": [
+    "src/kit"
+  ],
+  "exclude": [
+    "src/kit/__tests__"
+  ]
 }

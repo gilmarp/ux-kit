@@ -433,7 +433,7 @@ export function CommandPalette({ open, onClose, commands, placeholder }: { open:
     list.current?.querySelector('.is-active')?.scrollIntoView({ block: 'nearest' })
   }, [active])
 
-  if (!open) return null
+  if (!open || typeof document === 'undefined') return null
   const words = plain(query).split(/\s+/).filter(Boolean)
   const found = commands.filter((c) => {
     const hay = plain(`${c.label} ${c.group ?? ''} ${c.keywords ?? ''}`)
