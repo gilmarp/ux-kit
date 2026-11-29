@@ -49,7 +49,8 @@ src/
                       StickyBar, StickyBarExtra e useScrolledPast
     display.tsx       Table, StatCard, List, Timeline, Alert, Spinner, Skeleton,
                       EmptyState, AvatarGroup, Divider, Kbd
-    charts.tsx        AreaChart, BarChart, SkylineChart, Donut, Sparkline, Gauge, HeatGrid,
+    form.ts           useForm e as regras required, minLength, email e rules
+    charts.tsx        AreaChart, BarChart, StackedBarChart, SkylineChart, Donut, Sparkline, Gauge, HeatGrid,
                       RouteBars, SeatMap, Barcode
     Globe.tsx         globo pontilhado em canvas, com rotas e aviões
     floating.tsx      base dos popups (posição, clicar fora, Esc)
@@ -96,6 +97,29 @@ useHotkey('mod+k', () => setOpen(true))
 
 Nos gráficos `AreaChart`, `BarChart` e `SkylineChart` aparece uma dica com o valor ao passar o mouse. No `AreaChart` só entram na dica as séries que têm `name`.
 
+## Formulário com validação
+
+```tsx
+import { useForm, required, minLength, email, rules, Input, Select, Button } from './kit'
+
+const form = useForm({
+  initial: { nome: '', email: '', area: null as string | null },
+  rules: { nome: rules(required(), minLength(3)), email: rules(required(), email()), area: required('Escolha a área') },
+  onSubmit: async (valores) => salvar(valores),
+})
+
+<form onSubmit={form.submit} noValidate>
+  <Input label="Nome" {...form.field('nome')} />
+  <Input label="E-mail" {...form.field('email')} />
+  <Select label="Área" options={areas} {...form.bind('area')} />
+  <Button type="submit" loading={form.submitting}>Salvar</Button>
+</form>
+```
+
+`field` serve para `Input` e `Textarea`; `bind` serve para os componentes de `value` e `onChange` (`Select`, `Combobox`, `DatePicker`). O erro de um campo só aparece depois que a pessoa sai dele ou tenta enviar. Uma regra é uma função que recebe o valor e devolve a mensagem de erro, então dá para escrever as suas.
+
+Na `Table`, a prop `expand={(linha) => ...}` põe uma seta em cada linha que abre os detalhes embaixo dela.
+
 ## Barra presa no topo
 
 `StickyBar` é uma versão curta do cabeçalho que desliza para dentro quando a página rola. O marco é um elemento vazio logo depois do cabeçalho normal.
@@ -130,8 +154,8 @@ npm run pack:kit        # gera releases/brisa-ux-kit-<versão>.tgz
 No outro projeto:
 
 ```bash
-mkdir -p vendor && cp /caminho/para/ux-kit/releases/brisa-ux-kit-0.3.2.tgz vendor/
-npm i ./vendor/brisa-ux-kit-0.3.2.tgz
+mkdir -p vendor && cp /caminho/para/ux-kit/releases/brisa-ux-kit-0.3.3.tgz vendor/
+npm i ./vendor/brisa-ux-kit-0.3.3.tgz
 npm i react react-dom lucide-react   # se o projeto ainda não tiver
 ```
 
@@ -149,7 +173,7 @@ import { Card, FlipCounter, Button } from '@brisa/ux-kit'
 
 O `style.css` já traz a fonte Urbanist. O pacote funciona no Next (o arquivo começa com `'use client'`).
 
-Para lançar uma versão nova: mude `version` no `package.json`, faça o commit, crie a tag (`git tag v0.3.3`) e rode `npm run pack:kit`. No outro projeto, copie o arquivo novo para `vendor`, apague o antigo e instale de novo.
+Para lançar uma versão nova: mude `version` no `package.json`, faça o commit, crie a tag (`git tag v0.3.4`) e rode `npm run pack:kit`. No outro projeto, copie o arquivo novo para `vendor`, apague o antigo e instale de novo.
 
 Correção achada no outro projeto é feita aqui, no kit, e chega lá na versão seguinte. O pacote instalado não deve ser editado.
 

@@ -1694,3 +1694,15 @@ code {
     font-size: 0;
   }
 }
+
+.kit-detail {
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  color: var(--bz-ink-2);
+}
+.kit-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 10px;
+}

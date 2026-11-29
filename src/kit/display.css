@@ -1301,3 +1301,38 @@ button.bz-list__main:hover b {
     transition: none;
   }
 }
+
+/* ---------- Linha da tabela que abre ---------- */
+.bz-table__toggle {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--bz-muted);
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s;
+}
+.bz-table__toggle:hover {
+  background: color-mix(in srgb, var(--bz-ink) 7%, transparent);
+  color: var(--bz-ink);
+}
+.bz-table__toggle.is-open {
+  transform: rotate(90deg);
+  color: var(--bz-primary-icon);
+}
+.bz-table__toggle:focus-visible {
+  outline: 2px solid var(--bz-primary-500);
+  outline-offset: 2px;
+}
+.bz-table__detail > td {
+  padding: 4px 14px 18px 54px;
+  background: var(--bz-primary-softer);
+  border-radius: 0;
+}
+.bz-table tbody tr.bz-table__detail:hover {
+  background: none;
+}

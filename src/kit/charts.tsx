@@ -348,6 +348,96 @@ export function BarChart({
   )
 }
 
+/* ---------- Barras empilhadas ---------- */
+export type StackSeries = { name: string; color?: string }
+export type StackDatum = { label: string; values: number[] }
+
+const STACK_COLORS = ['var(--bz-primary-700)', 'var(--bz-primary-400)', 'var(--bz-amber)', 'var(--bz-coral)', 'var(--bz-primary-200)']
+
+/** Cor de cada série do StackedBarChart, para montar a legenda com o Legend. */
+export const stackColor = (series: StackSeries[], i: number) => series[i]?.color ?? STACK_COLORS[i % STACK_COLORS.length]
+
+/** Barras em que cada série fica em cima da anterior. A dica mostra as partes e o total. */
+export function StackedBarChart({
+  data,
+  series,
+  height = 220,
+  max,
+  ticks = 4,
+  format: formatProp,
+}: {
+  data: StackDatum[]
+  /** Uma entrada por posição de `values`, de baixo para cima. */
+  series: StackSeries[]
+  height?: number
+  max?: number
+  ticks?: number
+  format?: (value: number) => string
+}) {
+  const { t, locale } = useText()
+  const format = formatProp ?? ((v: number) => v.toLocaleString(locale))
+  const [ref, w] = useWidth<HTMLDivElement>()
+  const pl = 44
+  const pr = 8
+  const pt = 12
+  const pb = 28
+  const sum = (d: StackDatum) => d.values.reduce((a, b) => a + b, 0)
+  const top = max ?? Math.max(1, ...data.map(sum)) * 1.08
+  const slot = data.length ? (w - pl - pr) / data.length : 0
+  const bw = Math.min(38, slot * 0.58)
+  const base = height - pb
+  const y = (v: number) => pt + (1 - v / top) * (base - pt)
+  const [hov, hover] = useHover((px) => (px >= pl && px < w - pr && slot > 0 ? Math.min(data.length - 1, Math.floor((px - pl) / slot)) : null))
+  const hd = hov != null ? data[hov] : null
+
+  return (
+    <div className="bz-chart" ref={ref} style={{ height }}>
+      {w > 0 && (
+        <svg width={w} height={height} role="img" {...hover}>
+          {Array.from({ length: ticks + 1 }, (_, i) => {
+            const v = (top / ticks) * i
+            return (
+              <g key={i}>
+                <line x1={pl} x2={w - pr} y1={y(v)} y2={y(v)} stroke="color-mix(in srgb, var(--bz-ink) 7%, transparent)" strokeDasharray={i ? '3 4' : undefined} />
+                <text x={pl - 10} y={y(v) + 4} textAnchor="end">
+                  {format(Math.round(v))}
+                </text>
+              </g>
+            )
+          })}
+          {data.map((d, i) => {
+            const x = pl + slot * i + (slot - bw) / 2
+            let acc = 0
+            return (
+              <g key={d.label} className="bz-chart__bar" opacity={hov != null && hov !== i ? 0.55 : 1} style={{ animationDelay: `${i * 40}ms`, transformOrigin: `0 ${base}px` }}>
+                {d.values.map((v, k) => {
+                  const y0 = y(acc)
+                  acc += v
+                  const y1 = y(acc)
+                  // 1.5px de folga para as partes não grudarem
+                  return v > 0 ? <rect key={k} className="bz-stack__part" x={x} y={y1 + (k < d.values.length - 1 ? 1.5 : 0)} width={bw} height={Math.max(1, y0 - y1 - (k < d.values.length - 1 ? 1.5 : 0))} rx={3} fill={stackColor(series, k)} /> : null
+                })}
+                <text x={x + bw / 2} y={height - 6} textAnchor="middle">
+                  {d.label}
+                </text>
+              </g>
+            )
+          })}
+        </svg>
+      )}
+      {hov != null && hd && (
+        <ChartTip
+          x={pl + slot * hov + slot / 2}
+          y={y(sum(hd)) - 10}
+          w={w}
+          title={hd.label}
+          rows={[...hd.values.map((v, k) => ({ color: stackColor(series, k), label: series[k]?.name, value: format(v) })).reverse(), { label: t.total, value: format(sum(hd)) }]}
+        />
+      )}
+    </div>
+  )
+}
+
 /* ---------- Rosca ---------- */
 export function Donut({ slices, label, value, size = 168, stroke = 22 }: { slices: GaugeSlice[]; label?: string; value?: string; size?: number; stroke?: number }) {
   const r = (size - stroke) / 2

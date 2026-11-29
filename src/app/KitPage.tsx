@@ -1,6 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Bell, CalendarDays, Copy, CreditCard, Inbox, Lock, Mail, MoreHorizontal, Pencil, Plane, PlaneTakeoff, Search, Send, Ticket, Trash2, TrendingUp, UserRound, Users } from 'lucide-react'
 import {
+  StackedBarChart,
+  stackColor,
+  email,
+  minLength,
+  required,
+  rules,
+  useForm,
   StickyBar,
   StickyBarExtra,
   useTheme,
@@ -145,7 +152,7 @@ function KitBar({ show }: { show: boolean }) {
           <b>Brisa UX Kit</b>
           <small className="bz-sticky__facts">
             <span>
-              <b>75</b> componentes
+              <b>77</b> componentes
             </span>
           </small>
         </>
@@ -158,6 +165,54 @@ function KitBar({ show }: { show: boolean }) {
     >
       <LineTabs items={SECTIONS.map((s) => ({ id: s.id, label: s.label }))} value={section} onChange={jump} />
     </StickyBar>
+  )
+}
+
+const CHANNELS = [{ name: 'Site' }, { name: 'Aplicativo' }, { name: 'Agências' }]
+const SALES = [
+  { label: 'Jun', values: [14, 9, 8] },
+  { label: 'Jul', values: [17, 12, 9] },
+  { label: 'Ago', values: [15, 12, 8] },
+  { label: 'Set', values: [19, 16, 9] },
+  { label: 'Out', values: [22, 19, 11] },
+  { label: 'Nov', values: [25, 24, 12] },
+]
+
+/** Exemplo do useForm: os erros aparecem ao sair do campo ou ao tentar enviar. */
+function FormDemo() {
+  const toast = useToast()
+  const form = useForm({
+    initial: { name: '', mail: '', area: null as string | null },
+    rules: { name: rules(required(), minLength(3)), mail: rules(required(), email()), area: required('Escolha a área') },
+    onSubmit: async (v) => {
+      await new Promise((done) => setTimeout(done, 700))
+      toast({ title: 'Convite enviado', text: `${v.name} recebe o e-mail em instantes.` })
+      form.reset()
+    },
+  })
+  return (
+    <form className="form" onSubmit={form.submit} noValidate>
+      <Input label="Nome" placeholder="Nome e sobrenome" {...form.field('name')} />
+      <Input label="E-mail" placeholder="nome@empresa.com" icon={<Mail size={17} />} {...form.field('mail')} />
+      <Select
+        label="Área"
+        placeholder="Escolha a área"
+        options={[
+          { value: 'ops', label: 'Operações' },
+          { value: 'rec', label: 'Receita' },
+          { value: 'atd', label: 'Atendimento' },
+        ]}
+        {...form.bind('area')}
+      />
+      <div className="form__actions">
+        <Button variant="ghost" disabled={!form.dirty} onClick={() => form.reset()}>
+          Limpar
+        </Button>
+        <Button type="submit" variant="primary" loading={form.submitting} icon={<Send size={16} />}>
+          Enviar convite
+        </Button>
+      </div>
+    </form>
   )
 }
 
@@ -219,7 +274,7 @@ export function KitPage() {
           </p>
         </div>
         <div className="app-hero__counters">
-          <FlipCounter label="Componentes" value="75" caption="prontos para usar" />
+          <FlipCounter label="Componentes" value="77" caption="prontos para usar" />
           <FlipCounter label="Tokens" value="72" caption="cores, raios, sombras" />
         </div>
       </section>
@@ -509,6 +564,9 @@ export function KitPage() {
           </div>
           <FileDrop hint="PDF até 5 MB" accept=".pdf" onFiles={(f) => toast({ title: 'Arquivo recebido', text: f[0].name })} />
         </Demo>
+        <Demo name="useForm" code="const form = useForm({ initial, rules, onSubmit })" col>
+          <FormDemo />
+        </Demo>
         <Demo name="Combobox e MultiCombobox" code="<Combobox options value onChange />" col>
           <Combobox
             label="Responsável"
@@ -772,13 +830,18 @@ export function KitPage() {
 
       <h2 className="kit-h" id="kit-dados">Dados</h2>
       <div className="kit-grid">
-        <Demo name="Table" code="<Table columns rows rowKey selected />" wide>
+        <Demo name="Table" code="<Table columns rows rowKey selected expand />" wide>
           <div className="kit-fill">
             <Table<Member>
               rows={MEMBERS.slice(0, 4)}
               rowKey={(p) => p.id}
               selected={picked}
               onSelectedChange={setPicked}
+              expand={(p) => (
+                <p className="kit-detail">
+                  {p.email}, último acesso {p.last}. Acesso de {p.access}.
+                </p>
+              )}
               columns={[
                 {
                   id: 'n',
@@ -839,6 +902,16 @@ export function KitPage() {
         <Demo name="BarChart" code="<BarChart data max highlight />">
           <div className="kit-fill">
             <BarChart data={USAGE} max={80} highlight={5} format={(v) => `${v}k`} />
+          </div>
+        </Demo>
+        <Demo name="StackedBarChart" code="<StackedBarChart data series />">
+          <div className="kit-fill">
+            <div className="kit-legend">
+              {CHANNELS.map((s, i) => (
+                <Legend key={s.name} color={stackColor(CHANNELS, i)} label={s.name} />
+              ))}
+            </div>
+            <StackedBarChart data={SALES} series={CHANNELS} height={190} format={(v) => `${v}k`} />
           </div>
         </Demo>
         <Demo name="Donut" code="<Donut slices label value />">

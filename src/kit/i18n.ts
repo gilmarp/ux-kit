@@ -29,6 +29,11 @@ const PT = {
   last7: 'Últimos 7 dias',
   last30: 'Últimos 30 dias',
   thisMonth: 'Este mês',
+  expandRow: 'Abrir detalhes',
+  collapseRow: 'Fechar detalhes',
+  total: 'Total',
+  required: 'Preencha este campo',
+  invalidEmail: 'E-mail inválido',
   selectAll: 'Selecionar todas',
   selectRow: 'Selecionar linha',
   path: 'Caminho',
@@ -58,6 +63,7 @@ const PT = {
   modeLight: 'Claro',
   modeDark: 'Escuro',
   modeAuto: 'Automático',
+  minLength: (n: number) => `Use pelo menos ${n} letras`,
   stars: (value: number) => `${value} de 5`,
   seats: (boarded: number, checked: number, free: number) => `${boarded} embarcados, ${checked} com check-in, ${free} livres`,
   code: (value: string) => `Código ${value}`,
@@ -92,6 +98,11 @@ const EN: KitText = {
   last7: 'Last 7 days',
   last30: 'Last 30 days',
   thisMonth: 'This month',
+  expandRow: 'Show details',
+  collapseRow: 'Hide details',
+  total: 'Total',
+  required: 'Fill in this field',
+  invalidEmail: 'Invalid e-mail',
   selectAll: 'Select all',
   selectRow: 'Select row',
   path: 'Breadcrumb',
@@ -121,6 +132,7 @@ const EN: KitText = {
   modeLight: 'Light',
   modeDark: 'Dark',
   modeAuto: 'System',
+  minLength: (n) => `Use at least ${n} characters`,
   stars: (value) => `${value} out of 5`,
   seats: (boarded, checked, free) => `${boarded} boarded, ${checked} checked in, ${free} free`,
   code: (value) => `Code ${value}`,
@@ -143,6 +155,11 @@ export function setLocale(locale: string, text?: Partial<KitText>) {
   const base = KIT_LOCALES[locale] ?? KIT_LOCALES[locale.split('-')[0]] ?? PT
   state = { locale, t: { ...base, ...text } }
   listeners.forEach((fn) => fn())
+}
+
+/** Textos atuais, para usar fora de componentes. Não avisa quando o idioma muda. */
+export function getText() {
+  return state.t
 }
 
 export function getLocale() {

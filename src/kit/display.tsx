@@ -1,5 +1,5 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
-import { ArrowDown, ArrowUp, ChevronsUpDown, X } from 'lucide-react'
+import { Fragment, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { ArrowDown, ArrowUp, ChevronRight, ChevronsUpDown, X } from 'lucide-react'
 import { Avatar, Delta, cx } from './components'
 import { Checkbox } from './forms'
 import { useText } from './i18n'
@@ -225,6 +225,7 @@ export function Table<R>({
   pageSize,
   stickyHeader,
   stickyTop = 0,
+  expand,
 }: {
   columns: Column<R>[]
   rows: R[]
@@ -244,11 +245,15 @@ export function Table<R>({
    * rolar de lado; em tela estreita a rolagem lateral volta e o cabeçalho rola junto.
    */
   stickyHeader?: boolean
+  /** Com `expand` cada linha ganha uma seta que abre os detalhes embaixo dela. */
+  expand?: (row: R) => ReactNode
   /** Distância extra do topo, em px. O espaço da StickyBar já é descontado sozinho. */
   stickyTop?: number
 }) {
   const { t } = useText()
   const [sort, setSort] = useState<{ id: string; dir: 1 | -1 } | null>(null)
+  const [opened, setOpened] = useState<string[]>([])
+  const span = columns.length + (expand ? 1 : 0) + (selected && onSelectedChange ? 1 : 0)
 
   const sorted = useMemo(() => {
     const col = sort && columns.find((c) => c.id === sort.id)
@@ -278,6 +283,7 @@ export function Table<R>({
       <table className={cx('bz-table', dense && 'bz-table--dense')}>
         <thead>
           <tr>
+            {expand && <th style={{ width: 40 }} />}
             {selectable && (
               <th style={{ width: 44 }}>
                 <Checkbox checked={all} indeterminate={!all && picked.length > 0} onChange={toggleAll} aria-label={t.selectAll} />
@@ -304,12 +310,26 @@ export function Table<R>({
         <tbody>
           {sorted.map((r) => {
             const k = rowKey(r)
+            const isOpen = opened.includes(k)
             return (
+              <Fragment key={k}>
               <tr
-                key={k}
                 className={cx(onRowClick && 'is-clickable', k === activeKey && 'is-active', selectable && selected.includes(k) && 'is-selected')}
                 onClick={onRowClick ? () => onRowClick(r) : undefined}
               >
+                {expand && (
+                  <td onClick={(e) => e.stopPropagation()}>
+                    <button
+                      type="button"
+                      className={cx('bz-table__toggle', isOpen && 'is-open')}
+                      aria-expanded={isOpen}
+                      aria-label={isOpen ? t.collapseRow : t.expandRow}
+                      onClick={() => setOpened((o) => (isOpen ? o.filter((x) => x !== k) : [...o, k]))}
+                    >
+                      <ChevronRight size={15} />
+                    </button>
+                  </td>
+                )}
                 {selectable && (
                   <td onClick={(e) => e.stopPropagation()}>
                     <Checkbox checked={selected.includes(k)} onChange={() => toggle(k)} aria-label={t.selectRow} />
@@ -321,6 +341,12 @@ export function Table<R>({
                   </td>
                 ))}
               </tr>
+              {expand && isOpen && (
+                <tr className="bz-table__detail">
+                  <td colSpan={span}>{expand(r)}</td>
+                </tr>
+              )}
+              </Fragment>
             )
           })}
         </tbody>
