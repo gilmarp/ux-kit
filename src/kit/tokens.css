@@ -1,0 +1,254 @@
+/* Brisa UX Kit, tokens de design. Mude aqui para trocar o tema inteiro.
+   O :root traz o tema padrão (brisa). Os outros temas ficam logo abaixo e
+   valem em qualquer elemento com data-bz-theme, a página toda ou só um trecho. */
+:root,
+[data-bz-theme='brisa'] {
+  --bz-font: 'Urbanist Variable', 'Urbanist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* tinta e texto */
+  --bz-ink: #0f2a2e;
+  --bz-ink-2: #3c5458;
+  --bz-muted: #80969a;
+
+  /* verde-água, a cor principal */
+  --bz-primary-900: #0a3a3a;
+  --bz-primary-800: #0f524f;
+  --bz-primary-700: #136e68;
+  --bz-primary-600: #1a8a7e;
+  --bz-primary-500: #2ba695;
+  --bz-primary-400: #5cc4b2;
+  --bz-primary-300: #93dacb;
+  --bz-primary-200: #c1eae0;
+  --bz-primary-100: #e0f4ef;
+  --bz-primary-50: #f0f9f7;
+
+  /* cores de apoio */
+  --bz-coral: #ef7f68;
+  --bz-coral-soft: #fde4db;
+  --bz-amber: #f1c04f;
+  --bz-amber-soft: #fcf0cf;
+  --bz-peach: #fbdcc6;
+  --bz-digit: #12303a;
+  /* brilho do fundo e tom das sombras */
+  --bz-glow: #cdeae3;
+  --bz-shade: #104644;
+
+  /* superfícies */
+  --bz-bg: #f1f6f5;
+  --bz-paper: #ffffff;
+  --bz-paper-2: #fbfdfc;
+  --bz-edge: rgba(255, 255, 255, 0.95);
+  --bz-glow-warm: var(--bz-peach);
+
+  /* raio */
+  --bz-r-sm: 10px;
+  --bz-r-md: 16px;
+  --bz-r-lg: 22px;
+  --bz-r-xl: 28px;
+  --bz-r-pill: 999px;
+
+  /* sombra */
+
+  /* estados */
+  --bz-danger: #d4583f;
+  --bz-warning: #a97a0c;
+
+  /* campos */
+  --bz-field-h: 46px;
+
+  /* camadas */
+  --bz-z-sticky: 900;
+  --bz-z-overlay: 1000;
+  --bz-z-pop: 1100;
+  --bz-z-toast: 1200;
+
+  /* espaço */
+  --bz-s-1: 4px;
+  --bz-s-2: 8px;
+  --bz-s-3: 12px;
+  --bz-s-4: 16px;
+  --bz-s-5: 20px;
+  --bz-s-6: 24px;
+  --bz-s-8: 32px;
+}
+
+/* ---------- Temas ---------- */
+/* Cada tema troca só a paleta. A escala --bz-primary-* é a cor principal do tema. */
+/* Oceano, azul */
+[data-bz-theme='oceano'] {
+  --bz-ink: #1c243d;
+  --bz-ink-2: #464e67;
+  --bz-muted: #8991a9;
+  --bz-primary-900: #193256;
+  --bz-primary-800: #1d4977;
+  --bz-primary-700: #21629e;
+  --bz-primary-600: #177dc4;
+  --bz-primary-500: #1399e8;
+  --bz-primary-400: #54b8ff;
+  --bz-primary-300: #96d1fe;
+  --bz-primary-200: #c3e5ff;
+  --bz-primary-100: #e1f1fe;
+  --bz-primary-50: #f0f8ff;
+  --bz-digit: #292747;
+  --bz-bg: #f1f5fa;
+  --bz-glow: #cae7fe;
+  --bz-shade: #1c3e65;
+}
+/* Uva, violeta */
+[data-bz-theme='uva'] {
+  --bz-ink: #301d34;
+  --bz-ink-2: #5b475e;
+  --bz-muted: #9d8aa0;
+  --bz-primary-900: #3c274f;
+  --bz-primary-800: #513971;
+  --bz-primary-700: #6b4d99;
+  --bz-primary-600: #8063c2;
+  --bz-primary-500: #977ae9;
+  --bz-primary-400: #b29dff;
+  --bz-primary-300: #cac0ff;
+  --bz-primary-200: #dfdbff;
+  --bz-primary-100: #eeecff;
+  --bz-primary-50: #f7f5ff;
+  --bz-digit: #3d1f38;
+  --bz-bg: #f5f4fa;
+  --bz-glow: #e2defe;
+  --bz-shade: #463160;
+}
+/* Floresta, verde */
+[data-bz-theme='floresta'] {
+  --bz-ink: #0f2b25;
+  --bz-ink-2: #3c554f;
+  --bz-muted: #809791;
+  --bz-primary-900: #133b2a;
+  --bz-primary-800: #215339;
+  --bz-primary-700: #2f6e4a;
+  --bz-primary-600: #428958;
+  --bz-primary-500: #57a569;
+  --bz-primary-400: #7cc388;
+  --bz-primary-300: #a6d9ac;
+  --bz-primary-200: #cbe9cd;
+  --bz-primary-100: #e5f4e6;
+  --bz-primary-50: #f2f9f3;
+  --bz-digit: #0a3331;
+  --bz-bg: #f2f6f3;
+  --bz-glow: #d4e9d6;
+  --bz-shade: #1d4732;
+}
+/* Grafite, cinza */
+[data-bz-theme='grafite'] {
+  --bz-ink: #242529;
+  --bz-ink-2: #4e4f53;
+  --bz-muted: #909195;
+  --bz-primary-900: #2f3337;
+  --bz-primary-800: #42484e;
+  --bz-primary-700: #596169;
+  --bz-primary-600: #6f7a83;
+  --bz-primary-500: #86939d;
+  --bz-primary-400: #a4b1bb;
+  --bz-primary-300: #c1cbd2;
+  --bz-primary-200: #dbe1e5;
+  --bz-primary-100: #eceff1;
+  --bz-primary-50: #f5f7f8;
+  --bz-digit: #2b2b30;
+  --bz-bg: #f4f5f5;
+  --bz-glow: #dfe3e6;
+  --bz-shade: #393e43;
+}
+
+/* ---------- Modo escuro ---------- */
+/* Vale junto com qualquer tema: data-bz-mode="dark" no <html>. */
+[data-bz-mode='dark'] {
+  color-scheme: dark;
+  --bz-coral-soft: color-mix(in srgb, var(--bz-coral) 20%, transparent);
+  --bz-amber-soft: color-mix(in srgb, var(--bz-amber) 18%, transparent);
+  --bz-danger: #f59c88;
+  --bz-warning: #f1c04f;
+}
+[data-bz-mode='dark'],
+[data-bz-mode='dark'] [data-bz-theme] {
+  --bz-ink: color-mix(in srgb, var(--bz-primary-100) 45%, #fff);
+  --bz-ink-2: color-mix(in srgb, var(--bz-primary-200) 45%, #c3cbcc);
+  --bz-muted: color-mix(in srgb, var(--bz-primary-300) 30%, #7f8b8d);
+  --bz-bg: color-mix(in srgb, var(--bz-primary-900) 30%, #0b1011);
+  --bz-paper: color-mix(in srgb, var(--bz-primary-900) 38%, #182022);
+  --bz-paper-2: color-mix(in srgb, var(--bz-primary-900) 40%, #141b1d);
+  --bz-edge: rgba(255, 255, 255, 0.09);
+  --bz-glow: color-mix(in srgb, var(--bz-primary-700) 45%, transparent);
+  --bz-glow-warm: color-mix(in srgb, var(--bz-coral) 10%, transparent);
+  --bz-shade: #000;
+  --bz-digit: color-mix(in srgb, var(--bz-primary-800) 45%, #2c383c);
+}
+
+/* ---------- Tokens que nascem da paleta ---------- */
+/* Ficam aqui para serem refeitos em todo elemento que trocar de tema. */
+:root,
+[data-bz-theme] {
+  /* superfícies */
+  --bz-surface: color-mix(in srgb, var(--bz-paper) 80%, transparent);
+  --bz-surface-solid: var(--bz-paper);
+  --bz-field-bg: color-mix(in srgb, var(--bz-paper) 78%, transparent);
+  --bz-scrim: color-mix(in srgb, var(--bz-ink) 42%, transparent);
+  /* botão escuro */
+  --bz-solid: var(--bz-ink);
+  /* a cor principal em papéis fixos: fundo suave, borda, texto e ícone */
+  --bz-primary-softer: var(--bz-primary-50);
+  --bz-primary-soft: var(--bz-primary-100);
+  --bz-primary-edge: var(--bz-primary-200);
+  --bz-primary-icon: var(--bz-primary-600);
+  --bz-primary-text: var(--bz-primary-700);
+  --bz-sky-face: color-mix(in srgb, var(--bz-primary-200), var(--bz-primary-100));
+  /* mapa de calor, do meio para o mais cheio */
+  --bz-heat-3: var(--bz-primary-300);
+  --bz-heat-4: var(--bz-primary-400);
+  --bz-heat-5: var(--bz-primary-500);
+  --bz-heat-6: var(--bz-primary-700);
+  --bz-heat-7: var(--bz-primary-800);
+  --bz-heat-on-3: var(--bz-primary-900);
+  --bz-heat-on-top: #fff;
+  --bz-line: color-mix(in srgb, var(--bz-ink) 8%, transparent);
+  --bz-line-strong: color-mix(in srgb, var(--bz-ink) 14%, transparent);
+  --bz-grad-primary: linear-gradient(135deg, var(--bz-primary-500) 0%, var(--bz-primary-700) 100%);
+  --bz-grad-dark: radial-gradient(
+    120% 130% at 68% 42%,
+    color-mix(in srgb, var(--bz-primary-500), var(--bz-primary-600)) 0%,
+    color-mix(in srgb, var(--bz-primary-700), var(--bz-primary-800)) 42%,
+    var(--bz-primary-900) 100%
+  );
+  --bz-shadow-card: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 22px 44px -22px color-mix(in srgb, var(--bz-shade) 28%, transparent), 0 2px 6px color-mix(in srgb, var(--bz-shade) 5%, transparent);
+  --bz-shadow-pill: 0 10px 22px -10px color-mix(in srgb, var(--bz-primary-700) 70%, transparent);
+  --bz-shadow-dark: 0 26px 50px -22px color-mix(in srgb, var(--bz-primary-900) 65%, transparent);
+  --bz-shadow-pop: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 24px 48px -16px color-mix(in srgb, var(--bz-primary-900) 38%, transparent), 0 4px 12px color-mix(in srgb, var(--bz-primary-900) 8%, transparent);
+  --bz-focus: 0 0 0 4px color-mix(in srgb, var(--bz-primary-500) 22%, transparent);
+}
+[data-bz-theme] {
+  color: var(--bz-ink);
+}
+[data-bz-mode='dark'],
+[data-bz-mode='dark'] [data-bz-theme] {
+  --bz-surface: color-mix(in srgb, var(--bz-paper) 82%, transparent);
+  --bz-scrim: rgba(0, 0, 0, 0.62);
+  --bz-solid: var(--bz-primary-600);
+  --bz-primary-softer: color-mix(in srgb, var(--bz-primary-400) 9%, transparent);
+  --bz-primary-soft: color-mix(in srgb, var(--bz-primary-400) 17%, transparent);
+  --bz-primary-edge: color-mix(in srgb, var(--bz-primary-400) 36%, transparent);
+  --bz-primary-icon: var(--bz-primary-400);
+  --bz-primary-text: var(--bz-primary-300);
+  --bz-sky-face: color-mix(in srgb, var(--bz-primary-600) 55%, var(--bz-paper));
+  --bz-heat-3: var(--bz-primary-800);
+  --bz-heat-4: var(--bz-primary-700);
+  --bz-heat-5: var(--bz-primary-600);
+  --bz-heat-6: var(--bz-primary-400);
+  --bz-heat-7: var(--bz-primary-300);
+  --bz-heat-on-3: #fff;
+  --bz-heat-on-top: var(--bz-primary-900);
+  --bz-shadow-card: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 22px 44px -22px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.25);
+  --bz-shadow-pill: 0 10px 22px -10px rgba(0, 0, 0, 0.7);
+  --bz-shadow-dark: 0 26px 50px -22px rgba(0, 0, 0, 0.7);
+  --bz-shadow-pop: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 24px 48px -16px rgba(0, 0, 0, 0.7), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --bz-grad-dark: radial-gradient(
+    120% 130% at 68% 42%,
+    color-mix(in srgb, var(--bz-primary-600), var(--bz-primary-700)) 0%,
+    color-mix(in srgb, var(--bz-primary-800), var(--bz-primary-900)) 46%,
+    color-mix(in srgb, var(--bz-primary-900) 70%, #000) 100%
+  );
+}

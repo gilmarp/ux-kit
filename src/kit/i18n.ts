@@ -1,0 +1,163 @@
+import { useSyncExternalStore } from 'react'
+
+/* ---------- Textos do kit ---------- */
+/* Todo texto que o kit escreve sozinho mora aqui. Rótulos que o app passa por prop não entram. */
+const PT = {
+  close: 'Fechar',
+  closeNotice: 'Fechar aviso',
+  notices: 'Avisos',
+  loading: 'Carregando',
+  optional: 'opcional',
+  choose: 'Escolha',
+  chooseDate: 'Escolha uma data',
+  chooseRange: 'Escolha o período',
+  chooseTime: 'Escolha a hora',
+  search: 'Buscar',
+  noResults: 'Nada encontrado',
+  clear: 'Limpar',
+  remove: 'Remover',
+  decrease: 'Diminuir',
+  increase: 'Aumentar',
+  dropTitle: 'Arraste um arquivo ou clique para escolher',
+  prevMonth: 'Mês anterior',
+  nextMonth: 'Próximo mês',
+  from: 'De',
+  to: 'Até',
+  hour: 'Hora',
+  minute: 'Minuto',
+  today: 'Hoje',
+  last7: 'Últimos 7 dias',
+  last30: 'Últimos 30 dias',
+  thisMonth: 'Este mês',
+  selectAll: 'Selecionar todas',
+  selectRow: 'Selecionar linha',
+  path: 'Caminho',
+  pages: 'Páginas',
+  prevPage: 'Página anterior',
+  nextPage: 'Próxima página',
+  swap: 'Inverter origem e destino',
+  full: 'Cheio',
+  expected: 'Esperado',
+  cancel: 'Cancelar',
+  confirm: 'Confirmar',
+  commandPlaceholder: 'Buscar telas e ações',
+  commandMove: 'navegar',
+  commandOpen: 'abrir',
+  commandClose: 'fechar',
+  menu: 'Menu',
+  pageSummary: 'Resumo da página',
+  more: 'Mais',
+  collapseMenu: 'Recolher menu',
+  expandMenu: 'Abrir menu',
+  themeLabel: 'Tema de cores',
+  themeBrisa: 'Verde-água',
+  themeOceano: 'Azul',
+  themeUva: 'Violeta',
+  themeFloresta: 'Verde',
+  themeGrafite: 'Cinza',
+  modeLight: 'Claro',
+  modeDark: 'Escuro',
+  modeAuto: 'Automático',
+  stars: (value: number) => `${value} de 5`,
+  seats: (boarded: number, checked: number, free: number) => `${boarded} embarcados, ${checked} com check-in, ${free} livres`,
+  code: (value: string) => `Código ${value}`,
+}
+
+export type KitText = typeof PT
+
+const EN: KitText = {
+  close: 'Close',
+  closeNotice: 'Dismiss',
+  notices: 'Notifications',
+  loading: 'Loading',
+  optional: 'optional',
+  choose: 'Choose',
+  chooseDate: 'Pick a date',
+  chooseRange: 'Pick a date range',
+  chooseTime: 'Pick a time',
+  search: 'Search',
+  noResults: 'Nothing found',
+  clear: 'Clear',
+  remove: 'Remove',
+  decrease: 'Decrease',
+  increase: 'Increase',
+  dropTitle: 'Drop a file here or click to choose',
+  prevMonth: 'Previous month',
+  nextMonth: 'Next month',
+  from: 'From',
+  to: 'To',
+  hour: 'Hour',
+  minute: 'Minute',
+  today: 'Today',
+  last7: 'Last 7 days',
+  last30: 'Last 30 days',
+  thisMonth: 'This month',
+  selectAll: 'Select all',
+  selectRow: 'Select row',
+  path: 'Breadcrumb',
+  pages: 'Pages',
+  prevPage: 'Previous page',
+  nextPage: 'Next page',
+  swap: 'Swap origin and destination',
+  full: 'Full',
+  expected: 'Expected',
+  cancel: 'Cancel',
+  confirm: 'Confirm',
+  commandPlaceholder: 'Search pages and actions',
+  commandMove: 'move',
+  commandOpen: 'open',
+  commandClose: 'close',
+  menu: 'Menu',
+  pageSummary: 'Page summary',
+  more: 'More',
+  collapseMenu: 'Collapse menu',
+  expandMenu: 'Expand menu',
+  themeLabel: 'Color theme',
+  themeBrisa: 'Teal',
+  themeOceano: 'Blue',
+  themeUva: 'Violet',
+  themeFloresta: 'Green',
+  themeGrafite: 'Gray',
+  modeLight: 'Light',
+  modeDark: 'Dark',
+  modeAuto: 'System',
+  stars: (value) => `${value} out of 5`,
+  seats: (boarded, checked, free) => `${boarded} boarded, ${checked} checked in, ${free} free`,
+  code: (value) => `Code ${value}`,
+}
+
+/** Idiomas que já vêm prontos. */
+export const KIT_LOCALES: Record<string, KitText> = { 'pt-BR': PT, en: EN }
+
+type State = { locale: string; t: KitText }
+
+let state: State = { locale: 'pt-BR', t: PT }
+const listeners = new Set<() => void>()
+
+/**
+ * Troca o idioma dos textos do kit e o formato de datas e números.
+ * `locale` é um código como 'pt-BR', 'en' ou 'es-AR'. Para um idioma que não vem pronto,
+ * passe os textos em `text`; o que faltar fica no idioma mais próximo ou em português.
+ */
+export function setLocale(locale: string, text?: Partial<KitText>) {
+  const base = KIT_LOCALES[locale] ?? KIT_LOCALES[locale.split('-')[0]] ?? PT
+  state = { locale, t: { ...base, ...text } }
+  listeners.forEach((fn) => fn())
+}
+
+export function getLocale() {
+  return state.locale
+}
+
+function subscribe(fn: () => void) {
+  listeners.add(fn)
+  return () => {
+    listeners.delete(fn)
+  }
+}
+const snapshot = () => state
+
+/** Textos e idioma atuais. O componente é redesenhado quando o idioma muda. */
+export function useText(): State {
+  return useSyncExternalStore(subscribe, snapshot, snapshot)
+}
