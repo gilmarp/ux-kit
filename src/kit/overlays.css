@@ -127,6 +127,8 @@
   animation: bz-fade 0.2s ease-out;
 }
 .bz-overlay--side {
+  /* sem isto o Safari estica a linha até a altura do conteúdo e a gaveta sai da tela */
+  grid-template-rows: minmax(0, 1fr);
   place-items: stretch end;
   padding: 12px;
 }

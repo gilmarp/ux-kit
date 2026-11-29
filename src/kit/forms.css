@@ -3,6 +3,8 @@
 /* ---------- Moldura do campo ---------- */
 .bz-ff {
   display: grid;
+  /* deixa o campo encolher dentro de uma caixa estreita */
+  grid-template-columns: minmax(0, 1fr);
   gap: 7px;
   min-width: 0;
   align-content: start;
@@ -37,6 +39,7 @@
   align-items: center;
   gap: 10px;
   width: 100%;
+  min-width: 0;
   height: var(--bz-field-h);
   padding: 0 16px;
   border-radius: var(--bz-r-md);
