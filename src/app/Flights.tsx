@@ -146,7 +146,7 @@ export function Flights() {
                   <Badge tone={STATUS[d.status].tone} dot>
                     {STATUS[d.status].label}
                   </Badge>
-                  <small style={d.status === 'atrasado' ? { color: '#d4583f' } : undefined}>{d.note}</small>
+                  <small style={d.status === 'atrasado' ? { color: 'var(--bz-danger)' } : undefined}>{d.note}</small>
                 </div>
               </li>
             ))}

@@ -144,11 +144,11 @@ button {
 }
 .bz-badge--coral {
   background: var(--bz-coral-soft);
-  color: #d4583f;
+  color: var(--bz-danger);
 }
 .bz-badge--amber {
   background: var(--bz-amber-soft);
-  color: #a97a0c;
+  color: var(--bz-warning);
 }
 .bz-badge--neutral {
   background: color-mix(in srgb, var(--bz-ink) 6%, transparent);
@@ -182,7 +182,7 @@ button {
 }
 .bz-delta--down {
   background: var(--bz-coral-soft);
-  color: #d4583f;
+  color: var(--bz-danger);
 }
 .bz-delta--plain {
   background: none;

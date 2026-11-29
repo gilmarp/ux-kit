@@ -50,8 +50,9 @@
   /* sombra */
 
   /* estados */
-  --bz-danger: #d4583f;
-  --bz-warning: #a97a0c;
+  /* escuros o bastante para ler em cima do coral claro e do âmbar claro */
+  --bz-danger: #b03f28;
+  --bz-warning: #8a6206;
 
   /* campos */
   --bz-field-h: 46px;

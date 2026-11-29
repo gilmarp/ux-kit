@@ -398,7 +398,7 @@ function heatColor(v: number): [string, string] {
   if (v >= 95) return ['var(--bz-heat-7)', 'var(--bz-heat-on-top)']
   if (v >= 90) return ['var(--bz-heat-6)', 'var(--bz-heat-on-top)']
   if (v >= 85) return ['var(--bz-heat-5)', '#fff']
-  if (v >= 80) return ['var(--bz-heat-4)', '#fff']
+  if (v >= 80) return ['var(--bz-heat-4)', 'var(--bz-heat-on-3)']
   if (v >= 75) return ['var(--bz-heat-3)', 'var(--bz-heat-on-3)']
   if (v >= 70) return ['var(--bz-primary-edge)', 'var(--bz-primary-text)']
   return ['var(--bz-primary-soft)', 'var(--bz-ink-2)']
