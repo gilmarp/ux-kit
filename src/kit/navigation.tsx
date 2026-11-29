@@ -247,6 +247,15 @@ export function StickyBar({
   // Por isso a barra é desenhada no body, depois da primeira renderização no navegador.
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
+  // Avisa a página de quanto espaço a barra ocupa, para o cabeçalho preso da Table ficar embaixo dela.
+  useEffect(() => {
+    if (!show) return
+    const root = document.documentElement
+    root.style.setProperty('--bz-sticky-offset', '66px')
+    return () => {
+      root.style.removeProperty('--bz-sticky-offset')
+    }
+  }, [show])
   if (!mounted) return null
 
   return createPortal(

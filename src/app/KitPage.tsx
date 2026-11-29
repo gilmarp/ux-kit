@@ -798,6 +798,23 @@ export function KitPage() {
             />
           </div>
         </Demo>
+        <Demo name="Table com cabeçalho preso" code="<Table stickyHeader stickyTop />" wide>
+          <div className="kit-fill">
+            <Table<Member>
+              stickyHeader
+              dense
+              rows={MEMBERS}
+              rowKey={(p) => p.id}
+              columns={[
+                { id: 'n', header: 'Pessoa', sort: (a, b) => a.name.localeCompare(b.name), cell: (p) => <b>{p.name}</b> },
+                { id: 'e', header: 'E-mail', cell: (p) => p.email },
+                { id: 'a', header: 'Área', cell: (p) => <Badge tone="neutral">{p.area}</Badge> },
+                { id: 'b', header: 'Base', cell: (p) => p.base },
+                { id: 't', header: 'Tarefas', align: 'right', sort: (a, b) => a.tasks - b.tasks, cell: (p) => <b>{p.tasks}</b> },
+              ]}
+            />
+          </div>
+        </Demo>
         <Demo name="StatCard" code="<StatCard label value delta icon />" col>
           <StatCard label="Reservas hoje" value="1.284" delta={8.2} caption="contra ontem" icon={<Ticket size={17} />}>
             <Sparkline data={[5, 6, 5.5, 7, 7.4, 8.6, 8.2, 10]} />

@@ -1272,3 +1272,32 @@ button.bz-list__main:hover b {
 .bz-sticky__extra small {
   color: var(--bz-muted);
 }
+
+/* ---------- Tabela com cabeçalho preso ---------- */
+/* A rolagem lateral do contêiner quebraria o sticky, então em tela larga ela sai. */
+.bz-table-wrap--sticky {
+  overflow-x: clip;
+}
+.bz-table-wrap--sticky th {
+  position: sticky;
+  top: calc(var(--bz-sticky-offset, 0px) + var(--bz-table-top, 0px));
+  z-index: 2;
+  background: var(--bz-paper);
+  border-bottom: 0;
+  border-radius: 0;
+  box-shadow: 0 1px 0 var(--bz-line-strong);
+  transition: top 0.22s ease-out;
+}
+@media (max-width: 900px) {
+  .bz-table-wrap--sticky {
+    overflow-x: auto;
+  }
+  .bz-table-wrap--sticky th {
+    position: static;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bz-table-wrap--sticky th {
+    transition: none;
+  }
+}

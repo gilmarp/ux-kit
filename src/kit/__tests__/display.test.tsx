@@ -76,6 +76,13 @@ describe('Table', () => {
     expect(row).toHaveBeenCalledWith(ROWS[2])
   })
 
+  it('com stickyHeader marca o contêiner e guarda a distância do topo', () => {
+    const { container } = render(<Table columns={COLS} rows={ROWS} rowKey={(r) => r.id} stickyHeader stickyTop={12} />)
+    const wrap = container.querySelector('.bz-table-wrap')!
+    expect(wrap).toHaveClass('bz-table-wrap--sticky')
+    expect((wrap as HTMLElement).style.getPropertyValue('--bz-table-top')).toBe('12px')
+  })
+
   it('mostra o vazio quando não tem linhas', () => {
     render(<Table columns={COLS} rows={[]} rowKey={(r) => r.id} empty={<p>Ninguém por aqui</p>} />)
     expect(screen.getByText('Ninguém por aqui')).toBeInTheDocument()

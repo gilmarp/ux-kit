@@ -33,9 +33,12 @@ describe('StickyBar', () => {
     act(() => observers[0].fire(false, -20))
     expect(bar).toHaveClass('is-on')
     expect(bar).toHaveAttribute('aria-hidden', 'false')
+    // enquanto aparece, avisa a página do espaço que ocupa
+    expect(document.documentElement.style.getPropertyValue('--bz-sticky-offset')).toBe('66px')
     // voltou para a tela: some de novo
     act(() => observers[0].fire(true, 10))
     expect(bar).not.toHaveClass('is-on')
+    expect(document.documentElement.style.getPropertyValue('--bz-sticky-offset')).toBe('')
   })
 
   it('é desenhada no body, fora do contêiner da página', () => {

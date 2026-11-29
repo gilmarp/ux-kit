@@ -223,6 +223,8 @@ export function Table<R>({
   dense,
   page,
   pageSize,
+  stickyHeader,
+  stickyTop = 0,
 }: {
   columns: Column<R>[]
   rows: R[]
@@ -237,6 +239,13 @@ export function Table<R>({
   /** Com `page` e `pageSize` a tabela ordena tudo e mostra só a página pedida. */
   page?: number
   pageSize?: number
+  /**
+   * Prende o cabeçalho no topo da janela enquanto a página rola. Em tela larga a tabela deixa de
+   * rolar de lado; em tela estreita a rolagem lateral volta e o cabeçalho rola junto.
+   */
+  stickyHeader?: boolean
+  /** Distância extra do topo, em px. O espaço da StickyBar já é descontado sozinho. */
+  stickyTop?: number
 }) {
   const { t } = useText()
   const [sort, setSort] = useState<{ id: string; dir: 1 | -1 } | null>(null)
@@ -265,7 +274,7 @@ export function Table<R>({
   const cycle = (id: string) => setSort((s) => (s?.id !== id ? { id, dir: 1 } : s.dir === 1 ? { id, dir: -1 } : null))
 
   return (
-    <div className="bz-table-wrap">
+    <div className={cx('bz-table-wrap', stickyHeader && 'bz-table-wrap--sticky')} style={stickyHeader && stickyTop ? ({ '--bz-table-top': `${stickyTop}px` } as CSSProperties) : undefined}>
       <table className={cx('bz-table', dense && 'bz-table--dense')}>
         <thead>
           <tr>
