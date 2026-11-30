@@ -158,7 +158,7 @@ function KitBar({ show }: { show: boolean }) {
           <b>Brisa UX Kit</b>
           <small className="bz-sticky__facts">
             <span>
-              <b>81</b> componentes
+              <b>82</b> componentes
             </span>
           </small>
         </>
@@ -290,7 +290,7 @@ export function KitPage() {
           </p>
         </div>
         <div className="app-hero__counters">
-          <FlipCounter label="Componentes" value="81" caption="prontos para usar" />
+          <FlipCounter label="Componentes" value="82" caption="prontos para usar" />
           <FlipCounter label="Tokens" value="72" caption="cores, raios, sombras" />
         </div>
       </section>
@@ -874,6 +874,25 @@ export function KitPage() {
           >
             <p>Esta tela junta as partidas do dia de todas as bases. Os números são atualizados a cada minuto.</p>
           </HelpDrawer>
+        </Demo>
+        <Demo name="Card, abre e fecha" code="<Card collapsible title summary defaultOpen />" wide>
+          <div className="kit-fill">
+            <Card
+              collapsible
+              title="Contas"
+              subtitle="Contas processadas neste fechamento"
+              summary={
+                <>
+                  <span><b>1.248</b> contas</span>
+                  <span><b>12</b> com erro</span>
+                  <Badge tone="amber">3 lentas</Badge>
+                </>
+              }
+              action={<Button size="sm" variant="ghost">Exportar</Button>}
+            >
+              <p style={{ margin: 0 }}>Aqui entra o conteúdo do cartão, como uma tabela com filtro. Ele só é montado na primeira vez que o cartão abre.</p>
+            </Card>
+          </div>
         </Demo>
         <Demo name="Accordion" code="<Accordion items multiple />" wide>
           <div className="kit-fill">

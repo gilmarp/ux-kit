@@ -1,5 +1,5 @@
 import { useText } from './i18n'
-import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react'
+import { useId, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react'
 import { ArrowLeftRight, ChevronDown, Star } from 'lucide-react'
 
 export const cx = (...parts: (string | false | undefined | null)[]) => parts.filter(Boolean).join(' ')
@@ -67,16 +67,71 @@ type CardProps = {
   variant?: 'glass' | 'dark'
   flush?: boolean
   title?: ReactNode
+  /** Com `collapsible`, aparece embaixo do título só enquanto o cartão está aberto. */
   subtitle?: ReactNode
+  /** Com `collapsible`, fica à direita do cabeçalho, fora do botão de abrir e fechar. */
   action?: ReactNode
   className?: string
   style?: CSSProperties
   children?: ReactNode
+  /** O cartão abre e fecha ao clicar no cabeçalho. O conteúdo só é montado na primeira vez que abre e depois fica montado. */
+  collapsible?: boolean
+  /** Aparece no lugar do conteúdo enquanto o cartão está fechado. */
+  summary?: ReactNode
+  defaultOpen?: boolean
+  /** Passe `open` e `onOpenChange` para controlar de fora. */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }
 
-export function Card({ variant = 'glass', flush, title, subtitle, action, className, style, children }: CardProps) {
+export function Card({
+  variant = 'glass',
+  flush,
+  title,
+  subtitle,
+  action,
+  className,
+  style,
+  children,
+  collapsible,
+  summary,
+  defaultOpen = false,
+  open: controlled,
+  onOpenChange,
+}: CardProps) {
+  const [inner, setInner] = useState(defaultOpen)
+  const open = controlled ?? inner
+  const [everOpen, setEverOpen] = useState(open)
+  if (open && !everOpen) setEverOpen(true)
+  const bodyId = useId()
+  const cls = cx('bz-card', variant === 'dark' && 'bz-card--dark', flush && 'bz-card--flush', className)
+
+  if (collapsible) {
+    const toggle = () => {
+      if (controlled === undefined) setInner(!open)
+      onOpenChange?.(!open)
+    }
+    return (
+      <section className={cx(cls, 'bz-fold', open && 'is-open')} style={style}>
+        <header className="bz-fold__head">
+          <button type="button" className="bz-fold__toggle" aria-expanded={open} aria-controls={bodyId} onClick={toggle}>
+            <span className="bz-fold__text">
+              {title && <span className="bz-card__title">{title}</span>}
+              {open ? subtitle && <span className="bz-card__sub">{subtitle}</span> : summary && <span className="bz-fold__summary">{summary}</span>}
+            </span>
+            <ChevronDown size={18} className="bz-fold__arrow" />
+          </button>
+          {action && <div className="bz-fold__action">{action}</div>}
+        </header>
+        <div id={bodyId} className="bz-fold__body" hidden={!open}>
+          {everOpen && children}
+        </div>
+      </section>
+    )
+  }
+
   return (
-    <section className={cx('bz-card', variant === 'dark' && 'bz-card--dark', flush && 'bz-card--flush', className)} style={style}>
+    <section className={cls} style={style}>
       {(title || action) && (
         <header className="bz-card__head">
           <div>

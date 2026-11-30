@@ -157,3 +157,45 @@ describe('Pagination, LineTabs, Accordion, Steps e Alert', () => {
     expect(onClose).toHaveBeenCalled()
   })
 })
+
+describe('Card que abre e fecha', () => {
+  it('mostra o resumo fechado, monta o conteúdo ao abrir e mantém depois', async () => {
+    const user = userEvent.setup()
+    const { Card } = await import('..')
+    const mounted = vi.fn()
+    function Inside() {
+      mounted()
+      return <input aria-label="Filtro" />
+    }
+    render(
+      <Card collapsible title="Contas" subtitle="Todas as contas" summary="12 contas">
+        <Inside />
+      </Card>,
+    )
+    const head = screen.getByRole('button', { name: /Contas/ })
+    expect(head).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByText('12 contas')).toBeInTheDocument()
+    expect(mounted).not.toHaveBeenCalled()
+    await user.click(head)
+    expect(head).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText('Todas as contas')).toBeInTheDocument()
+    expect(screen.queryByText('12 contas')).not.toBeInTheDocument()
+    await user.type(screen.getByLabelText('Filtro'), 'abc')
+    await user.click(head)
+    expect(screen.getByText('12 contas')).toBeInTheDocument()
+    await user.click(head)
+    expect(screen.getByLabelText('Filtro')).toHaveValue('abc')
+  })
+
+  it('aceita ser controlado de fora', async () => {
+    const user = userEvent.setup()
+    const { Card } = await import('..')
+    const change = vi.fn()
+    const { rerender } = render(<Card collapsible title="Contas" open={false} onOpenChange={change}>dentro</Card>)
+    await user.click(screen.getByRole('button', { name: /Contas/ }))
+    expect(change).toHaveBeenCalledWith(true)
+    expect(screen.queryByText('dentro')).not.toBeInTheDocument()
+    rerender(<Card collapsible title="Contas" open onOpenChange={change}>dentro</Card>)
+    expect(screen.getByText('dentro')).toBeVisible()
+  })
+})

@@ -121,6 +121,16 @@ const form = useForm({
 
 Na `Table`, a prop `expand={(linha) => ...}` põe uma seta em cada linha que abre os detalhes embaixo dela.
 
+## Cartão que abre e fecha
+
+```tsx
+<Card collapsible title="Contas" subtitle="Contas deste fechamento" summary={<><b>1.248</b> contas</>} action={<Button size="sm">Exportar</Button>}>
+  <TabelaDeContas />
+</Card>
+```
+
+Com `collapsible`, o cabeçalho inteiro vira o botão de abrir e fechar. Fechado, o cartão mostra o título e o `summary`; aberto, mostra o `subtitle` e o conteúdo. O conteúdo só é montado na primeira vez que abre e depois fica montado, então filtros de dentro não se perdem ao fechar. Use `defaultOpen` para começar aberto, ou `open` com `onOpenChange` para controlar de fora. O `action` fica à direita, fora do botão.
+
 ## Ajuda de tela
 
 `HelpDrawer` é o botão redondo de interrogação que abre uma gaveta ao lado com a explicação da tela. As seções abrem e fecham, e a primeira já vem aberta.
@@ -194,8 +204,8 @@ npm run pack:kit        # gera releases/brisa-ux-kit-<versão>.tgz
 No outro projeto:
 
 ```bash
-mkdir -p vendor && cp /caminho/para/ux-kit/releases/brisa-ux-kit-0.3.6.tgz vendor/
-npm i ./vendor/brisa-ux-kit-0.3.6.tgz
+mkdir -p vendor && cp /caminho/para/ux-kit/releases/brisa-ux-kit-0.3.7.tgz vendor/
+npm i ./vendor/brisa-ux-kit-0.3.7.tgz
 npm i react react-dom lucide-react   # se o projeto ainda não tiver
 ```
 
@@ -213,7 +223,7 @@ import { Card, FlipCounter, Button } from '@brisa/ux-kit'
 
 O `style.css` já traz a fonte Urbanist. O pacote funciona no Next (o arquivo começa com `'use client'`).
 
-Para lançar uma versão nova: mude `version` no `package.json`, faça o commit, crie a tag (`git tag v0.3.7`) e rode `npm run pack:kit`. No outro projeto, copie o arquivo novo para `vendor`, apague o antigo e instale de novo.
+Para lançar uma versão nova: mude `version` no `package.json`, faça o commit, crie a tag (`git tag v0.3.8`) e rode `npm run pack:kit`. No outro projeto, copie o arquivo novo para `vendor`, apague o antigo e instale de novo.
 
 Correção achada no outro projeto é feita aqui, no kit, e chega lá na versão seguinte. O pacote instalado não deve ser editado.
 

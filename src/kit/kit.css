@@ -232,6 +232,89 @@ button {
 .bz-card--dark .bz-card__sub {
   color: rgba(255, 255, 255, 0.65);
 }
+/* cartão que abre e fecha */
+.bz-fold__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bz-card--flush > .bz-fold__head {
+  padding: 22px 24px;
+}
+.bz-fold__toggle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bz-fold__toggle:focus-visible {
+  outline: 2px solid var(--bz-primary-500);
+  outline-offset: 6px;
+}
+.bz-fold__text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.bz-fold__text .bz-card__sub {
+  margin: 0;
+}
+.bz-fold__summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--bz-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.bz-fold__summary b {
+  color: var(--bz-ink);
+  font-weight: 700;
+}
+.bz-fold__arrow {
+  flex: none;
+  color: var(--bz-muted);
+  transition: transform 0.2s;
+}
+.bz-fold.is-open .bz-fold__arrow {
+  transform: rotate(180deg);
+}
+.bz-fold__toggle:hover .bz-fold__arrow {
+  color: var(--bz-ink);
+}
+.bz-fold__body {
+  margin-top: 18px;
+}
+.bz-card--flush > .bz-fold__body {
+  margin-top: 0;
+}
+.bz-card--dark .bz-fold__summary {
+  color: rgba(255, 255, 255, 0.75);
+}
+.bz-card--dark .bz-fold__summary b,
+.bz-card--dark .bz-fold__toggle:hover .bz-fold__arrow {
+  color: #fff;
+}
+.bz-card--dark .bz-fold__arrow {
+  color: rgba(255, 255, 255, 0.65);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bz-fold__arrow {
+    transition: none;
+  }
+}
 .bz-glass {
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.1);
