@@ -1,7 +1,7 @@
 {
   "name": "@brisa/ux-kit",
   "private": true,
-  "version": "0.3.7",
+  "version": "0.3.8",
   "description": "Brisa UX Kit, componentes React com temas de cores e modo escuro",
   "type": "module",
   "sideEffects": [

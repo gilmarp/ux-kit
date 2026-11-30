@@ -108,6 +108,21 @@ button {
   color: var(--bz-ink);
   cursor: pointer;
   box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--bz-shade) 35%, transparent);
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+}
+/* mesmo hover e clique do Button */
+.bz-iconbtn:hover {
+  transform: translateY(-1px);
+  background: var(--bz-paper);
+}
+.bz-iconbtn:active {
+  transform: translateY(0);
+}
+.bz-iconbtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  background: var(--bz-surface);
 }
 .bz-iconbtn__dot {
   position: absolute;
