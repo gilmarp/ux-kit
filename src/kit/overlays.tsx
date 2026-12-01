@@ -215,7 +215,15 @@ export function Popover({
   const close = () => setOpen(false)
   return (
     <>
-      <span ref={anchor} className="bz-anchor" onClick={() => setOpen((o) => !o)}>
+      <span
+        ref={anchor}
+        className="bz-anchor"
+        onClick={(e) => {
+          // igual ao Menu, o clique não chega na linha da tabela que estiver em volta
+          e.stopPropagation()
+          setOpen((o) => !o)
+        }}
+      >
         {trigger}
       </span>
       <Floating open={open} anchor={anchor} onClose={close} placement={placement} className="bz-pop--pad" role="dialog">
@@ -231,12 +239,14 @@ export function Tooltip({ label, placement = 'top', children }: { label: ReactNo
   const [open, setOpen] = useState(false)
   const ref = useFloating(open, anchor, { placement, gap: 8 })
   const id = useId()
+  // sem texto não abre, assim dá para passar o texto só quando ele existe
+  const show = open && label != null && label !== false && label !== ''
   return (
     <>
       <span
         ref={anchor}
         className="bz-anchor"
-        aria-describedby={open ? id : undefined}
+        aria-describedby={show ? id : undefined}
         onMouseEnter={() => setOpen(true)}
         onMouseLeave={() => setOpen(false)}
         onFocus={() => setOpen(true)}
@@ -244,7 +254,7 @@ export function Tooltip({ label, placement = 'top', children }: { label: ReactNo
       >
         {children}
       </span>
-      {open &&
+      {show &&
         createPortal(
           <div ref={ref} id={id} role="tooltip" className="bz-tip" style={{ position: 'fixed', left: 0, top: 0, visibility: 'hidden' }}>
             {label}

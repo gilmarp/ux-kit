@@ -33,6 +33,8 @@ button {
   font: 700 14px/1 var(--bz-font);
   cursor: pointer;
   white-space: nowrap;
+  /* a classe também vai em links */
+  text-decoration: none;
   transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
 }
 .bz-btn:hover {
@@ -123,6 +125,23 @@ button {
   cursor: not-allowed;
   transform: none;
   background: var(--bz-surface);
+}
+.bz-iconbtn--sm {
+  width: 34px;
+  height: 34px;
+}
+.bz-iconbtn--xs {
+  width: 28px;
+  height: 28px;
+}
+.bz-iconbtn--ghost,
+.bz-iconbtn--ghost:disabled {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+.bz-iconbtn--ghost:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--bz-ink) 7%, transparent);
 }
 .bz-iconbtn__dot {
   position: absolute;

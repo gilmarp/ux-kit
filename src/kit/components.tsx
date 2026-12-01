@@ -29,15 +29,27 @@ export function Button({ variant = 'dark', size = 'md', block, icon, loading, cl
   )
 }
 
-export function IconButton({
-  dot,
-  className,
-  children,
-  ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { dot?: boolean }) {
+type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  dot?: boolean
+  /** md tem 40px, sm tem 34px e xs tem 28px. */
+  size?: 'md' | 'sm' | 'xs'
+  /** ghost não tem fundo nem borda, bom para ações em linhas de tabela. */
+  variant?: 'default' | 'ghost'
+  /** Troca o ícone pelo giro de carregando e trava o clique. */
+  loading?: boolean
+}
+
+export function IconButton({ dot, size = 'md', variant = 'default', loading, className, children, disabled, ...rest }: IconButtonProps) {
+  const spin = size === 'xs' ? 14 : 16
   return (
-    <button type="button" className={cx('bz-iconbtn', className)} {...rest}>
-      {children}
+    <button
+      type="button"
+      className={cx('bz-iconbtn', size !== 'md' && `bz-iconbtn--${size}`, variant === 'ghost' && 'bz-iconbtn--ghost', className)}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      {...rest}
+    >
+      {loading ? <span className="bz-spinner" style={{ width: spin, height: spin }} /> : children}
       {dot && <span className="bz-iconbtn__dot" />}
     </button>
   )
@@ -161,7 +173,7 @@ export function NavTabs<T extends string>({
   return (
     <nav className="bz-tabs" role="tablist">
       {items.map((it) => (
-        <button key={it.id} role="tab" aria-selected={it.id === value} className="bz-tab" onClick={() => onChange(it.id)}>
+        <button key={it.id} type="button" role="tab" aria-selected={it.id === value} className="bz-tab" onClick={() => onChange(it.id)}>
           {it.icon}
           {it.label}
         </button>
@@ -184,7 +196,7 @@ export function Segmented<T extends string>({
   return (
     <div className="bz-seg">
       {items.map((it) => (
-        <button key={it.id} className="bz-seg__item" aria-pressed={it.id === value} onClick={() => onChange(it.id)}>
+        <button key={it.id} type="button" className="bz-seg__item" aria-pressed={it.id === value} onClick={() => onChange(it.id)}>
           {it.label}
           {it.count != null && <span className="bz-seg__count">{it.count}</span>}
         </button>
@@ -308,11 +320,13 @@ export function Ring({ value, size = 84, stroke = 8, label }: { value: number; s
   const { locale } = useText()
   const r = (size - stroke) / 2
   const c = 2 * Math.PI * r
+  // cada anel tem o seu id, para dois anéis na mesma página não dividirem o degradê
+  const grad = 'bz-ring-' + useId().replace(/:/g, '')
   return (
     <div className="bz-ring" style={{ width: size, height: size }}>
       <svg width={size} height={size}>
         <defs>
-          <linearGradient id="bz-ring-g" x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id={grad} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#f1c04f" />
             <stop offset="1" stopColor="var(--bz-primary-300)" />
           </linearGradient>
@@ -323,7 +337,7 @@ export function Ring({ value, size = 84, stroke = 8, label }: { value: number; s
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="url(#bz-ring-g)"
+          stroke={`url(#${grad})`}
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={`${(value / 100) * c} ${c}`}

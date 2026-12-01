@@ -204,8 +204,8 @@ npm run pack:kit        # gera releases/brisa-ux-kit-<versão>.tgz
 No outro projeto:
 
 ```bash
-mkdir -p vendor && cp /caminho/para/ux-kit/releases/brisa-ux-kit-0.3.9.tgz vendor/
-npm i ./vendor/brisa-ux-kit-0.3.9.tgz
+mkdir -p vendor && cp /caminho/para/ux-kit/releases/brisa-ux-kit-0.3.10.tgz vendor/
+npm i ./vendor/brisa-ux-kit-0.3.10.tgz
 npm i react react-dom lucide-react   # se o projeto ainda não tiver
 ```
 
@@ -223,7 +223,7 @@ import { Card, FlipCounter, Button } from '@brisa/ux-kit'
 
 O `style.css` já traz a fonte Urbanist. O pacote funciona no Next (o arquivo começa com `'use client'`).
 
-Para lançar uma versão nova: mude `version` no `package.json`, faça o commit, crie a tag (`git tag v0.3.10`) e rode `npm run pack:kit`. No outro projeto, copie o arquivo novo para `vendor`, apague o antigo e instale de novo.
+Para lançar uma versão nova: mude `version` no `package.json`, faça o commit, crie a tag (`git tag v0.3.11`) e rode `npm run pack:kit`. No outro projeto, copie o arquivo novo para `vendor`, apague o antigo e instale de novo.
 
 Correção achada no outro projeto é feita aqui, no kit, e chega lá na versão seguinte. O pacote instalado não deve ser editado.
 

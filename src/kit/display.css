@@ -146,6 +146,12 @@
   gap: 24px;
   border-bottom: 1px solid var(--bz-line);
   overflow-x: auto;
+  /* a linha da aba passa 1px da borda, sem isto aparecia uma barra de rolagem vertical */
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.bz-ltabs::-webkit-scrollbar {
+  display: none;
 }
 .bz-ltab {
   display: inline-flex;

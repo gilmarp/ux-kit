@@ -41,15 +41,23 @@ export function FormField({ label, hint, error, optional, htmlFor, children }: S
 }
 
 /* ---------- Campo de texto ---------- */
-type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & Shell & { icon?: ReactNode; trailing?: ReactNode }
+type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> &
+  Shell & {
+    icon?: ReactNode
+    trailing?: ReactNode
+    /** sm tem 36px de altura, igual ao Select pequeno. */
+    size?: 'md' | 'sm'
+    /** Letra de largura fixa, para código, chaves e ids. */
+    mono?: boolean
+  }
 
 /** Aceita `ref`, então funciona com bibliotecas de formulário como o react-hook-form. */
-export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ label, hint, error, optional, icon, trailing, className, id, ...rest }, ref) {
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ label, hint, error, optional, icon, trailing, size = 'md', mono, className, id, ...rest }, ref) {
   const auto = useId()
   const fid = id ?? auto
   return (
     <FormField label={label} hint={hint} error={error} optional={optional} htmlFor={fid}>
-      <div className={cx('bz-input', !!error && 'bz-input--error', rest.disabled && 'is-disabled', className)}>
+      <div className={cx('bz-input', size === 'sm' && 'bz-input--sm', mono && 'bz-input--mono', !!error && 'bz-input--error', rest.disabled && 'is-disabled', className)}>
         {icon && <span className="bz-input__icon">{icon}</span>}
         <input ref={ref} id={fid} aria-invalid={!!error || undefined} {...rest} />
         {trailing}

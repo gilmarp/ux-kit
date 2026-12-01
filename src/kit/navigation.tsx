@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { cx } from './components'
@@ -48,14 +48,33 @@ export function Sidebar<T extends string>({
 }
 
 /* ---------- Caminho de páginas ---------- */
-export function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {
+export function Breadcrumbs({
+  items,
+  onNavigate,
+}: {
+  items: { label: string; href?: string }[]
+  /** Recebe o href no clique, para o roteador do app trocar de página sem recarregar. */
+  onNavigate?: (href: string) => void
+}) {
   const { t } = useText()
+  const go = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
+    // clique com Ctrl, Cmd ou botão do meio continua abrindo em outra aba
+    if (!onNavigate || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    onNavigate(href)
+  }
   return (
     <nav className="bz-crumbs" aria-label={t.path}>
       {items.map((it, i) => (
         <span key={it.label}>
           {i > 0 && <ChevronRight size={13} />}
-          {it.href ? <a href={it.href}>{it.label}</a> : <b aria-current="page">{it.label}</b>}
+          {it.href ? (
+            <a href={it.href} onClick={(e) => go(e, it.href!)}>
+              {it.label}
+            </a>
+          ) : (
+            <b aria-current="page">{it.label}</b>
+          )}
         </span>
       ))}
     </nav>
@@ -67,17 +86,20 @@ export function PageHeader({
   title,
   subtitle,
   crumbs,
+  onNavigate,
   actions,
 }: {
   title: ReactNode
   subtitle?: ReactNode
   crumbs?: { label: string; href?: string }[]
+  /** Vai para o Breadcrumbs, veja lá. */
+  onNavigate?: (href: string) => void
   actions?: ReactNode
 }) {
   return (
     <header className="bz-pagehead">
       <div>
-        {crumbs && <Breadcrumbs items={crumbs} />}
+        {crumbs && <Breadcrumbs items={crumbs} onNavigate={onNavigate} />}
         <h1>{title}</h1>
         {subtitle && <p>{subtitle}</p>}
       </div>

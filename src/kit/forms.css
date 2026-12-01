@@ -94,6 +94,10 @@
   border-radius: 12px;
   font-size: 13px;
 }
+.bz-input--mono input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.95em;
+}
 .bz-input--error {
   border-color: var(--bz-coral);
 }
