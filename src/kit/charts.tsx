@@ -63,6 +63,46 @@ function smooth(pts: Pt[]) {
   return d
 }
 
+/* ---------- Rótulos do eixo X ---------- */
+type Anchor = 'start' | 'middle' | 'end'
+
+/**
+ * Escolhe quais rótulos do eixo X cabem na largura. Devolve o índice e o alinhamento de cada um.
+ * Quando todos cabem, devolve todos no meio do ponto, como sempre foi.
+ */
+function fitLabels(labels: string[], x: (i: number) => number, bold?: number): Map<number, Anchor> {
+  const n = labels.length
+  const out = new Map<number, Anchor>()
+  const longest = labels.reduce((m, l) => Math.max(m, l.length), 0)
+  // largura de um rótulo pelo maior texto, com folga
+  const lw = longest * 6.5 + 12
+  const gap = n > 1 ? x(1) - x(0) : Infinity
+  const step = Math.max(1, Math.ceil(lw / gap))
+  if (step === 1) {
+    labels.forEach((l, i) => l && out.set(i, 'middle'))
+    return out
+  }
+  // o primeiro começa no ponto e o último termina nele, para não cortar na borda
+  const anchorOf = (i: number): Anchor => (i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle')
+  const span = (i: number): [number, number] => {
+    const a = anchorOf(i)
+    return a === 'start' ? [x(i), x(i) + lw] : a === 'end' ? [x(i) - lw, x(i)] : [x(i) - lw / 2, x(i) + lw / 2]
+  }
+  const taken: [number, number][] = []
+  const tryAdd = (i: number) => {
+    if (i < 0 || i >= n || !labels[i] || out.has(i)) return
+    const [l, r] = span(i)
+    if (taken.some(([tl, tr]) => l < tr && r > tl)) return
+    taken.push([l, r])
+    out.set(i, anchorOf(i))
+  }
+  // o rótulo em destaque entra sempre, depois o último, depois os outros de passo em passo
+  if (bold != null) tryAdd(bold)
+  tryAdd(n - 1)
+  for (let i = 0; i < n; i += step) tryAdd(i)
+  return out
+}
+
 /* ---------- Gráfico de área / linha ---------- */
 export type ChartSeries = {
   id: string
@@ -114,6 +154,8 @@ export function AreaChart({
   const colorOf = (s: ChartSeries) => (s.variant === 'forecast' ? '#e0aa2e' : s.variant === 'dashed' ? '#9db0b3' : 'var(--bz-primary-text)')
   const [hov, hover] = useHover((px) => (n > 1 && px >= pl - 8 && px <= w - pr + 8 ? Math.max(0, Math.min(n - 1, Math.round(((px - pl) / (w - pl - pr)) * (n - 1)))) : null))
   const live = hov == null ? [] : series.filter((s) => s.name && s.data[hov] != null)
+  // com muitos pontos só alguns rótulos são desenhados, a dica continua com o rótulo de cada ponto
+  const shown = w > 0 ? fitLabels(labels, x, boldLabel) : new Map<number, Anchor>()
 
   return (
     <div className="bz-chart" ref={ref} style={{ height }}>
@@ -147,8 +189,8 @@ export function AreaChart({
             </g>
           )}
           {labels.map((l, i) =>
-            l ? (
-              <text key={i} x={x(i)} y={height - 6} textAnchor="middle" style={i === boldLabel ? { fill: 'var(--bz-ink)', fontWeight: 800 } : undefined}>
+            shown.has(i) ? (
+              <text key={i} x={x(i)} y={height - 6} textAnchor={shown.get(i)} style={i === boldLabel ? { fill: 'var(--bz-ink)', fontWeight: 800 } : undefined}>
                 {l}
               </text>
             ) : null,

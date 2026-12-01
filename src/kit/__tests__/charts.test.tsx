@@ -34,6 +34,36 @@ describe('Gráficos', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
+  it('AreaChart com muitos pontos desenha só os rótulos que cabem e mantém a dica', () => {
+    const labels = Array.from({ length: 30 }, (_, i) => `Nov ${String(i + 1).padStart(2, '0')}`)
+    const { container } = render(<AreaChart labels={labels} max={100} boldLabel={13} series={[{ id: 'a', name: 'CPU', data: labels.map((_, i) => i) }]} />)
+    const svg = svgOf(container)
+    const drawn = [...svg.querySelectorAll('text')].filter((t) => /^Nov /.test(t.textContent ?? ''))
+    expect(drawn.length).toBeGreaterThan(2)
+    expect(drawn.length).toBeLessThan(15)
+    const texts = drawn.map((t) => t.textContent)
+    expect(texts).toContain('Nov 01')
+    expect(texts).toContain('Nov 30')
+    expect(texts).toContain('Nov 14')
+    expect(drawn[0]).toHaveAttribute('text-anchor', 'start')
+    expect(drawn[drawn.length - 1]).toHaveAttribute('text-anchor', 'end')
+    // os rótulos desenhados não ficam um em cima do outro
+    const xs = drawn.map((t) => Number(t.getAttribute('x')))
+    xs.slice(1).forEach((v, i) => expect(v - xs[i]).toBeGreaterThan(40))
+    // a dica de um ponto sem rótulo no eixo continua com a data dele
+    expect(texts).not.toContain('Nov 02')
+    const w = Number(svg.getAttribute('width'))
+    fireEvent.pointerMove(svg, { clientX: 44 + (w - 58) / 29 })
+    expect(screen.getByRole('status')).toHaveTextContent('Nov 02')
+  })
+
+  it('AreaChart com poucos pontos desenha todos os rótulos no meio', () => {
+    const { container } = render(<AreaChart labels={['jan', 'fev', 'mar']} max={100} series={[{ id: 'a', data: [1, 2, 3] }]} />)
+    const drawn = [...container.querySelectorAll('svg text')].filter((t) => ['jan', 'fev', 'mar'].includes(t.textContent ?? ''))
+    expect(drawn).toHaveLength(3)
+    drawn.forEach((t) => expect(t).toHaveAttribute('text-anchor', 'middle'))
+  })
+
   it('BarChart desenha uma barra por item e mostra a dica', () => {
     const data = [
       { label: 'Set', value: 44 },
