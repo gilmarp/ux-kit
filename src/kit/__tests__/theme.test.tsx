@@ -17,9 +17,9 @@ describe('Temas e modo', () => {
   it('ThemePicker troca o tema e marca o cartão escolhido', async () => {
     const user = userEvent.setup()
     render(<ThemePicker />)
-    await user.click(screen.getByRole('radio', { name: /Uva/ }))
-    expect(html.dataset.bzTheme).toBe('uva')
-    expect(screen.getByRole('radio', { name: /Uva/ })).toHaveAttribute('aria-checked', 'true')
+    await user.click(screen.getByRole('radio', { name: /Vinho/ }))
+    expect(html.dataset.bzTheme).toBe('vinho')
+    expect(screen.getByRole('radio', { name: /Vinho/ })).toHaveAttribute('aria-checked', 'true')
     expect(screen.getByRole('radio', { name: /Brisa/ })).toHaveAttribute('aria-checked', 'false')
     setTheme('brisa')
   })

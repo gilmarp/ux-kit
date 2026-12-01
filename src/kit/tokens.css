@@ -95,45 +95,65 @@
   --bz-glow: #cae7fe;
   --bz-shade: #1c3e65;
 }
-/* Uva, violeta */
-[data-bz-theme='uva'] {
-  --bz-ink: #301d34;
-  --bz-ink-2: #5b475e;
-  --bz-muted: #9d8aa0;
-  --bz-primary-900: #3c274f;
-  --bz-primary-800: #513971;
-  --bz-primary-700: #6b4d99;
-  --bz-primary-600: #8063c2;
-  --bz-primary-500: #977ae9;
-  --bz-primary-400: #b29dff;
-  --bz-primary-300: #cac0ff;
-  --bz-primary-200: #dfdbff;
-  --bz-primary-100: #eeecff;
-  --bz-primary-50: #f7f5ff;
-  --bz-digit: #3d1f38;
-  --bz-bg: #f5f4fa;
-  --bz-glow: #e2defe;
-  --bz-shade: #463160;
+/* Ardósia, azul acinzentado */
+[data-bz-theme='ardosia'] {
+  --bz-ink: #24252d;
+  --bz-ink-2: #4e4e57;
+  --bz-muted: #909199;
+  --bz-primary-900: #2e323e;
+  --bz-primary-800: #3f4858;
+  --bz-primary-700: #546075;
+  --bz-primary-600: #687993;
+  --bz-primary-500: #7d93b0;
+  --bz-primary-400: #9cb1cb;
+  --bz-primary-300: #bdcbdc;
+  --bz-primary-200: #d9e1eb;
+  --bz-primary-100: #ebeff4;
+  --bz-primary-50: #f5f7fa;
+  --bz-digit: #2c2a34;
+  --bz-bg: #f4f5f6;
+  --bz-glow: #dce3ec;
+  --bz-shade: #373d4b;
 }
-/* Floresta, verde */
-[data-bz-theme='floresta'] {
-  --bz-ink: #0f2b25;
-  --bz-ink-2: #3c554f;
-  --bz-muted: #809791;
-  --bz-primary-900: #133b2a;
-  --bz-primary-800: #215339;
-  --bz-primary-700: #2f6e4a;
-  --bz-primary-600: #428958;
-  --bz-primary-500: #57a569;
-  --bz-primary-400: #7cc388;
-  --bz-primary-300: #a6d9ac;
-  --bz-primary-200: #cbe9cd;
-  --bz-primary-100: #e5f4e6;
-  --bz-primary-50: #f2f9f3;
-  --bz-digit: #0a3331;
-  --bz-bg: #f2f6f3;
-  --bz-glow: #d4e9d6;
-  --bz-shade: #1d4732;
+/* Petróleo, azul-petróleo */
+[data-bz-theme='petroleo'] {
+  --bz-ink: #1e262f;
+  --bz-ink-2: #485058;
+  --bz-muted: #8b939b;
+  --bz-primary-900: #24353f;
+  --bz-primary-800: #334b58;
+  --bz-primary-700: #446574;
+  --bz-primary-600: #537f91;
+  --bz-primary-500: #659aac;
+  --bz-primary-400: #89b7c8;
+  --bz-primary-300: #b2cfda;
+  --bz-primary-200: #d2e3e9;
+  --bz-primary-100: #e8f0f3;
+  --bz-primary-50: #f3f8f9;
+  --bz-digit: #262c37;
+  --bz-bg: #f3f5f6;
+  --bz-glow: #d7e6eb;
+  --bz-shade: #2c404b;
+}
+/* Vinho, bordô */
+[data-bz-theme='vinho'] {
+  --bz-ink: #32211c;
+  --bz-ink-2: #5c4b46;
+  --bz-muted: #9e8d88;
+  --bz-primary-900: #452a28;
+  --bz-primary-800: #613c3c;
+  --bz-primary-700: #815052;
+  --bz-primary-600: #a1646a;
+  --bz-primary-500: #c17a84;
+  --bz-primary-400: #dc9aa3;
+  --bz-primary-300: #e8bdc3;
+  --bz-primary-200: #f3d8dc;
+  --bz-primary-100: #f8ebec;
+  --bz-primary-50: #fcf5f5;
+  --bz-digit: #39271c;
+  --bz-bg: #f8f4f3;
+  --bz-glow: #f3dcdf;
+  --bz-shade: #533333;
 }
 /* Grafite, cinza */
 [data-bz-theme='grafite'] {

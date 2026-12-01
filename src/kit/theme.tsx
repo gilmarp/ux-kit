@@ -8,8 +8,9 @@ import { useText, type KitText } from './i18n'
 export const THEMES = [
   { id: 'brisa', label: 'Brisa', hint: 'themeBrisa' },
   { id: 'oceano', label: 'Oceano', hint: 'themeOceano' },
-  { id: 'uva', label: 'Uva', hint: 'themeUva' },
-  { id: 'floresta', label: 'Floresta', hint: 'themeFloresta' },
+  { id: 'ardosia', label: 'Ardósia', hint: 'themeArdosia' },
+  { id: 'petroleo', label: 'Petróleo', hint: 'themePetroleo' },
+  { id: 'vinho', label: 'Vinho', hint: 'themeVinho' },
   { id: 'grafite', label: 'Grafite', hint: 'themeGrafite' },
 ] as const satisfies readonly { id: string; label: string; hint: keyof KitText }[]
 
