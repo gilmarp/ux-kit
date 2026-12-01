@@ -141,7 +141,7 @@ button {
   box-shadow: none;
 }
 .bz-iconbtn--ghost:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--bz-ink) 7%, transparent);
+  background: var(--bz-paper);
 }
 .bz-iconbtn__dot {
   position: absolute;

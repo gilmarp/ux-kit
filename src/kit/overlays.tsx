@@ -227,7 +227,10 @@ export function Popover({
         {trigger}
       </span>
       <Floating open={open} anchor={anchor} onClose={close} placement={placement} className="bz-pop--pad" role="dialog">
-        <div style={{ width, maxWidth: 'calc(100vw - 48px)' }}>{typeof children === 'function' ? children(close) : children}</div>
+        {/* o clique de dentro também não chega em quem está em volta do gatilho */}
+        <div style={{ width, maxWidth: 'calc(100vw - 48px)' }} onClick={(e) => e.stopPropagation()}>
+          {typeof children === 'function' ? children(close) : children}
+        </div>
       </Floating>
     </>
   )

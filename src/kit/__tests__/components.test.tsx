@@ -106,6 +106,25 @@ describe('Tooltip e Popover', () => {
     expect(screen.getByText('Detalhe')).toBeInTheDocument()
     expect(onRow).not.toHaveBeenCalled()
   })
+
+  it('o clique dentro do Popover também não chega em quem está em volta', async () => {
+    const user = userEvent.setup()
+    const onRow = vi.fn()
+    const onInner = vi.fn()
+    render(
+      <div onClick={onRow}>
+        <Popover trigger={<button type="button">Custo</button>}>
+          <button type="button" onClick={onInner}>
+            Ver detalhe
+          </button>
+        </Popover>
+      </div>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Custo' }))
+    await user.click(screen.getByRole('button', { name: 'Ver detalhe' }))
+    expect(onInner).toHaveBeenCalledTimes(1)
+    expect(onRow).not.toHaveBeenCalled()
+  })
 })
 
 describe('Breadcrumbs', () => {
