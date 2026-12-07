@@ -7,6 +7,8 @@ import {
   HelpTopics,
   type GlobePoint,
   type GlobeRoute,
+  TimeZoneMap,
+  type TimeZoneMarker,
   StackedBarChart,
   stackColor,
   email,
@@ -232,6 +234,15 @@ const HORIZON_POINTS: GlobePoint[] = [
 ]
 const HORIZON_ROUTES: GlobeRoute[] = HORIZON_POINTS.slice(1).map((p) => ({ from: p.id, to: 'GRU' }))
 
+const ZONE_MARKERS: TimeZoneMarker[] = [
+  { id: 'gru', zone: 'America/Sao_Paulo', label: 'São Paulo' },
+  { id: 'lis', zone: 'Europe/Lisbon', label: 'Lisboa' },
+  { id: 'mia', zone: 'America/New_York', label: 'Miami' },
+  { id: 'jfk', zone: 'America/New_York', label: 'Nova York' },
+  { id: 'del', zone: 'Asia/Calcutta', label: 'Délhi' },
+  { id: 'nrt', zone: 'Asia/Tokyo', label: 'Tóquio', tone: 'warn' },
+]
+
 function Demo({ name, code, wide, dark, col, children }: { name: string; code: string; wide?: boolean; dark?: boolean; col?: boolean; children: ReactNode }) {
   return (
     <Card className={wide ? 'kit-demo kit-demo--wide' : 'kit-demo'} variant={dark ? 'dark' : 'glass'}>
@@ -250,6 +261,7 @@ export function KitPage() {
   const toast = useToast()
   const [text, setText] = useState('')
   const [city, setCity] = useState<'gru' | 'rec' | 'lis' | null>('gru')
+  const [zone, setZone] = useState('America/Sao_Paulo')
   const [date, setDate] = useState<Date | null>(null)
   const [day, setDay] = useState<Date | null>(() => new Date())
   const [checks, setChecks] = useState({ a: true, b: false })
@@ -1033,6 +1045,10 @@ export function KitPage() {
           <div className="kit-globe">
             <Globe view="horizon" fade points={HORIZON_POINTS} routes={HORIZON_ROUTES} center={{ lat: -62, lon: -58 }} />
           </div>
+        </Demo>
+        <Demo name="TimeZoneMap" code="<TimeZoneMap value onChange markers />" col>
+          <TimeZoneMap value={zone} onChange={setZone} markers={ZONE_MARKERS} onMarkerClick={(m) => setZone(m.zone)} />
+          <Badge tone="neutral">{zone}</Badge>
         </Demo>
         <div className="pg-stack">
         <Demo name="SeatMap" code="<SeatMap boarded checked free />">

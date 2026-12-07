@@ -54,6 +54,9 @@ src/
     charts.tsx        AreaChart, BarChart, StackedBarChart, SkylineChart, Donut, Sparkline, Gauge, HeatGrid,
                       RouteBars, SeatMap, Barcode
     Globe.tsx         globo pontilhado em canvas, com rotas e aviões
+    TimeZoneMap.tsx   mapa-múndi plano e pontilhado para escolher o fuso horário
+    timezones.ts      contas do mapa de fusos: offsets, faixas, apelidos dos nomes IANA
+    tzdata.ts         dados do mapa de fusos, gerados por scripts/build-timezones.mjs
     floating.tsx      base dos popups (posição, clicar fora, Esc)
     theme.tsx         temas de cores e modo claro ou escuro
     i18n.ts           textos que o kit escreve sozinho, em português e inglês
@@ -159,6 +162,28 @@ O texto da dica do botão vem do idioma do kit (`helpScreen`) ou da prop `label`
 
 Com `view="horizon"` o planeta fica maior que a área e só a calota de cima aparece, com a curva do horizonte. Serve em fundo claro e escuro, e as cores seguem o tema. O ponto com `kind: 'hub'` sai maior e em âmbar; `label` e `labelSide` controlam o texto de cada ponto. As rotas são pontilhadas, com uma luz que corre de `from` até `to`. Os pontos precisam ficar ao norte do `center` para aparecer (uns 20 a 40 graus, conforme a proporção da área). `land` recebe os pontos de terra do app em pares latitude, longitude; sem ele o kit usa um contorno simples. `fade` esmaece as laterais e a base. Nessa vista não dá para arrastar, e `anchor` e o `status` das rotas não valem.
 
+## Mapa de fusos
+
+```tsx
+<TimeZoneMap value={fuso} onChange={setFuso} markers={clientes} onMarkerClick={(m) => setFuso(m.zone)} />
+```
+
+Mapa plano do mundo, pontilhado como o `Globe`, para escolher o fuso horário. Cada ponto sabe o fuso IANA do lugar (`America/Toronto`), e a faixa de um ponto é o offset que esse fuso tem agora, calculado com `Intl`. Por isso as faixas seguem o horário de verão: em julho Toronto fica na faixa −4, em dezembro na −5. No mar valem os fusos náuticos `Etc/GMT±N`. As faixas de meia hora e de 45 minutos (Índia, Nepal, Chatham) também aparecem e podem ser escolhidas.
+
+- Passar o mouse acende a faixa inteira, em terra e no mar, e a dica mostra a cidade, o offset (`UTC−05:00`), a hora naquela faixa e os marcadores dela.
+- `value` marca a faixa em âmbar e põe um pino na cidade do fuso. Aceita apelidos, como `Asia/Calcutta` ou `UTC`.
+- Clicar num ponto chama `onChange` com o fuso IANA daquele lugar.
+- `markers` são pinos com rótulo na cidade do fuso de cada um. Vários no mesmo fuso viram um pino só (`Acme +1`), e o hover nele lista todos. `tone: 'warn'` deixa o pino em coral. O clique chama `onMarkerClick(marcador, todosDoPino)`; sem ele, o clique escolhe o fuso do pino.
+- `now` fixa o momento dos offsets e da hora da dica. Sem ele vale a hora atual, atualizada a cada minuto.
+- `renderTip(faixa, marcadores, fuso)` troca o conteúdo da dica.
+- Teclado: o mapa recebe foco, as setas para os lados passam de faixa e Enter escolhe. Na faixa do `value`, Enter devolve o próprio `value`; nas outras, devolve o fuso de um marcador da faixa ou o de uma cidade grande dela.
+
+`zoneCoords(fuso)` devolve uma Promise com `{ lat, lon }` da cidade do fuso, pelo `zone.tab` do IANA, ou `undefined`.
+
+Os dados (uns 18 KB com gzip) ficam num arquivo separado do pacote e só carregam quando o mapa aparece ou quando `zoneCoords` é chamado. Eles saem de `scripts/build-timezones.mjs`; o começo do script explica o que baixar. A grade tem 1 grau, da latitude 84 até −60, e o mapa junta células conforme a largura, para os pontos não ficarem colados.
+
+Fontes: os limites dos fusos são do [timezone-boundary-builder](https://github.com/evansiroky/timezone-boundary-builder), © colaboradores do OpenStreetMap, sob a licença [ODbL](https://opendatacommons.org/licenses/odbl/), que pede essa atribuição. A terra é do Natural Earth e as cidades e apelidos são do tzdata do IANA, os dois em domínio público.
+
 ## Dica que não sai da janela
 
 A dica dos gráficos do kit já fica dentro da janela. Para a dica de outra biblioteca, use o mesmo hook:
@@ -204,8 +229,8 @@ npm run pack:kit        # gera releases/brisa-ux-kit-<versão>.tgz
 No outro projeto:
 
 ```bash
-mkdir -p vendor && cp /caminho/para/ux-kit/releases/brisa-ux-kit-0.3.12.tgz vendor/
-npm i ./vendor/brisa-ux-kit-0.3.12.tgz
+mkdir -p vendor && cp /caminho/para/ux-kit/releases/brisa-ux-kit-0.3.13.tgz vendor/
+npm i ./vendor/brisa-ux-kit-0.3.13.tgz
 npm i react react-dom lucide-react   # se o projeto ainda não tiver
 ```
 
@@ -223,7 +248,7 @@ import { Card, FlipCounter, Button } from '@brisa/ux-kit'
 
 O `style.css` já traz a fonte Urbanist. O pacote funciona no Next (o arquivo começa com `'use client'`).
 
-Para lançar uma versão nova: mude `version` no `package.json`, faça o commit, crie a tag (`git tag v0.3.13`) e rode `npm run pack:kit`. No outro projeto, copie o arquivo novo para `vendor`, apague o antigo e instale de novo.
+Para lançar uma versão nova: mude `version` no `package.json`, faça o commit, crie a tag (`git tag v0.3.14`) e rode `npm run pack:kit`. No outro projeto, copie o arquivo novo para `vendor`, apague o antigo e instale de novo.
 
 Correção achada no outro projeto é feita aqui, no kit, e chega lá na versão seguinte. O pacote instalado não deve ser editado.
 

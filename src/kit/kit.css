@@ -907,6 +907,55 @@ button {
   height: 100%;
 }
 
+/* ---------- Mapa de fusos ---------- */
+.bz-tzmap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 360 / 144;
+}
+.bz-tzmap__map {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.bz-tzmap.is-pickable .bz-tzmap__map {
+  cursor: pointer;
+}
+.bz-tzmap__map:focus-visible {
+  outline: 2px solid var(--bz-primary-500);
+  outline-offset: 4px;
+}
+.bz-tzmap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bz-tzmap__option {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* a dica dos gráficos, mas presa à janela, porque mora no body */
+.bz-charttip.bz-tzmap__tip {
+  position: fixed;
+  z-index: var(--bz-z-toast);
+  font-family: var(--bz-font);
+}
+.bz-charttip.bz-tzmap__tip.is-below {
+  transform: translate(-50%, 0);
+}
+.bz-tzmap__tip i {
+  background: var(--bz-primary-300);
+}
+.bz-tzmap__tip i.is-warn {
+  background: var(--bz-coral);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bz-flip__tile,
   .bz-bar__fill,

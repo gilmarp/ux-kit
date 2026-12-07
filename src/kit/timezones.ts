@@ -1,0 +1,298 @@
+/* Dados e contas do TimeZoneMap. Os dados ficam em ./tzdata e só carregam quando o mapa aparece. */
+
+export type ZoneData = {
+  /** latitude da borda de cima da linha 0; cada célula tem 1 grau */
+  top: number
+  rows: number
+  cols: number
+  names: string[]
+  /** índice do nome em cada célula */
+  zone: Uint16Array
+  /** 1 quando a célula é terra */
+  land: Uint8Array
+  /** 1 nas ilhas pequenas, que precisam aparecer mesmo com pontos mais espaçados */
+  island: Uint8Array
+  /** células de terra de cada nome */
+  landCount: Uint32Array
+  coords: ({ lat: number; lon: number } | undefined)[]
+  /** offset padrão de cada nome, em minutos, para quando o navegador não conhece o nome */
+  std: number[]
+  /** nome em minúsculas, ou apelido, para o índice */
+  index: Map<string, number>
+  /** apelidos de cada índice, para tentar no Intl de um navegador antigo */
+  aliasesOf: Map<number, string[]>
+}
+
+let loading: Promise<ZoneData> | null = null
+let loaded: ZoneData | null = null
+
+/** Carrega os dados uma vez só. */
+export function loadZones(): Promise<ZoneData> {
+  if (!loading) {
+    loading = import('./tzdata').then((m) => (loaded = decode(m)))
+    loading.catch(() => (loading = null))
+  }
+  return loading
+}
+
+/** Os dados, se já carregaram. */
+export function zonesIfLoaded() {
+  return loaded
+}
+
+function decode(m: typeof import('./tzdata')): ZoneData {
+  const names = m.TZ_NAMES.split(' ')
+  const coords = m.TZ_COORDS.split(';').map((s) => {
+    if (!s) return undefined
+    const [lat, lon] = s.split(',').map(Number)
+    return { lat: lat / 10, lon: lon / 10 }
+  })
+  const index = new Map<string, number>()
+  names.forEach((n, i) => index.set(n.toLowerCase(), i))
+  const aliasesOf = new Map<number, string[]>()
+  for (const pair of m.TZ_ALIASES.split(' ')) {
+    const at = pair.lastIndexOf(':')
+    const name = pair.slice(0, at)
+    const i = Number(pair.slice(at + 1))
+    if (!index.has(name.toLowerCase())) index.set(name.toLowerCase(), i)
+    const list = aliasesOf.get(i)
+    if (list) list.push(name)
+    else aliasesOf.set(i, [name])
+  }
+  const size = m.TZ_ROWS * m.TZ_COLS
+  const zone = new Uint16Array(size)
+  const land = new Uint8Array(size)
+  const landCount = new Uint32Array(names.length)
+  let c = 0
+  for (let k = 0; k < m.TZ_GRID.length; k += 2) {
+    const v = m.TZ_GRID[k]
+    const z = v >> 1
+    const l = v & 1
+    const end = c + m.TZ_GRID[k + 1]
+    zone.fill(z, c, end)
+    land.fill(l, c, end)
+    if (l) landCount[z] += end - c
+    c = end
+  }
+  const island = new Uint8Array(size)
+  for (const i of m.TZ_ISLANDS) island[i] = 1
+  return {
+    top: m.TZ_TOP,
+    rows: m.TZ_ROWS,
+    cols: m.TZ_COLS,
+    names,
+    zone,
+    land,
+    island,
+    landCount,
+    coords,
+    std: m.TZ_STD.map((q) => q * 15),
+    index,
+    aliasesOf,
+  }
+}
+
+/** Índice de um nome IANA ou de um apelido (como Asia/Calcutta), sem ligar para maiúsculas. */
+export function zoneIndex(data: ZoneData, zone: string | undefined) {
+  return zone ? data.index.get(zone.toLowerCase()) : undefined
+}
+
+/**
+ * Coordenadas da cidade de um fuso IANA, pelo zone.tab do IANA. Aceita apelidos.
+ * Carrega os dados do mapa na primeira chamada, por isso devolve uma Promise.
+ */
+export async function zoneCoords(zone: string): Promise<{ lat: number; lon: number } | undefined> {
+  const data = await loadZones()
+  const i = zoneIndex(data, zone)
+  return i === undefined ? undefined : data.coords[i]
+}
+
+/* ---------- offsets ---------- */
+
+const formats = new Map<string, Intl.DateTimeFormat | null>()
+
+function format(zone: string) {
+  let f = formats.get(zone)
+  if (f === undefined) {
+    try {
+      f = new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'longOffset' })
+    } catch {
+      f = null
+    }
+    formats.set(zone, f)
+  }
+  return f
+}
+
+/** Offset de um fuso IANA no momento `at`, em minutos, como o Intl calcula. undefined se o navegador não conhece o nome. */
+export function offsetOf(zone: string, at: Date): number | undefined {
+  const f = format(zone)
+  if (!f) return undefined
+  const name = f.formatToParts(at).find((p) => p.type === 'timeZoneName')?.value ?? ''
+  const m = /([+-])(\d{1,2})(?::?(\d{2}))?/.exec(name)
+  if (!m) return 0
+  return (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3] ?? 0))
+}
+
+/** Offset atual de cada nome da lista. Tenta o nome, depois os apelidos, depois o offset padrão do tzdata. */
+export function zoneOffsets(data: ZoneData, at: Date) {
+  const out = new Int16Array(data.names.length)
+  data.names.forEach((name, i) => {
+    let v = offsetOf(name, at)
+    for (const alias of data.aliasesOf.get(i) ?? []) {
+      if (v !== undefined) break
+      v = offsetOf(alias, at)
+    }
+    out[i] = v ?? data.std[i]
+  })
+  return out
+}
+
+/** Offset de qualquer valor: pelo Intl, ou pelo offset padrão quando o navegador não conhece. */
+export function offsetOrStd(data: ZoneData | null, zone: string, at: Date, offsets?: Int16Array) {
+  const v = offsetOf(zone, at)
+  if (v !== undefined || !data) return v
+  const i = zoneIndex(data, zone)
+  return i === undefined ? undefined : offsets ? offsets[i] : data.std[i]
+}
+
+/** "UTC−05:00", com o sinal de menos tipográfico. */
+export function offsetLabel(minutes: number) {
+  const a = Math.abs(minutes)
+  const hh = String(Math.floor(a / 60)).padStart(2, '0')
+  const mm = String(a % 60).padStart(2, '0')
+  return `UTC${minutes < 0 ? '−' : '+'}${hh}:${mm}`
+}
+
+/** Nome curto da cidade de um fuso: America/Argentina/Buenos_Aires vira Buenos Aires. Os náuticos não têm cidade. */
+export function zoneCity(zone: string) {
+  if (/^etc\//i.test(zone) || !zone.includes('/')) return undefined
+  return zone.slice(zone.lastIndexOf('/') + 1).replace(/_/g, ' ')
+}
+
+/* ---------- pontos desenhados ---------- */
+
+export type Dots = {
+  /** células da grade por ponto */
+  step: number
+  rows: number
+  cols: number
+  zone: Uint16Array
+  land: Uint8Array
+}
+
+const dotCache = new WeakMap<ZoneData, Map<number, Dots>>()
+
+/**
+ * Junta blocos de step x step células em um ponto. É terra quando um terço do bloco é terra
+ * ou quando tem uma ilha. O fuso é o mais comum entre as células de terra (ou entre todas, no mar).
+ * Um fuso com regras só dele (offset de janeiro e de julho), como o do Nepal, nunca fica sem ponto.
+ */
+export function dotsFor(data: ZoneData, step: number): Dots {
+  let byStep = dotCache.get(data)
+  if (!byStep) dotCache.set(data, (byStep = new Map()))
+  const hit = byStep.get(step)
+  if (hit) return hit
+  const rows = Math.floor(data.rows / step)
+  const cols = Math.floor(data.cols / step)
+  const zone = new Uint16Array(rows * cols)
+  const land = new Uint8Array(rows * cols)
+  const need = Math.ceil((step * step) / 3)
+  const seen: number[] = []
+  const count: number[] = []
+  for (let R = 0; R < rows; R++) {
+    for (let C = 0; C < cols; C++) {
+      let landCells = 0
+      let isle = false
+      for (let r = R * step; r < (R + 1) * step; r++) {
+        for (let c = C * step; c < (C + 1) * step; c++) {
+          const i = r * data.cols + c
+          landCells += data.land[i]
+          if (data.island[i]) isle = true
+        }
+      }
+      const isLand = landCells >= need || isle
+      seen.length = 0
+      count.length = 0
+      for (let r = R * step; r < (R + 1) * step; r++) {
+        for (let c = C * step; c < (C + 1) * step; c++) {
+          const i = r * data.cols + c
+          if (isLand && !data.land[i]) continue
+          const k = seen.indexOf(data.zone[i])
+          if (k < 0) {
+            seen.push(data.zone[i])
+            count.push(1)
+          } else count[k]++
+        }
+      }
+      let best = 0
+      for (let k = 1; k < seen.length; k++) if (count[k] > count[best]) best = k
+      zone[R * cols + C] = seen[best]
+      land[R * cols + C] = isLand ? 1 : 0
+    }
+  }
+
+  // fusos que sumiram e não têm outro com as mesmas regras ganham o ponto da sua cidade
+  const year = new Date().getUTCFullYear()
+  const jan = zoneOffsets(data, new Date(Date.UTC(year, 0, 15)))
+  const jul = zoneOffsets(data, new Date(Date.UTC(year, 6, 15)))
+  const rule = (z: number) => jan[z] * 10000 + jul[z]
+  const shown = new Set<number>()
+  zone.forEach((z) => shown.add(rule(z)))
+  const cellOf = new Map<number, number>()
+  for (let i = 0; i < data.zone.length; i++) {
+    const z = data.zone[i]
+    if (shown.has(rule(z))) continue
+    const c = data.coords[z]
+    const city = c ? Math.floor(data.top - c.lat) * data.cols + Math.min(data.cols - 1, Math.floor(c.lon + 180)) : -1
+    if (!cellOf.has(z) || i === city || (data.land[i] && !data.land[cellOf.get(z)!] && cellOf.get(z) !== city)) cellOf.set(z, i)
+  }
+  for (const [z, i] of cellOf) {
+    if (shown.has(rule(z))) continue
+    const k = Math.min(rows - 1, Math.floor(Math.floor(i / data.cols) / step)) * cols + Math.min(cols - 1, Math.floor((i % data.cols) / step))
+    zone[k] = z
+    land[k] = data.land[i]
+    shown.add(rule(z))
+  }
+
+  const out = { step, rows, cols, zone, land }
+  byStep.set(step, out)
+  return out
+}
+
+/* ---------- faixas ---------- */
+
+// Quando o teclado escolhe uma faixa, vale a primeira destas cidades que estiver nela. As maiores vêm antes.
+const BIG_CITIES = [
+  'America/New_York', 'America/Los_Angeles', 'America/Chicago', 'America/Mexico_City', 'America/Sao_Paulo', 'America/Bogota',
+  'America/Denver', 'America/Phoenix', 'America/Halifax', 'America/St_Johns', 'America/Anchorage', 'Pacific/Honolulu',
+  'Asia/Shanghai', 'Asia/Kolkata', 'Asia/Tokyo', 'Asia/Dhaka', 'Asia/Karachi', 'Europe/Moscow', 'Africa/Lagos', 'Europe/London',
+  'Europe/Paris', 'Africa/Cairo', 'Asia/Bangkok', 'Asia/Tehran', 'Asia/Dubai', 'Africa/Nairobi', 'Africa/Johannesburg',
+  'Asia/Kabul', 'Asia/Kathmandu', 'Asia/Yangon', 'Australia/Sydney', 'Australia/Brisbane', 'Australia/Adelaide',
+  'Australia/Darwin', 'Pacific/Auckland', 'Pacific/Fiji', 'Pacific/Tongatapu',
+]
+
+export type Band = { offset: number; zone: number }
+
+/** Faixas que aparecem no mapa, de oeste para leste, cada uma com o fuso que o teclado escolhe nela. */
+export function bandsOf(data: ZoneData, offsets: Int16Array, prefer: (number | undefined)[]): Band[] {
+  const present = new Set<number>()
+  const best = new Map<number, number>()
+  const used = new Uint8Array(data.names.length)
+  for (let i = 0; i < data.zone.length; i++) used[data.zone[i]] = 1
+  used.forEach((u, z) => {
+    if (!u) return
+    const off = offsets[z]
+    present.add(off)
+    const cur = best.get(off)
+    const etc = data.names[z].startsWith('Etc/')
+    if (cur === undefined || (data.names[cur].startsWith('Etc/') && !etc) || (!etc && data.landCount[z] > data.landCount[cur])) best.set(off, z)
+  })
+  const choose = [...prefer, ...BIG_CITIES.map((n) => zoneIndex(data, n))]
+  return [...present]
+    .sort((a, b) => a - b)
+    .map((offset) => {
+      const z = choose.find((i) => i !== undefined && offsets[i] === offset)
+      return { offset, zone: z ?? best.get(offset)! }
+    })
+}
