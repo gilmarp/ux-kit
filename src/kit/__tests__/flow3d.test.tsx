@@ -94,6 +94,36 @@ describe('FlowDiagram3D', () => {
     await waitFor(() => expect(lastDetail()).toEqual(['hub', 0]))
   })
 
+  it('um nó com clickable false não abre o painel, e clicar nele fecha o que está aberto', async () => {
+    const onNodeClick = vi.fn()
+    const nodes = NODES.map((n) => (n.id === 'hub' ? { ...n, clickable: false } : n))
+    render(<FlowDiagram3D nodes={nodes} links={LINKS} onNodeClick={onNodeClick} renderDetail={(n) => <p>{n.title}</p>} />)
+    await ready()
+    expect(screen.getAllByRole('button', { hidden: true }).filter((b) => b.closest('.bz-flow__list'))).toHaveLength(nodes.length - 1)
+    act(() => drawing.click('hub'))
+    expect(onNodeClick).not.toHaveBeenCalled()
+    expect(screen.queryByRole('complementary')).toBeNull()
+    act(() => drawing.click('a'))
+    expect(screen.getByRole('complementary', { name: 'Site' })).toBeInTheDocument()
+    act(() => drawing.click('hub'))
+    await waitFor(() => expect(lastDetail()).toEqual([null, 0]))
+    expect(onNodeClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('detailWidth muda a largura do painel, sem passar de 60% do diagrama', async () => {
+    const detail = (n: FlowNode) => <p>{n.title}</p>
+    const { rerender } = render(<FlowDiagram3D nodes={NODES} links={LINKS} renderDetail={detail} />)
+    await ready()
+    act(() => drawing.click('a'))
+    const panel = screen.getByRole('complementary', { name: 'Site' })
+    expect(panel.style.getPropertyValue('--bz-flow3d-panel')).toBe('296px')
+    rerender(<FlowDiagram3D nodes={NODES} links={LINKS} renderDetail={detail} detailWidth={340} />)
+    expect(panel.style.getPropertyValue('--bz-flow3d-panel')).toBe('340px')
+    // o teste tem 600px de largura
+    rerender(<FlowDiagram3D nodes={NODES} links={LINKS} renderDetail={detail} detailWidth={520} />)
+    expect(panel.style.getPropertyValue('--bz-flow3d-panel')).toBe('360px')
+  })
+
   it('o painel fecha no botão, com Esc, clicando fora e clicando de novo no nó', async () => {
     render(<FlowDiagram3D nodes={NODES} links={LINKS} renderDetail={(n) => <p>{n.title}</p>} />)
     await ready()

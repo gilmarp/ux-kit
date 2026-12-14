@@ -308,7 +308,7 @@ export function createFlow(el: HTMLDivElement, on: { click: (id: string) => void
     if (id) groups.get(id)?.moveToTop()
     const node = id ? input.nodes.find((n) => n.id === id) : undefined
     el.title = node ? [node.title, node.text].filter(Boolean).join(', ') : ''
-    el.style.cursor = node && input.clickable ? 'pointer' : ''
+    el.style.cursor = node && input.clickable && node.clickable !== false ? 'pointer' : ''
     startMove()
     front.batchDraw()
   }

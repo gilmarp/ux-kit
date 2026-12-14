@@ -1,6 +1,6 @@
 {
   "name": "@gilmarp/ux-kit",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Brisa UX Kit, componentes React com temas de cores e modo escuro",
   "type": "module",
   "sideEffects": [

@@ -240,7 +240,7 @@ Mostra de onde vem e para onde vai alguma coisa, agora: pedidos, mensagens, e-ma
 - Quando os dados mudam, quem entra aparece, quem sai some e os outros deslizam até o lugar novo. Passe sempre a lista inteira de agora.
 - Numa coluna com nós demais para a altura, os cartões encolhem, e o que está sob o mouse volta ao tamanho cheio. Com pouca largura as caixas ficam mais estreitas e, se ainda não couber, o desenho inteiro encolhe.
 - Uma coluna só de `card`, com 6 ou mais, vira uma grade de duas fileiras. Quando a altura é pouca, os cartões ficam mais baixos em vez de menores: primeiro as duas linhas se juntam, depois sobram só o título e o valor. A fileira de trás fica meia linha abaixo, e as ligações dela passam nos vãos da fileira da frente. Com uns 20 cartões numa coluna ainda dá para ler tudo. Uma coluna que mistura outros tipos de nó não vira grade, e os cartões dela encolhem até a metade.
-- Com `onNodeClick` os nós são clicáveis, também pelo teclado. Quem usa leitor de tela recebe a lista dos nós e das ligações.
+- Com `onNodeClick` os nós são clicáveis, também pelo teclado. Um nó com `clickable: false` fica de fora: o cursor não muda e ele não vira botão. Quem usa leitor de tela recebe a lista dos nós e das ligações.
 - As cores seguem o tema e o modo escuro, e com `prefers-reduced-motion` nada anda.
 
 O desenho é em canvas, com o [Konva](https://konvajs.org). Ele vem junto na instalação, mas fica num arquivo separado que só carrega quando um `FlowDiagram` aparece na tela.
@@ -263,7 +263,9 @@ O desenho é em canvas, com o [Konva](https://konvajs.org). Ele vem junto na ins
 - `tilt` é quanto a câmera olha de cima, em graus. O padrão é 14 e zero é de frente. Arrastar com o mouse para cima e para baixo muda a inclinação.
 - `sway` faz a câmera subir e descer devagar, para o relevo aparecer. Vem ligado; `sway={false}` deixa parada. Ela não gira para os lados, então o texto fica sempre na horizontal.
 - `renderDetail` liga o painel de detalhes. Clicar num nó leva a câmera para perto dele, de lado, e abre um painel de vidro à direita com o que a função devolver. Fecha no X, com Esc, clicando fora ou de novo no nó. Abaixo de 700px de largura o painel fica embaixo.
+- `detailWidth` é a largura do painel, em px. O padrão é 296 e ele não passa de 60% da largura do diagrama. A câmera desconta essa largura ao enquadrar o nó clicado.
 - `onNodeClick` continua valendo, com ou sem o painel.
+- Um nó com `clickable: false` não abre o painel, e clicar nele fecha o que estiver aberto.
 - Na grade, a fileira da frente fica suspensa e os canos da de trás passam por baixo dela.
 - O rótulo de uma ligação vira uma plaquinha ao lado do cano. Um texto com vírgula, como `Urgente, 2/s reservados`, fica em duas linhas.
 

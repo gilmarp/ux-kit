@@ -26,6 +26,11 @@ export type FlowNode = {
   active?: boolean
   /** Esmaece o nó. */
   idle?: boolean
+  /**
+   * Com `false`, o nó não responde ao clique mesmo com `onNodeClick` ou `renderDetail`: o cursor não muda,
+   * ele não vira botão na lista do teclado e não abre o painel. O padrão é `true`.
+   */
+  clickable?: boolean
   /** Etiqueta pequena no canto de cima. Vale no `card` e no `queue`. */
   badge?: string
   /** Para o `meter`. `markAt` é uma marca no anel, de 0 a 1, por exemplo o limite. */

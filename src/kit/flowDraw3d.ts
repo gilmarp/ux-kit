@@ -634,7 +634,7 @@ export function createFlow3D(el: HTMLDivElement, on: { click: (id: string) => vo
   function setHot(id: string | null) {
     if (id === hot) return
     hot = id
-    el.style.cursor = id && input?.clickable ? 'pointer' : ''
+    el.style.cursor = id && input?.clickable && input.nodes.find((n) => n.id === id)?.clickable !== false ? 'pointer' : ''
     sync()
   }
 

@@ -85,7 +85,7 @@ export function FlowDiagram({ nodes, links, height = 360, onNodeClick, className
         flow.current = createFlow(stage.current, {
           click: (id) => {
             const node = live.current.nodes.find((n) => n.id === id)
-            if (node) live.current.onNodeClick?.(node)
+            if (node && node.clickable !== false) live.current.onNodeClick?.(node)
           },
         })
         setReady(true)
@@ -125,7 +125,7 @@ export function FlowDiagram({ nodes, links, height = 360, onNodeClick, className
       <ul className="bz-flow__list" aria-label={ariaLabel}>
         {nodes.map((n) => (
           <li key={n.id}>
-            {onNodeClick ? (
+            {onNodeClick && n.clickable !== false ? (
               <button type="button" onClick={() => onNodeClick(n)} onFocus={() => flow.current?.setFocus(n.id)} onBlur={() => flow.current?.setFocus(null)}>
                 {nodeText(n)}
               </button>

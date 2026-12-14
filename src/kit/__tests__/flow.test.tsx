@@ -199,6 +199,18 @@ describe('FlowDiagram', () => {
     expect(drawing.focus).toEqual(['b', null])
   })
 
+  it('um nó com clickable false não vira botão e não chama onNodeClick', async () => {
+    const onNodeClick = vi.fn()
+    const nodes = NODES.map((n) => (n.id === 'hub' ? { ...n, clickable: false } : n))
+    render(<FlowDiagram nodes={nodes} links={LINKS} onNodeClick={onNodeClick} />)
+    await waitFor(() => expect(drawing.updates.length).toBeGreaterThan(0))
+    expect(screen.getAllByRole('button')).toHaveLength(nodes.length - 1)
+    drawing.click('hub')
+    expect(onNodeClick).not.toHaveBeenCalled()
+    drawing.click('b')
+    expect(onNodeClick).toHaveBeenCalledTimes(1)
+  })
+
   it('não redesenha quando os dados são os mesmos em outra lista, e redesenha quando mudam', async () => {
     const { rerender } = render(<FlowDiagram nodes={NODES} links={LINKS} />)
     await waitFor(() => expect(drawing.updates.length).toBeGreaterThan(0))

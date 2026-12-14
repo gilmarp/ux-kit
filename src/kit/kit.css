@@ -1116,7 +1116,7 @@ button {
   top: 20px;
   right: 20px;
   bottom: 24px;
-  width: 296px;
+  width: var(--bz-flow3d-panel, 296px);
   box-sizing: border-box;
   padding: var(--bz-s-5);
   overflow: auto;

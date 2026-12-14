@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { useWidth } from './charts'
 import { cx } from './components'
@@ -18,6 +18,11 @@ type Props = {
    * painel de vidro à direita com o que esta função devolver. Fecha no X, com Esc ou clicando fora.
    */
   renderDetail?: (node: FlowNode) => ReactNode
+  /**
+   * Largura do painel de detalhes, em px. O padrão é 296. Não passa de 60% da largura do diagrama, e
+   * abaixo de 700px o painel fica embaixo, na largura toda.
+   */
+  detailWidth?: number
   /** Quanto a câmera olha de cima, em graus. Zero é de frente. O padrão é 14. */
   tilt?: number
   /** A câmera sobe e desce devagar, para o relevo aparecer. Ligado por padrão. */
@@ -26,8 +31,8 @@ type Props = {
   className?: string
 }
 
-// largura do painel de detalhes mais a folga em volta, e a largura mínima para ele ficar ao lado
-const PANEL = 336
+// a folga em volta do painel de detalhes, e a largura mínima do diagrama para ele ficar ao lado
+const PANEL_GAP = 40
 const SIDE_FROM = 700
 
 function useStill() {
@@ -97,7 +102,7 @@ const nodeText = (n: FlowNode) => [n.title, n.text, n.value, n.caption, n.badge]
  * O desenho usa three.js e WebGL, e só carrega quando o diagrama aparece. Sem WebGL fica só a lista
  * dos nós e das ligações, que é a mesma que o leitor de tela recebe.
  */
-export function FlowDiagram3D({ nodes, links, height = 420, onNodeClick, renderDetail, tilt = 14, sway = true, className, 'aria-label': ariaLabel }: Props) {
+export function FlowDiagram3D({ nodes, links, height = 420, onNodeClick, renderDetail, detailWidth = 296, tilt = 14, sway = true, className, 'aria-label': ariaLabel }: Props) {
   const { t } = useText()
   const [ref, width] = useWidth<HTMLDivElement>()
   const stage = useRef<HTMLDivElement>(null)
@@ -113,6 +118,8 @@ export function FlowDiagram3D({ nodes, links, height = 420, onNodeClick, renderD
   const pick = (id: string) => {
     const node = live.current.nodes.find((n) => n.id === id)
     if (!node) return
+    // um nó sem clique vale como clicar fora: fecha o painel
+    if (node.clickable === false) return setOpen(null)
     live.current.onNodeClick?.(node)
     // clicar de novo no nó aberto fecha o painel
     if (live.current.renderDetail) setOpen((now) => (now === id ? null : id))
@@ -161,12 +168,14 @@ export function FlowDiagram3D({ nodes, links, height = 420, onNodeClick, renderD
   if (detail) lastDetail.current = detail
   const shownDetail = detail ?? lastDetail.current
 
+  const panelWidth = Math.round(Math.max(200, Math.min(detailWidth, width * 0.6)))
+
   useEffect(() => {
     // o nó aberto saiu dos dados
     if (open && !detail) setOpen(null)
-    if (ready) flow.current?.setDetail(detail ? detail.id : null, width >= SIDE_FROM ? PANEL : 0)
+    if (ready) flow.current?.setDetail(detail ? detail.id : null, width >= SIDE_FROM ? panelWidth + PANEL_GAP : 0)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, open, detail?.id, width])
+  }, [ready, open, detail?.id, width, panelWidth])
 
   useEffect(() => {
     if (!detail) return
@@ -182,7 +191,7 @@ export function FlowDiagram3D({ nodes, links, height = 420, onNodeClick, renderD
       <ul className="bz-flow__list" aria-label={ariaLabel}>
         {nodes.map((n) => (
           <li key={n.id}>
-            {clickable ? (
+            {clickable && n.clickable !== false ? (
               <button type="button" aria-expanded={renderDetail ? open === n.id : undefined} onClick={() => pick(n.id)} onFocus={() => flow.current?.setFocus(n.id)} onBlur={() => flow.current?.setFocus(null)}>
                 {nodeText(n)}
               </button>
@@ -196,7 +205,7 @@ export function FlowDiagram3D({ nodes, links, height = 420, onNodeClick, renderD
         ))}
       </ul>
       {renderDetail && (
-        <aside className={cx('bz-flow3d__panel', detail && 'is-open')} aria-hidden={!detail} aria-label={shownDetail?.title}>
+        <aside className={cx('bz-flow3d__panel', detail && 'is-open')} style={{ '--bz-flow3d-panel': `${panelWidth}px` } as CSSProperties} aria-hidden={!detail} aria-label={shownDetail?.title}>
           {shownDetail && (
             <>
               <button type="button" className="bz-flow3d__close" aria-label={t.close} tabIndex={detail ? 0 : -1} onClick={() => setOpen(null)}>
