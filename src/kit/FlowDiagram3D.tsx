@@ -18,7 +18,7 @@ type Props = {
    * painel de vidro à direita com o que esta função devolver. Fecha no X, com Esc ou clicando fora.
    */
   renderDetail?: (node: FlowNode) => ReactNode
-  /** Quanto a câmera olha de cima, em graus. Zero é de frente. O padrão é 26. */
+  /** Quanto a câmera olha de cima, em graus. Zero é de frente. O padrão é 14. */
   tilt?: number
   /** A câmera sobe e desce devagar, para o relevo aparecer. Ligado por padrão. */
   sway?: boolean
@@ -97,7 +97,7 @@ const nodeText = (n: FlowNode) => [n.title, n.text, n.value, n.caption, n.badge]
  * O desenho usa three.js e WebGL, e só carrega quando o diagrama aparece. Sem WebGL fica só a lista
  * dos nós e das ligações, que é a mesma que o leitor de tela recebe.
  */
-export function FlowDiagram3D({ nodes, links, height = 420, onNodeClick, renderDetail, tilt = 26, sway = true, className, 'aria-label': ariaLabel }: Props) {
+export function FlowDiagram3D({ nodes, links, height = 420, onNodeClick, renderDetail, tilt = 14, sway = true, className, 'aria-label': ariaLabel }: Props) {
   const { t } = useText()
   const [ref, width] = useWidth<HTMLDivElement>()
   const stage = useRef<HTMLDivElement>(null)

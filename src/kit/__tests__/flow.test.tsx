@@ -53,11 +53,11 @@ describe('Layout do fluxo', () => {
   it('encolhe os cartões quando a coluna não cabe na altura, mas não passa da metade', () => {
     const many = (n: number, kind?: 'queue') => Array.from({ length: n }, (_, i) => ({ id: `n${i}`, column: 0, title: `Nó ${i}`, kind }))
     expect(flowLayout(many(3), 600, 400).boxes[0].scale).toBe(1)
-    const tight = flowLayout(many(7), 600, 400).boxes
+    const tight = flowLayout(many(5), 600, 300).boxes
     expect(tight[0].scale).toBeLessThan(1)
     expect(tight[0].scale).toBeGreaterThan(0.7)
     const last = tight[tight.length - 1]
-    expect(last.cy + (last.h * last.scale) / 2).toBeLessThanOrEqual(400 - 16 + 0.01)
+    expect(last.cy + (last.h * last.scale) / 2).toBeLessThanOrEqual(300 - 16 + 0.01)
     // uma coluna que não é só de cartões não vira grade, e encolhe até a metade
     expect(flowLayout(many(40, 'queue'), 600, 400).boxes[0].scale).toBe(0.5)
   })
@@ -68,7 +68,7 @@ describe('Layout do fluxo', () => {
     const overlap = (a: { x: number; cy: number; w: number; h: number; scale: number }, b: typeof a) =>
       a.x < b.x + b.w * b.scale && b.x < a.x + a.w * a.scale && Math.abs(a.cy - b.cy) < ((a.h + b.h) * a.scale) / 2
 
-    it('uma coluna de cartões que encolheria muito vira duas fileiras de cartões mais baixos', () => {
+    it('uma coluna com muitos cartões vira duas fileiras de cartões mais baixos', () => {
       const boxes = flowLayout([...cards(20), hub], 1100, 420).boxes.filter((b) => b.id !== 'hub')
       expect(new Set(boxes.map((b) => b.x)).size).toBe(2)
       expect(boxes.every((b) => b.scale === 1)).toBe(true)
@@ -99,7 +99,11 @@ describe('Layout do fluxo', () => {
     })
 
     it('poucos cartões, ou uma coluna com outro tipo de nó, ficam como antes', () => {
-      expect(flowLayout([...cards(6), hub], 1100, 420).boxes.every((b) => b.level === undefined)).toBe(true)
+      expect(flowLayout([...cards(5), hub], 1100, 420).boxes.every((b) => b.level === undefined)).toBe(true)
+      // com 6 já é grade, e com altura de sobra os cartões ficam do tamanho cheio
+      const six = flowLayout([...cards(6), hub], 1100, 420).boxes.filter((b) => b.id !== 'hub')
+      expect(new Set(six.map((b) => b.x)).size).toBe(2)
+      expect(six.every((b) => b.h === 54 && b.scale === 1)).toBe(true)
       const mixed = flowLayout([...cards(12), { id: 'q', column: 0, kind: 'queue', title: 'Fila' }, hub], 1100, 420).boxes
       expect(mixed.every((b) => b.level === undefined)).toBe(true)
     })

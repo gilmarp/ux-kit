@@ -115,7 +115,7 @@ const links: FlowLink[] = [
 - `id` precisa ser o mesmo entre uma leitura e outra, senão o nó sai e entra de novo em vez de deslizar.
 - `rate` só precisa estar na mesma unidade em todas as ligações. O kit compara com a maior.
 - O pai precisa ter largura. A altura vem da prop `height`.
-- Muitas origens numa coluna não precisam de tratamento: uma coluna só de `card` com nós demais vira sozinha uma grade de duas fileiras. Com mais de uns 30, junte por grupo antes de montar os `nodes`.
+- Muitas origens numa coluna não precisam de tratamento: uma coluna só de `card` com 6 ou mais vira sozinha uma grade de duas fileiras. Com mais de uns 30, junte por grupo antes de montar os `nodes`.
 - Não serve para o usuário montar ou arrastar o diagrama, só para mostrar um estado.
 
 ## Estilo próprio do app

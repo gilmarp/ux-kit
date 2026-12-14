@@ -69,8 +69,8 @@ const GAP_X = 72
 const MIN_FIT = 0.5
 const LANE = 28
 const MAX_DOTS = 6
-// A grade: uma coluna só de cartões que ficaria abaixo deste tamanho vira duas fileiras.
-const GRID_BELOW = 0.7
+// A grade: uma coluna só de cartões, com este tanto ou mais, vira duas fileiras.
+const GRID_FROM = 6
 const GRID_W = 180
 const GRID_MIN_W = 150
 const GRID_GAP_X = 14
@@ -94,8 +94,8 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
  * inteiro encolhe (`zoom` menor que 1). Numa coluna com nós demais para a altura, os cartões encolhem
  * até a metade (`scale`).
  *
- * Uma coluna só de cartões que precisaria encolher muito vira uma grade de duas fileiras, com cartões
- * mais baixos (`h` menor) em vez de menores. A fileira de trás fica meia linha abaixo, então as ligações
+ * Uma coluna só de cartões, com 6 ou mais, vira uma grade de duas fileiras. Se a altura é pouca, os
+ * cartões ficam mais baixos (`h` menor) em vez de menores. A fileira de trás fica meia linha abaixo, então as ligações
  * dela passam nos vãos da fileira da frente.
  */
 export function flowLayout(nodes: FlowNode[], width: number, height: number): { boxes: FlowBox[]; zoom: number } {
@@ -107,9 +107,7 @@ export function flowLayout(nodes: FlowNode[], width: number, height: number): { 
   const kindOf = (n: FlowNode) => n.kind ?? 'card'
 
   const inGrid = inColumn.map((items) => {
-    if (items.length < 4 || items.some((n) => kindOf(n) !== 'card')) return false
-    const tall = items.length * (SIZE.card.h + GAP_Y) - GAP_Y
-    return (height - 2 * PAD) / tall < GRID_BELOW
+    return items.length >= GRID_FROM && items.every((n) => kindOf(n) === 'card')
   })
   let widths = inColumn.map((items, c) => (inGrid[c] ? 2 * GRID_W + GRID_GAP_X : Math.max(...items.map((n) => SIZE[kindOf(n)].w))))
   const mins = inColumn.map((items, c) => (inGrid[c] ? 2 * GRID_MIN_W + GRID_GAP_X : Math.max(...items.map((n) => SIZE[kindOf(n)].min))))
