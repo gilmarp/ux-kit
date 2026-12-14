@@ -55,6 +55,12 @@ src/
                       RouteBars, SeatMap, Barcode
     Globe.tsx         globo pontilhado em canvas, com rotas e aviões
     TimeZoneMap.tsx   mapa-múndi plano e pontilhado para escolher o fuso horário
+    FlowDiagram.tsx   diagrama de fluxo ao vivo: nós em colunas, ligados por linhas com pontos que andam
+    flowLayout.ts     contas do diagrama: lugar de cada nó e caminho de cada ligação
+    flowDraw.ts       desenho do diagrama em canvas, com Konva; só carrega quando o diagrama aparece
+    FlowDiagram3D.tsx o mesmo diagrama em 3D, com painel de detalhes
+    flowDraw3d.ts     desenho em 3D, com three.js; só carrega quando o diagrama 3D aparece
+    TimeZonePicker.tsx escolha de fuso completa: mapa, atalhos, busca e lugares com nome
     timezones.ts      contas do mapa de fusos: offsets, faixas, apelidos dos nomes IANA
     tzdata.ts         dados do mapa de fusos, gerados por scripts/build-timezones.mjs
     floating.tsx      base dos popups (posição, clicar fora, Esc)
@@ -173,16 +179,97 @@ Mapa plano do mundo, pontilhado como o `Globe`, para escolher o fuso horário. C
 - Passar o mouse acende a faixa inteira, em terra e no mar, e a dica mostra a cidade, o offset (`UTC−05:00`), a hora naquela faixa e os marcadores dela.
 - `value` marca a faixa em âmbar e põe um pino na cidade do fuso. Aceita apelidos, como `Asia/Calcutta` ou `UTC`.
 - Clicar num ponto chama `onChange` com o fuso IANA daquele lugar.
-- `markers` são pinos com rótulo na cidade do fuso de cada um. Vários no mesmo fuso viram um pino só (`Acme +1`), e o hover nele lista todos. `tone: 'warn'` deixa o pino em coral. O clique chama `onMarkerClick(marcador, todosDoPino)`; sem ele, o clique escolhe o fuso do pino.
+- `markers` são pinos com rótulo. Cada um vem com `zone`, com `lat` e `lon`, ou com os dois. Só com `zone` o pino fica na cidade do fuso. Só com `lat` e `lon` o pino fica no lugar e o kit descobre o fuso pela grade do mapa. Com os dois, o pino fica no lugar e vale o fuso passado. Os do mesmo fuso que ficam juntos viram um pino só (`Acme +1`), e o hover nele lista todos. `tone: 'warn'` deixa o pino em coral. O clique chama `onMarkerClick(marcador, todosDoPino)`, com o `zone` de cada um já preenchido; sem ele, o clique escolhe o fuso do pino.
 - `now` fixa o momento dos offsets e da hora da dica. Sem ele vale a hora atual, atualizada a cada minuto.
 - `renderTip(faixa, marcadores, fuso)` troca o conteúdo da dica.
 - Teclado: o mapa recebe foco, as setas para os lados passam de faixa e Enter escolhe. Na faixa do `value`, Enter devolve o próprio `value`; nas outras, devolve o fuso de um marcador da faixa ou o de uma cidade grande dela.
 
-`zoneCoords(fuso)` devolve uma Promise com `{ lat, lon }` da cidade do fuso, pelo `zone.tab` do IANA, ou `undefined`.
+`zoneCoords(fuso)` devolve uma Promise com `{ lat, lon }` da cidade do fuso, pelo `zone.tab` do IANA, ou `undefined`. `zoneAt(lat, lon)` faz o caminho contrário e devolve uma Promise com o fuso IANA do lugar. A grade tem 1 grau, então bem perto de uma divisa pode sair o fuso vizinho; nesse caso passe o `zone` junto.
 
 Os dados (uns 18 KB com gzip) ficam num arquivo separado do pacote e só carregam quando o mapa aparece ou quando `zoneCoords` é chamado. Eles saem de `scripts/build-timezones.mjs`; o começo do script explica o que baixar. A grade tem 1 grau, da latitude 84 até −60, e o mapa junta células conforme a largura, para os pontos não ficarem colados.
 
 Fontes: os limites dos fusos são do [timezone-boundary-builder](https://github.com/evansiroky/timezone-boundary-builder), © colaboradores do OpenStreetMap, sob a licença [ODbL](https://opendatacommons.org/licenses/odbl/), que pede essa atribuição. A terra é do Natural Earth e as cidades e apelidos são do tzdata do IANA, os dois em domínio público.
+
+## Escolha de fuso
+
+```tsx
+<TimeZonePicker
+  value={fuso}
+  onChange={(zone, lugar) => setFuso(zone)}
+  places={[
+    { id: 'cwb', label: 'Filial Curitiba', lat: -25.43, lon: -49.27 },
+    { id: 'mao', label: 'Filial Manaus', lat: -3.1, lon: -60.02 },
+    { id: 'acme', label: 'Acme', zone: 'America/Toronto', tone: 'warn' },
+  ]}
+/>
+```
+
+É a escolha de fuso completa: o `TimeZoneMap`, a linha de crédito do OpenStreetMap, os atalhos "Este computador" e "UTC" com a hora de cada um, e uma busca por cidade ou nome de fuso. O valor é sempre o fuso IANA.
+
+`places` são os lugares que a pessoa conhece pelo nome: filiais, clientes, servidores. Eles aparecem como pinos no mapa e na busca, e até quatro viram botões de atalho. Quem escolhe "Filial Manaus" não precisa saber em que fuso ela fica: o `onChange` recebe `America/Manaus`, e o lugar escolhido vem no segundo argumento. Os lugares têm o mesmo formato dos `markers` do mapa.
+
+`noShortcuts` tira "Este computador" e "UTC". O componente não tem janela nem guarda a escolha: ponha dentro de um `Modal` ou direto na tela, e guarde o valor onde o app já guarda as preferências.
+
+## Diagrama de fluxo
+
+```tsx
+<FlowDiagram
+  height={420}
+  nodes={[
+    { id: 'site', column: 0, title: 'Site', text: 'Reservas, produção', value: '12/s', caption: '340 na fila' },
+    { id: 'app', column: 0, title: 'Aplicativo', value: '8/s' },
+    { id: 'controle', column: 1, kind: 'hub', title: 'Controle', text: '2 origens', active: true },
+    { id: 'envio', column: 2, kind: 'meter', title: 'Serviço de e-mail', caption: 'de 50.000 em 24 horas', meter: { value: 31200, max: 50000, markAt: 0.8 } },
+  ]}
+  links={[
+    { from: 'site', to: 'controle', rate: 12 },
+    { from: 'app', to: 'controle', rate: 8 },
+    { from: 'controle', to: 'envio', rate: 20, weight: 11, label: 'Lote, 12/s' },
+    { from: 'controle', to: 'envio', tone: 'coral', rate: 2, weight: 5, label: 'Urgente' },
+  ]}
+  onNodeClick={(no) => abrir(no.id)}
+/>
+```
+
+Mostra de onde vem e para onde vai alguma coisa, agora: pedidos, mensagens, e-mails, dados entre sistemas. Os nós ficam em colunas pelo número em `column`, e o kit calcula o lugar de cada um e as curvas.
+
+- Tipos de nó, em `kind`: `card` (o padrão, caixa com título, texto, valor e legenda), `hub` (círculo, para quem controla ou divide o fluxo), `meter` (caixa com um anel de uso e uma marca em `markAt`), `queue` (caixa com blocos que enchem) e `dot` (ponto com rótulo).
+- Estados de um nó: `tone` (`warn` em âmbar, `bad` em coral), `active` (destaca a borda e faz o `hub` pulsar), `idle` (esmaece) e `badge` (etiqueta no canto, no `card` e no `queue`).
+- Numa ligação, `rate` vira a quantidade de pontos andando, comparada com a maior taxa do diagrama. `held` deixa a linha tracejada e sem pontos. `tone` troca a cor, `weight` a espessura e `label` põe um texto no meio.
+- Duas ligações entre os mesmos nós viram faixas paralelas.
+- Quando os dados mudam, quem entra aparece, quem sai some e os outros deslizam até o lugar novo. Passe sempre a lista inteira de agora.
+- Numa coluna com nós demais para a altura, os cartões encolhem, e o que está sob o mouse volta ao tamanho cheio. Com pouca largura as caixas ficam mais estreitas e, se ainda não couber, o desenho inteiro encolhe.
+- Uma coluna só de `card` que precisaria encolher abaixo de 70% vira uma grade de duas fileiras. Os cartões ficam mais baixos em vez de menores: primeiro as duas linhas se juntam, depois sobram só o título e o valor. A fileira de trás fica meia linha abaixo, e as ligações dela passam nos vãos da fileira da frente. Com uns 20 cartões numa coluna ainda dá para ler tudo. Uma coluna que mistura outros tipos de nó não vira grade, e os cartões dela encolhem até a metade.
+- Com `onNodeClick` os nós são clicáveis, também pelo teclado. Quem usa leitor de tela recebe a lista dos nós e das ligações.
+- As cores seguem o tema e o modo escuro, e com `prefers-reduced-motion` nada anda.
+
+O desenho é em canvas, com o [Konva](https://konvajs.org). Ele vem junto na instalação, mas fica num arquivo separado que só carrega quando um `FlowDiagram` aparece na tela.
+
+## Diagrama de fluxo em 3D
+
+```tsx
+<FlowDiagram3D
+  nodes={nodes}
+  links={links}
+  height={460}
+  renderDetail={(node) => <DetalhesDaOrigem id={node.id} />}
+/>
+```
+
+É o mesmo diagrama do `FlowDiagram`, com os mesmos `nodes` e `links`, visto de cima e com relevo: os nós são blocos com sombra, as ligações são canos com contas andando, o anel do `meter` fica em pé e os blocos cheios da `queue` sobem. Dá para trocar um pelo outro sem mexer nos dados.
+
+- A câmera enquadra tudo sozinha, com uma margem pequena, e refaz a conta quando os dados ou a largura mudam.
+- O diagrama abre de frente, fica um instante assim e a câmera desce devagar até a inclinação.
+- `tilt` é quanto a câmera olha de cima, em graus. O padrão é 26 e zero é de frente. Arrastar com o mouse para cima e para baixo muda a inclinação.
+- `sway` faz a câmera subir e descer devagar, para o relevo aparecer. Vem ligado; `sway={false}` deixa parada. Ela não gira para os lados, então o texto fica sempre na horizontal.
+- `renderDetail` liga o painel de detalhes. Clicar num nó leva a câmera para perto dele, de lado, e abre um painel de vidro à direita com o que a função devolver. Fecha no X, com Esc, clicando fora ou de novo no nó. Abaixo de 700px de largura o painel fica embaixo.
+- `onNodeClick` continua valendo, com ou sem o painel.
+- Na grade, a fileira da frente fica suspensa e os canos da de trás passam por baixo dela.
+- O rótulo de uma ligação vira uma plaquinha ao lado do cano. Um texto com vírgula, como `Urgente, 2/s reservados`, fica em duas linhas.
+
+O desenho usa three.js e WebGL. O three é carregado só quando um `FlowDiagram3D` aparece na tela, então quem usa só o `FlowDiagram` não leva esse peso no navegador (são uns 150 kB a mais, com gzip). Sem WebGL fica a lista dos nós e das ligações, que é a mesma que o leitor de tela recebe. Com "reduzir movimento" ligado no sistema, nada anda e a câmera não balança.
+
+Use o `FlowDiagram` para painéis que se leem de relance e em telas pequenas: o texto fica mais nítido e o custo é menor. O `FlowDiagram3D` serve melhor numa tela de destaque, com espaço.
 
 ## Dica que não sai da janela
 
@@ -218,27 +305,16 @@ A largura máxima da barra vem de `--bz-sticky-max` (padrão 1412px); ajuste par
 
 ## Usar o kit em outro projeto
 
-O kit é um pacote, `@brisa/ux-kit`. Ele não está no registro do npm. Ele vai para o outro projeto como um arquivo `.tgz`, que fica guardado dentro do repositório desse projeto. Assim o build funciona em qualquer servidor, sem acesso a este repositório.
-
-Aqui, no kit:
+O kit está no npm como `@gilmarp/ux-kit`.
 
 ```bash
-npm run pack:kit        # gera releases/brisa-ux-kit-<versão>.tgz
-```
-
-No outro projeto:
-
-```bash
-mkdir -p vendor && cp /caminho/para/ux-kit/releases/brisa-ux-kit-0.3.13.tgz vendor/
-npm i ./vendor/brisa-ux-kit-0.3.13.tgz
+npm i @gilmarp/ux-kit
 npm i react react-dom lucide-react   # se o projeto ainda não tiver
 ```
 
-O arquivo `.tgz` entra no commit do outro projeto, junto com o `package.json` e o `package-lock.json`.
-
 ```tsx
-import '@brisa/ux-kit/style.css'   // uma vez, na entrada do app
-import { Card, FlipCounter, Button } from '@brisa/ux-kit'
+import '@gilmarp/ux-kit/style.css'   // uma vez, na entrada do app
+import { Card, FlipCounter, Button } from '@gilmarp/ux-kit'
 
 <Card title="Pontualidade" subtitle="Hoje">
   <FlipCounter label="No horário" value="93,6%" caption="+1,8 pt" />
@@ -248,17 +324,38 @@ import { Card, FlipCounter, Button } from '@brisa/ux-kit'
 
 O `style.css` já traz a fonte Urbanist. O pacote funciona no Next (o arquivo começa com `'use client'`).
 
-Para lançar uma versão nova: mude `version` no `package.json`, faça o commit, crie a tag (`git tag v0.3.14`) e rode `npm run pack:kit`. No outro projeto, copie o arquivo novo para `vendor`, apague o antigo e instale de novo.
-
 Correção achada no outro projeto é feita aqui, no kit, e chega lá na versão seguinte. O pacote instalado não deve ser editado.
 
-`npm test` roda os testes do kit (ficam em `src/kit/__tests__`), e o `pack:kit` só gera o arquivo se eles passarem.
+## Usar com uma IA
+
+O pacote leva uma skill, em `skills/ux-kit`, que ensina um assistente de código a instalar o kit, escolher o componente certo e aplicar o kit numa tela que já existe. No Claude Code, copie a pasta para o projeto:
+
+```bash
+mkdir -p .claude/skills && cp -r node_modules/@gilmarp/ux-kit/skills/ux-kit .claude/skills/
+```
+
+Depois é só pedir, por exemplo "refaz a tela de clientes com o ux-kit". Copie de novo quando atualizar o pacote. Em outro assistente, aponte ele para `node_modules/@gilmarp/ux-kit/skills/ux-kit/SKILL.md`.
+
+## Lançar uma versão
+
+```bash
+npm version patch     # muda a versão, faz o commit e cria a tag
+npm test
+npm publish           # gera a pasta lib e envia para o npm
+```
+
+`npm test` roda os testes do kit (ficam em `src/kit/__tests__`). `npm run pack:kit` gera o `.tgz` em `releases/` sem publicar, para conferir o que vai no pacote ou instalar por arquivo.
 
 Dentro deste repositório, `npm run build:kit` gera a pasta `lib` (JavaScript, tipos e um CSS só) e `npm run dev` abre o app de exemplo.
+
+## Licença
+
+O código é livre, sob a licença [MIT](LICENSE). A fonte Urbanist vai dentro do `style.css` e segue a [SIL Open Font License 1.1](https://openfontlicense.org). Os dados do mapa de fusos seguem a ODbL, como está em "Mapa de fusos".
 
 ## Detalhes
 
 - Os gráficos são SVG feitos à mão, sem biblioteca de gráfico.
+- Só dois componentes usam biblioteca de desenho, e cada uma é carregada só quando o componente aparece: o `FlowDiagram` usa o Konva e o `FlowDiagram3D` usa o three.js. As duas vêm junto na instalação.
 - O globo aceita arrastar para girar.
 - As animações respeitam `prefers-reduced-motion`.
 - Menus, listas, datas e dicas abrem em portal no `body`, então não são cortados por cartões.

@@ -3,11 +3,18 @@ import { createPortal } from 'react-dom'
 import { cx } from './components'
 import { useKeepOnScreen } from './floating'
 import { useText } from './i18n'
-import { bandsOf, dotsFor, loadZones, offsetLabel, offsetOrStd, zoneCity, zoneIndex, zoneOffsets, zonesIfLoaded, type Dots, type ZoneData } from './timezones'
+import { bandsOf, dotsFor, loadZones, offsetLabel, offsetOrStd, useMinute, zoneAtIn, zoneCity, zoneIndex, zoneOffsets, zonesIfLoaded, type Dots, type ZoneData } from './timezones'
 
-export { zoneCoords } from './timezones'
+export { zoneAt, zoneCoords } from './timezones'
 
-export type TimeZoneMarker = { id: string; zone: string; label: string; tone?: 'default' | 'warn' }
+/**
+ * Um lugar com nome no mapa. Passe o fuso, a latitude e longitude, ou os dois.
+ * Só com `zone` o pino fica na cidade do fuso. Só com `lat` e `lon` o pino fica no lugar e o fuso vem da
+ * grade do mapa. Com os dois, o pino fica no lugar e vale o fuso passado.
+ */
+export type TimeZoneMarker = { id: string; label: string; tone?: 'default' | 'warn'; zone?: string; lat?: number; lon?: number }
+/** O marcador com o fuso já descoberto, como chega no clique e na dica. */
+export type TimeZonePlaced = TimeZoneMarker & { zone: string }
 export type TimeZoneBand = { offsetMinutes: number; label: string }
 
 type Props = {
@@ -15,19 +22,20 @@ type Props = {
   value?: string
   /** Recebe o fuso IANA do ponto clicado. No mar são os fusos náuticos, como Etc/GMT+5. */
   onChange?: (zone: string) => void
-  /** Pinos com rótulo, na cidade do fuso de cada um. Os do mesmo fuso viram um pino só. */
+  /** Pinos com rótulo: na cidade do fuso, ou no `lat` e `lon` de cada um. Os do mesmo fuso que ficam juntos viram um pino só. */
   markers?: TimeZoneMarker[]
   /** Clique num pino. Recebe o primeiro marcador e todos os do pino. Sem isto, o clique escolhe o fuso do pino. */
-  onMarkerClick?: (marker: TimeZoneMarker, group: TimeZoneMarker[]) => void
+  onMarkerClick?: (marker: TimeZonePlaced, group: TimeZonePlaced[]) => void
   /** Momento usado nos offsets e na hora da dica. Sem ele vale a hora atual, atualizada a cada minuto. */
   now?: Date
   /** Conteúdo da dica. `zone` é o fuso sob o ponteiro (ou o que o Enter escolhe). */
-  renderTip?: (band: TimeZoneBand, markers: TimeZoneMarker[], zone: string | undefined) => ReactNode
+  renderTip?: (band: TimeZoneBand, markers: TimeZonePlaced[], zone: string | undefined) => ReactNode
   'aria-label'?: string
   className?: string
 }
 
-type Pin = { zone: number; x: number; y: number; markers: TimeZoneMarker[] }
+type Pin = { zone: number; x: number; y: number; markers: TimeZonePlaced[] }
+type Spot = { marker: TimeZonePlaced; zone: number; lat: number; lon: number }
 type Hover = { zone: number; pin: number | null; x: number; y: number }
 type Box = { pin: number; x0: number; y0: number; x1: number; y1: number }
 
@@ -35,29 +43,11 @@ type Box = { pin: number; x0: number; y0: number; x1: number; y1: number }
 const MIN_GAP = 3.6
 const STEPS = [1, 2, 3, 4, 6]
 const PIN_HIT = 9
+// marcadores do mesmo fuso a menos disto, em px, viram um pino só
+const PIN_JOIN = 12
 
 function stepFor(width: number, cols: number) {
   return STEPS.find((s) => (width / cols) * s >= MIN_GAP) ?? STEPS[STEPS.length - 1]
-}
-
-/** Hora em minutos inteiros: a do `now` ou a atual, que anda a cada minuto. */
-function useMinute(now?: Date) {
-  const fixed = now?.getTime()
-  const [tick, setTick] = useState(() => Date.now())
-  useEffect(() => {
-    if (fixed !== undefined) return
-    let id = 0
-    const arm = () => {
-      id = window.setTimeout(() => {
-        setTick(Date.now())
-        arm()
-      }, 60_000 - (Date.now() % 60_000) + 50)
-    }
-    setTick(Date.now())
-    arm()
-    return () => clearTimeout(id)
-  }, [fixed === undefined])
-  return Math.floor((fixed ?? tick) / 60_000) * 60_000
 }
 
 /** Mapa-múndi plano e pontilhado para escolher o fuso horário. As faixas seguem o horário de verão de hoje. */
@@ -104,17 +94,30 @@ export function TimeZoneMap({ value, onChange, markers, onMarkerClick, now, rend
   const valueIdx = data ? zoneIndex(data, value) : undefined
   const valueOff = value ? offsetOrStd(data, value, at, offsets ?? undefined) : undefined
 
+  // Cada marcador com o fuso e o lugar já descobertos. O que não dá para pôr no mapa fica de fora.
+  const spots: Spot[] = useMemo(() => {
+    if (!data) return []
+    return (markers ?? []).flatMap((m) => {
+      const here = m.lat !== undefined && m.lon !== undefined ? { lat: m.lat, lon: m.lon } : undefined
+      const zone = zoneIndex(data, m.zone) ?? (here ? zoneIndex(data, zoneAtIn(data, here.lat, here.lon)) : undefined)
+      const place = here ?? (zone !== undefined ? data.coords[zone] : undefined)
+      if (zone === undefined || !place) return []
+      return [{ marker: { ...m, zone: m.zone ?? data.names[zone] }, zone, ...place }]
+    })
+  }, [data, markers])
+  const placed = useMemo(() => spots.map((s) => s.marker), [spots])
+
   const markerOff = useMemo(() => {
     const m = new Map<string, number | undefined>()
-    for (const k of markers ?? []) m.set(k.id, offsetOrStd(data, k.zone, at, offsets ?? undefined))
+    for (const k of placed) m.set(k.id, offsetOrStd(data, k.zone, at, offsets ?? undefined))
     return m
-  }, [markers, data, at, offsets])
+  }, [placed, data, at, offsets])
 
   const bands = useMemo(() => {
     if (!data || !offsets) return []
-    const prefer = [valueIdx, ...(markers ?? []).map((m) => zoneIndex(data, m.zone))]
+    const prefer = [valueIdx, ...spots.map((s) => s.zone)]
     return bandsOf(data, offsets, prefer)
-  }, [data, offsets, valueIdx, markers])
+  }, [data, offsets, valueIdx, spots])
 
   const { w, h } = size
   const dots: Dots | null = useMemo(() => (data && w > 0 ? dotsFor(data, stepFor(w, data.cols)) : null), [data, w])
@@ -125,19 +128,16 @@ export function TimeZoneMap({ value, onChange, markers, onMarkerClick, now, rend
 
   const pins: Pin[] = useMemo(() => {
     if (!data || !w) return []
-    const byZone = new Map<number, TimeZoneMarker[]>()
-    for (const m of markers ?? []) {
-      const z = zoneIndex(data, m.zone)
-      if (z === undefined || !data.coords[z]) continue
-      const list = byZone.get(z)
-      if (list) list.push(m)
-      else byZone.set(z, [m])
+    const out: Pin[] = []
+    for (const s of spots) {
+      if (!inMap(s.lat)) continue
+      const at = project(s.lat, s.lon)
+      const near = out.find((p) => p.zone === s.zone && Math.hypot(p.x - at.x, p.y - at.y) <= PIN_JOIN)
+      if (near) near.markers.push(s.marker)
+      else out.push({ zone: s.zone, ...at, markers: [s.marker] })
     }
-    return [...byZone].flatMap(([zone, list]) => {
-      const c = data.coords[zone]!
-      return inMap(c.lat) ? [{ zone, ...project(c.lat, c.lon), markers: list }] : []
-    })
-  }, [data, markers, w, h])
+    return out
+  }, [data, spots, w, h])
 
   const valuePin = useMemo(() => {
     const c = data && valueIdx !== undefined ? data.coords[valueIdx] : undefined
@@ -216,7 +216,7 @@ export function TimeZoneMap({ value, onChange, markers, onMarkerClick, now, rend
 
     // rótulos dos pinos: à direita, à esquerda, ou só o pino quando não cabe
     ctx.font = '700 11px Urbanist Variable, Urbanist, sans-serif'
-    const placed: Box[] = []
+    const taken: Box[] = []
     const labels = pins.map((p, i) => {
       const text = p.markers.length > 1 ? `${p.markers[0].label} +${p.markers.length - 1}` : p.markers[0].label
       const tw = ctx.measureText(text).width
@@ -224,13 +224,13 @@ export function TimeZoneMap({ value, onChange, markers, onMarkerClick, now, rend
         const x0 = side > 0 ? p.x + 8 : p.x - 8 - tw
         const box = { pin: i, x0: x0 - 2, y0: p.y - 8, x1: x0 + tw + 2, y1: p.y + 8 }
         if (box.x0 < 0 || box.x1 > w || box.y0 < 0 || box.y1 > h) continue
-        if (placed.some((b) => b.x0 < box.x1 && box.x0 < b.x1 && b.y0 < box.y1 && box.y0 < b.y1)) continue
-        placed.push(box)
+        if (taken.some((b) => b.x0 < box.x1 && box.x0 < b.x1 && b.y0 < box.y1 && box.y0 < b.y1)) continue
+        taken.push(box)
         return { text, x: x0, side }
       }
       return null
     })
-    boxes.current = placed
+    boxes.current = taken
 
     let raf = 0
     const t0 = performance.now()
@@ -366,10 +366,10 @@ export function TimeZoneMap({ value, onChange, markers, onMarkerClick, now, rend
 
   /* ---------- dica ---------- */
   const tipBand = hover && offsets ? offsets[hover.zone] : keyTip && active !== null ? active : null
-  let tip: { x: number; y: number; zone: string | undefined; list: TimeZoneMarker[] } | null = null
+  let tip: { x: number; y: number; zone: string | undefined; list: TimeZonePlaced[] } | null = null
   if (tipBand !== null && data && wrap.current) {
     if (hover) {
-      const list = hover.pin !== null ? pins[hover.pin].markers : (markers ?? []).filter((m) => markerOff.get(m.id) === tipBand)
+      const list = hover.pin !== null ? pins[hover.pin].markers : placed.filter((m) => markerOff.get(m.id) === tipBand)
       tip = { x: hover.x, y: hover.y, zone: data.names[hover.zone], list }
     } else {
       const band = bands.find((b) => b.offset === tipBand)
@@ -379,7 +379,7 @@ export function TimeZoneMap({ value, onChange, markers, onMarkerClick, now, rend
         const c = zi !== undefined ? data.coords[zi] : undefined
         const p = c && inMap(c.lat) ? project(c.lat, c.lon) : project(0, Math.max(-178, Math.min(178, tipBand / 4)))
         const rect = wrap.current.getBoundingClientRect()
-        tip = { x: rect.left + p.x, y: rect.top + p.y, zone, list: (markers ?? []).filter((m) => markerOff.get(m.id) === tipBand) }
+        tip = { x: rect.left + p.x, y: rect.top + p.y, zone, list: placed.filter((m) => markerOff.get(m.id) === tipBand) }
       }
     }
   }
@@ -411,7 +411,7 @@ export function TimeZoneMap({ value, onChange, markers, onMarkerClick, now, rend
       >
         <canvas ref={canvas} aria-hidden />
         {bands.map((b) => {
-          const list = (markers ?? []).filter((m) => markerOff.get(m.id) === b.offset).map((m) => m.label)
+          const list = placed.filter((m) => markerOff.get(m.id) === b.offset).map((m) => m.label)
           return (
             <div key={b.offset} id={optionId(b.offset)} className="bz-tzmap__option" role="option" aria-selected={b.offset === valueOff}>
               {[offsetLabel(b.offset), timeAt(b.offset), ...list].join(', ')}

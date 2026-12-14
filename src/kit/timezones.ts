@@ -1,4 +1,5 @@
 /* Dados e contas do TimeZoneMap. Os dados ficam em ./tzdata e só carregam quando o mapa aparece. */
+import { useEffect, useState } from 'react'
 
 export type ZoneData = {
   /** latitude da borda de cima da linha 0; cada célula tem 1 grau */
@@ -105,6 +106,21 @@ export async function zoneCoords(zone: string): Promise<{ lat: number; lon: numb
   const data = await loadZones()
   const i = zoneIndex(data, zone)
   return i === undefined ? undefined : data.coords[i]
+}
+
+/** O fuso de um lugar, pela grade do mapa. A grade tem 1 grau, então bem perto de uma divisa pode sair o fuso vizinho. */
+export function zoneAtIn(data: ZoneData, lat: number, lon: number): string {
+  const row = Math.max(0, Math.min(data.rows - 1, Math.floor(data.top - lat)))
+  const col = Math.max(0, Math.min(data.cols - 1, Math.floor((((lon + 180) % 360) + 360) % 360)))
+  return data.names[data.zone[row * data.cols + col]]
+}
+
+/**
+ * Fuso IANA de uma latitude e longitude. No mar devolve o fuso náutico, como Etc/GMT+3.
+ * Carrega os dados do mapa na primeira chamada, por isso devolve uma Promise.
+ */
+export async function zoneAt(lat: number, lon: number): Promise<string> {
+  return zoneAtIn(await loadZones(), lat, lon)
 }
 
 /* ---------- offsets ---------- */
@@ -295,4 +311,26 @@ export function bandsOf(data: ZoneData, offsets: Int16Array, prefer: (number | u
       const z = choose.find((i) => i !== undefined && offsets[i] === offset)
       return { offset, zone: z ?? best.get(offset)! }
     })
+}
+
+/* ---------- relógio ---------- */
+
+/** Hora em minutos inteiros: a do `now` ou a atual, que anda a cada minuto. */
+export function useMinute(now?: Date) {
+  const fixed = now?.getTime()
+  const [tick, setTick] = useState(() => Date.now())
+  useEffect(() => {
+    if (fixed !== undefined) return
+    let id = 0
+    const arm = () => {
+      id = window.setTimeout(() => {
+        setTick(Date.now())
+        arm()
+      }, 60_000 - (Date.now() % 60_000) + 50)
+    }
+    setTick(Date.now())
+    arm()
+    return () => clearTimeout(id)
+  }, [fixed === undefined])
+  return Math.floor((fixed ?? tick) / 60_000) * 60_000
 }

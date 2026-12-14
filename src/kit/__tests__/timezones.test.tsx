@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { TimeZoneMap, zoneCoords } from '..'
+import { TimeZoneMap, TimeZonePicker, zoneAt, zoneCoords } from '..'
 import { bandsOf, dotsFor, loadZones, offsetLabel, offsetOf, zoneCity, zoneIndex, zoneOffsets } from '../timezones'
 
 const JULY = new Date(Date.UTC(2026, 6, 15, 12))
@@ -151,5 +151,111 @@ describe('TimeZoneMap', () => {
     const map = await ready()
     fireEvent.pointerMove(map, spot(28.5, 82.5))
     expect(screen.getByRole('status')).toHaveTextContent('UTC+05:45 345 Asia/Kathmandu')
+  })
+})
+
+describe('Lugares com latitude e longitude', () => {
+  it('zoneAt acha o fuso de um lugar', async () => {
+    expect(await zoneAt(-25.43, -49.27)).toBe('America/Sao_Paulo')
+    expect(await zoneAt(-3.1, -60.02)).toBe('America/Manaus')
+    expect(await zoneAt(38.72, -9.14)).toBe('Europe/Lisbon')
+    expect(await zoneAt(30, -40)).toBe('Etc/GMT+3')
+  })
+
+  it('o pino fica no lugar, e o clique devolve o marcador com o fuso descoberto', async () => {
+    const onMarkerClick = vi.fn()
+    const curitiba = { id: 'cwb', label: 'Curitiba', lat: -25.43, lon: -49.27 }
+    render(<TimeZoneMap markers={[curitiba]} onMarkerClick={onMarkerClick} now={JULY} />)
+    const map = await ready()
+    // em outro ponto do mesmo fuso (Salvador) não tem pino, ele está em Curitiba
+    fireEvent.click(map, spot(-12.97, -38.5))
+    expect(onMarkerClick).not.toHaveBeenCalled()
+    fireEvent.click(map, spot(-25.43, -49.27))
+    const placed = { ...curitiba, zone: 'America/Sao_Paulo' }
+    expect(onMarkerClick).toHaveBeenCalledWith(placed, [placed])
+  })
+
+  it('sem onMarkerClick, o clique no pino escolhe o fuso do lugar', async () => {
+    const onChange = vi.fn()
+    render(<TimeZoneMap onChange={onChange} markers={[{ id: 'mao', label: 'Manaus', lat: -3.1, lon: -60.02 }]} now={JULY} />)
+    fireEvent.click(await ready(), spot(-3.1, -60.02))
+    expect(onChange).toHaveBeenLastCalledWith('America/Manaus')
+  })
+
+  it('dois lugares do mesmo fuso, longe um do outro, ficam em pinos separados', async () => {
+    const onMarkerClick = vi.fn()
+    const sul = { id: 'poa', label: 'Porto Alegre', lat: -30.03, lon: -51.23 }
+    const norte = { id: 'for', label: 'Brasília', lat: -15.78, lon: -47.93 }
+    render(<TimeZoneMap markers={[sul, norte]} onMarkerClick={onMarkerClick} now={JULY} />)
+    fireEvent.click(await ready(), spot(-30.03, -51.23))
+    expect(onMarkerClick.mock.calls[0][1]).toHaveLength(1)
+    expect(onMarkerClick.mock.calls[0][0].id).toBe('poa')
+  })
+
+  it('com o fuso e o lugar, vale o fuso passado', async () => {
+    const onMarkerClick = vi.fn()
+    render(<TimeZoneMap markers={[{ id: 'x', label: 'Servidor', zone: 'UTC', lat: -25.43, lon: -49.27 }]} onMarkerClick={onMarkerClick} now={JULY} />)
+    fireEvent.click(await ready(), spot(-25.43, -49.27))
+    expect(onMarkerClick.mock.calls[0][0].zone).toBe('UTC')
+  })
+})
+
+describe('TimeZonePicker', () => {
+  const PLACES = [
+    { id: 'cwb', label: 'Filial Curitiba', lat: -25.43, lon: -49.27 },
+    { id: 'tor', label: 'Cliente Toronto', zone: 'America/Toronto' },
+  ]
+
+  it('os lugares viram botões, e o clique devolve o fuso e o lugar', async () => {
+    const onChange = vi.fn()
+    render(<TimeZonePicker value={null} onChange={onChange} places={PLACES} now={JULY} />)
+    // o botão do lugar que só tem lat e lon aparece quando os dados do mapa chegam
+    fireEvent.click(await screen.findByRole('button', { name: /Filial Curitiba/ }))
+    expect(onChange).toHaveBeenLastCalledWith('America/Sao_Paulo', { ...PLACES[0], zone: 'America/Sao_Paulo' })
+    fireEvent.click(screen.getByRole('button', { name: /Cliente Toronto/ }))
+    expect(onChange).toHaveBeenLastCalledWith('America/Toronto', PLACES[1])
+  })
+
+  it('mostra a hora de cada atalho e o crédito do mapa', async () => {
+    render(<TimeZonePicker value="UTC" onChange={() => {}} places={PLACES} now={JULY} />)
+    expect(await screen.findByRole('button', { name: /Filial Curitiba 09:00/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Cliente Toronto 08:00/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /UTC 12:00/ })).toBeInTheDocument()
+    expect(screen.getByText(/OpenStreetMap/)).toBeInTheDocument()
+  })
+
+  it('UTC e Este computador devolvem só o fuso', () => {
+    const onChange = vi.fn()
+    render(<TimeZonePicker value={null} onChange={onChange} now={JULY} />)
+    fireEvent.click(screen.getByRole('button', { name: /UTC/ }))
+    expect(onChange).toHaveBeenLastCalledWith('UTC')
+    fireEvent.click(screen.getByRole('button', { name: /Este computador/ }))
+    expect(onChange).toHaveBeenLastCalledWith(Intl.DateTimeFormat().resolvedOptions().timeZone)
+  })
+
+  it('com mais de quatro lugares eles ficam só no mapa e na busca', async () => {
+    const many = Array.from({ length: 5 }, (_, i) => ({ id: `p${i}`, label: `Lugar ${i}`, zone: 'Europe/Lisbon' }))
+    render(<TimeZonePicker value={null} onChange={() => {}} places={many} now={JULY} />)
+    await ready()
+    expect(screen.queryByRole('button', { name: /Lugar 0/ })).toBeNull()
+    expect(screen.getByRole('button', { name: /UTC/ })).toBeInTheDocument()
+  })
+
+  it('noShortcuts tira Este computador e UTC', () => {
+    render(<TimeZonePicker value={null} onChange={() => {}} noShortcuts now={JULY} />)
+    expect(screen.queryByRole('button', { name: /UTC/ })).toBeNull()
+  })
+
+  it('a busca acha o lugar pelo nome e devolve o fuso dele', async () => {
+    const onChange = vi.fn()
+    render(<TimeZonePicker value={null} onChange={onChange} places={PLACES} now={JULY} />)
+    await screen.findByRole('button', { name: /Filial Curitiba/ })
+    const input = screen.getByRole('combobox')
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: 'filial' } })
+    // as faixas do mapa também são opções e citam o lugar; vale a da lista da busca
+    const found = await screen.findAllByRole('option', { name: /Filial Curitiba/ })
+    fireEvent.click(found.find((el) => !el.classList.contains('bz-tzmap__option'))!)
+    expect(onChange).toHaveBeenLastCalledWith('America/Sao_Paulo', { ...PLACES[0], zone: 'America/Sao_Paulo' })
   })
 })

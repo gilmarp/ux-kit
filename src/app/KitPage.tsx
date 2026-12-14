@@ -1,6 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Bell, CalendarDays, Copy, CreditCard, Inbox, Lock, Mail, MoreHorizontal, Pencil, Plane, PlaneTakeoff, Search, Send, Ticket, Trash2, TrendingUp, UserRound, Users } from 'lucide-react'
 import {
+  FlowDiagram,
+  FlowDiagram3D,
+  type FlowLink,
+  type FlowNode,
   HelpDrawer,
   HelpExample,
   HelpTerms,
@@ -8,6 +12,7 @@ import {
   type GlobePoint,
   type GlobeRoute,
   TimeZoneMap,
+  TimeZonePicker,
   type TimeZoneMarker,
   StackedBarChart,
   stackColor,
@@ -234,6 +239,14 @@ const HORIZON_POINTS: GlobePoint[] = [
 ]
 const HORIZON_ROUTES: GlobeRoute[] = HORIZON_POINTS.slice(1).map((p) => ({ from: p.id, to: 'GRU' }))
 
+// Filiais só com o lugar: o kit descobre o fuso de cada uma.
+const ZONE_PLACES: TimeZoneMarker[] = [
+  { id: 'cwb', label: 'Filial Curitiba', lat: -25.43, lon: -49.27 },
+  { id: 'mao', label: 'Filial Manaus', lat: -3.1, lon: -60.02 },
+  { id: 'lis', label: 'Escritório Lisboa', lat: 38.72, lon: -9.14 },
+  { id: 'yyz', label: 'Cliente Toronto', lat: 43.65, lon: -79.38, tone: 'warn' },
+]
+
 const ZONE_MARKERS: TimeZoneMarker[] = [
   { id: 'gru', zone: 'America/Sao_Paulo', label: 'São Paulo' },
   { id: 'lis', zone: 'Europe/Lisbon', label: 'Lisboa' },
@@ -255,6 +268,102 @@ function Demo({ name, code, wide, dark, col, children }: { name: string; code: s
   )
 }
 
+const FLOW_SOURCES = [
+  { id: 'web', title: 'Site', text: 'Reservas, produção', rate: 12, urgent: true, waiting: 340 },
+  { id: 'app', title: 'Aplicativo', text: 'Reservas, produção', rate: 8, urgent: false, waiting: 1280 },
+  { id: 'agencias', title: 'Agências', text: 'Portal, produção', rate: 5, urgent: false, waiting: 96 },
+  { id: 'parceiros', title: 'Parceiros', text: 'API, produção', rate: 0, urgent: true, waiting: 4 },
+  { id: 'balcao', title: 'Balcão', text: 'Aeroportos', rate: 3, urgent: false, waiting: 52 },
+  { id: 'totem', title: 'Totens', text: 'Aeroportos', rate: 0, urgent: false, waiting: 0 },
+  { id: 'central', title: 'Central', text: 'Atendimento', rate: 2, urgent: false, waiting: 18 },
+  { id: 'corporativo', title: 'Corporativo', text: 'Contas de empresa', rate: 6, urgent: false, waiting: 210 },
+  { id: 'metabusca', title: 'Metabusca', text: 'Reservas, produção', rate: 4, urgent: false, waiting: 75 },
+  { id: 'embarque', title: 'Embarque', text: 'Aeroportos', rate: 7, urgent: true, waiting: 130 },
+  { id: 'bagagem', title: 'Bagagem', text: 'Aeroportos', rate: 2, urgent: false, waiting: 44 },
+  { id: 'chat', title: 'Chat', text: 'Atendimento', rate: 3, urgent: false, waiting: 61 },
+  { id: 'whats', title: 'WhatsApp', text: 'Atendimento', rate: 5, urgent: false, waiting: 220 },
+  { id: 'ouvidoria', title: 'Ouvidoria', text: 'Atendimento', rate: 0, urgent: false, waiting: 0 },
+  { id: 'financeiro', title: 'Financeiro', text: 'Interno', rate: 2, urgent: false, waiting: 35 },
+  { id: 'fidelidade', title: 'Fidelidade', text: 'Interno', rate: 4, urgent: false, waiting: 410 },
+  { id: 'marketing', title: 'Marketing', text: 'Interno', rate: 9, urgent: false, waiting: 2900 },
+  { id: 'tripulacao', title: 'Tripulação', text: 'Interno', rate: 1, urgent: true, waiting: 3 },
+  { id: 'manutencao', title: 'Manutenção', text: 'Interno', rate: 0, urgent: false, waiting: 0 },
+  { id: 'salavip', title: 'Sala VIP', text: 'Aeroportos', rate: 1, urgent: false, waiting: 6 },
+]
+
+/** O FlowDiagram com dados que mudam: dá para segurar o lote e pôr ou tirar origens. Com `three`, é a versão em 3D. */
+function FlowDemo({ three }: { three?: boolean }) {
+  const toast = useToast()
+  const [held, setHeld] = useState(false)
+  const [count, setCount] = useState(5)
+  const sources = FLOW_SOURCES.slice(0, count)
+  const sent = held ? 41800 : 31200
+  const nodes: FlowNode[] = [
+    ...sources.map((s) => ({
+      id: s.id,
+      column: 0,
+      title: s.title,
+      text: s.text,
+      value: s.rate > 0 ? (held ? 'parado' : `${s.rate}/s`) : s.urgent ? 'urgente' : 'sem envio',
+      caption: `${s.waiting.toLocaleString('pt-BR')} na fila`,
+      idle: s.rate === 0 && !s.urgent,
+    })),
+    { id: 'controle', column: 1, kind: 'hub', title: 'Controle', text: `${sources.length} origens`, active: true },
+    { id: 'fila', column: 2, kind: 'queue', title: 'Fila de envio', value: held ? '9.420' : '1.790', queue: { value: held ? 9420 : 1790, max: 10000 }, tone: held ? 'bad' : 'default', badge: held ? 'Lote parado' : undefined },
+    { id: 'auditoria', column: 2, kind: 'dot', title: 'Auditoria' },
+    { id: 'envio', column: 3, kind: 'meter', title: 'Serviço de e-mail', text: '14 por segundo', value: sent.toLocaleString('pt-BR'), caption: 'de 50.000 em 24 horas', meter: { value: sent, max: 50000, markAt: 0.8 }, tone: held ? 'bad' : 'default' },
+  ]
+  const links: FlowLink[] = [
+    ...sources.filter((s) => s.rate > 0).map((s) => ({ from: s.id, to: 'controle', rate: s.rate, held })),
+    ...sources.filter((s) => s.rate === 0).map((s) => ({ from: s.id, to: 'controle', tone: s.urgent ? ('coral' as const) : ('neutral' as const), rate: s.urgent ? 1 : 0 })),
+    { from: 'controle', to: 'fila', rate: 20, held },
+    { from: 'controle', to: 'auditoria', tone: 'neutral', rate: 1 },
+    { from: 'fila', to: 'envio', tone: 'coral', rate: 4, weight: 5, label: 'Urgente, 2/s reservados' },
+    { from: 'fila', to: 'envio', rate: 14, weight: 11, held, label: held ? 'Lote parado' : 'Lote, 12/s' },
+  ]
+  return (
+    <>
+      {three ? (
+        <FlowDiagram3D
+          nodes={nodes}
+          links={links}
+          height={460}
+          aria-label="Envio de e-mail das origens até o serviço, em 3D"
+          renderDetail={(n) => (
+            <div style={{ display: 'grid', gap: 10 }}>
+              <small style={{ color: 'var(--bz-muted)' }}>{n.text}</small>
+              <strong style={{ fontSize: 20 }}>{n.title}</strong>
+              {n.value && <span style={{ fontSize: 30, fontWeight: 800 }}>{n.value}</span>}
+              {n.caption && <span style={{ color: 'var(--bz-ink-2)' }}>{n.caption}</span>}
+              <div>
+                <Button size="sm" variant="soft" onClick={() => toast({ title: n.title, text: 'Aqui vai a ação do app', tone: 'info' })}>
+                  Abrir
+                </Button>
+              </div>
+            </div>
+          )}
+        />
+      ) : (
+        <FlowDiagram nodes={nodes} links={links} height={420} aria-label="Envio de e-mail das origens até o serviço" onNodeClick={(n) => toast({ title: n.title, text: n.text, tone: 'info' })} />
+      )}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <Button size="sm" variant="soft" onClick={() => setHeld((h) => !h)}>
+          {held ? 'Soltar o lote' : 'Segurar o lote'}
+        </Button>
+        <Button size="sm" variant="outline" disabled={count >= FLOW_SOURCES.length} onClick={() => setCount((c) => c + 1)}>
+          Mais uma origem
+        </Button>
+        <Button size="sm" variant="outline" disabled={count <= 1} onClick={() => setCount((c) => c - 1)}>
+          Menos uma
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => setCount((c) => (c === FLOW_SOURCES.length ? 5 : FLOW_SOURCES.length))}>
+          {count === FLOW_SOURCES.length ? 'Só 5 origens' : `Todas as ${FLOW_SOURCES.length}`}
+        </Button>
+      </div>
+    </>
+  )
+}
+
 export function KitPage() {
   const [tab, setTab] = useState<'a' | 'b' | 'c'>('a')
   const [seg, setSeg] = useState<'x' | 'y' | 'z'>('x')
@@ -262,6 +371,7 @@ export function KitPage() {
   const [text, setText] = useState('')
   const [city, setCity] = useState<'gru' | 'rec' | 'lis' | null>('gru')
   const [zone, setZone] = useState('America/Sao_Paulo')
+  const [office, setOffice] = useState<{ zone: string; place?: string }>({ zone: 'America/Sao_Paulo' })
   const [date, setDate] = useState<Date | null>(null)
   const [day, setDay] = useState<Date | null>(() => new Date())
   const [checks, setChecks] = useState({ a: true, b: false })
@@ -532,6 +642,12 @@ export function KitPage() {
           <div style={{ width: '100%' }}>
             <HeatGrid cols={FORECAST_COLS} rows={FORECAST.slice(0, 3)} />
           </div>
+        </Demo>
+        <Demo name="FlowDiagram" code="<FlowDiagram nodes links onNodeClick />" wide col>
+          <FlowDemo />
+        </Demo>
+        <Demo name="FlowDiagram3D" code="<FlowDiagram3D nodes links renderDetail />" wide col>
+          <FlowDemo three />
         </Demo>
       </div>
 
@@ -1049,6 +1165,10 @@ export function KitPage() {
         <Demo name="TimeZoneMap" code="<TimeZoneMap value onChange markers />" col>
           <TimeZoneMap value={zone} onChange={setZone} markers={ZONE_MARKERS} onMarkerClick={(m) => setZone(m.zone)} />
           <Badge tone="neutral">{zone}</Badge>
+        </Demo>
+        <Demo name="TimeZonePicker" code="<TimeZonePicker value onChange places />" col>
+          <TimeZonePicker value={office.zone} onChange={(next, place) => setOffice({ zone: next, place: place?.label })} places={ZONE_PLACES} />
+          <Badge tone="neutral">{office.place ? `${office.place}, ${office.zone}` : office.zone}</Badge>
         </Demo>
         <div className="pg-stack">
         <Demo name="SeatMap" code="<SeatMap boarded checked free />">

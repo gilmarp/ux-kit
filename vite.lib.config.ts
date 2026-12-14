@@ -12,7 +12,7 @@ export default defineConfig({
     cssCodeSplit: false,
     lib: { entry: 'src/kit/index.ts', formats: ['es'], fileName: 'index' },
     rollupOptions: {
-      external: ['react', 'react-dom', 'react/jsx-runtime', 'lucide-react'],
+      external: ['react', 'react-dom', 'react/jsx-runtime', 'lucide-react', /^konva/, /^three/],
       // Os componentes usam hooks, então no Next eles precisam rodar no navegador.
       output: { banner: "'use client';", assetFileNames: (a) => (a.name?.endsWith('.css') ? 'style.css' : '[name][extname]') },
     },

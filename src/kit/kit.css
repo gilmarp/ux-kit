@@ -1050,3 +1050,128 @@ button {
     transition: none;
   }
 }
+
+/* ---------- FlowDiagram ---------- */
+.bz-flow {
+  position: relative;
+  width: 100%;
+  font-family: var(--bz-font);
+  overflow: hidden;
+}
+.bz-flow__stage {
+  position: absolute;
+  inset: 0;
+}
+/* a lista dos nós e das ligações, para o leitor de tela e o teclado */
+.bz-flow__list {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- TimeZonePicker ---------- */
+.bz-tzpicker {
+  display: grid;
+  gap: var(--bz-s-4);
+  min-width: 0;
+}
+.bz-tzpicker__credit {
+  margin: var(--bz-s-2) 0 0;
+  font-size: 11px;
+  color: var(--bz-muted);
+}
+.bz-tzpicker__quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bz-s-2);
+}
+.bz-tzpicker__time {
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- FlowDiagram3D ---------- */
+.bz-flow3d {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  container-type: inline-size;
+  font-family: var(--bz-font);
+}
+.bz-flow3d__stage {
+  position: absolute;
+  inset: 0;
+  /* o dedo rola a página; arrastar para inclinar é só com o mouse */
+  touch-action: pan-y;
+}
+/* O painel de detalhes: vidro fosco por cima do desenho, que continua aparecendo por trás. */
+.bz-flow3d__panel {
+  position: absolute;
+  /* a folga em volta é maior que a sombra, senão a borda do diagrama corta a sombra */
+  top: 20px;
+  right: 20px;
+  bottom: 24px;
+  width: 296px;
+  box-sizing: border-box;
+  padding: var(--bz-s-5);
+  overflow: auto;
+  border-radius: 16px;
+  border: 1px solid var(--bz-line-strong);
+  background: color-mix(in srgb, var(--bz-paper) 55%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+  color: var(--bz-ink);
+  opacity: 0;
+  transform: translateX(24px);
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 0.3s, transform 0.3s, visibility 0s 0.3s;
+}
+.bz-flow3d__panel.is-open {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  visibility: visible;
+  transition: opacity 0.3s, transform 0.3s;
+}
+.bz-flow3d__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--bz-line-strong);
+  background: var(--bz-paper);
+  color: var(--bz-ink);
+  cursor: pointer;
+}
+.bz-flow3d__close:focus-visible {
+  outline: 2px solid var(--bz-primary-500);
+  outline-offset: 2px;
+}
+/* em tela estreita o painel fica embaixo, na largura toda */
+@container (max-width: 699px) {
+  .bz-flow3d__panel {
+    top: auto;
+    left: 20px;
+    width: auto;
+    max-height: 55%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bz-flow3d__panel,
+  .bz-flow3d__panel.is-open {
+    transition: none;
+    transform: none;
+  }
+}
