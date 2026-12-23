@@ -104,6 +104,11 @@ import {
 } from '../kit'
 import { ACTIVITY, BOARDING, BOARDING_TICKS, FAQ, MEMBERS, STORAGE, USAGE, type Member } from './people'
 import { Logo } from './Logo'
+import * as kit from '../kit'
+import { version } from '../../package.json'
+
+// contados do próprio kit, para o número não ficar velho a cada versão
+const COMPONENTS = Object.entries(kit).filter(([name, value]) => /^[A-Z]/.test(name) && typeof value === 'function').length
 import { AIRPORTS, ANCILLARY, FORECAST, FORECAST_COLS, MONTHS, REVENUE, ROUTES, ROUTE_REVENUE } from './data'
 
 const COLORS: [string, string][] = [
@@ -166,7 +171,7 @@ function KitBar({ show }: { show: boolean }) {
           <b>Brisa UX Kit</b>
           <small className="bz-sticky__facts">
             <span>
-              <b>82</b> componentes
+              <b>{COMPONENTS}</b> componentes
             </span>
           </small>
         </>
@@ -435,15 +440,15 @@ export function KitPage() {
     <main className="kit">
       <section className="app-hero">
         <div>
-          <p className="app-hero__date">Brisa UX Kit, versão 0.3</p>
+          <p className="app-hero__date">Brisa UX Kit, versão {version}</p>
           <h1>Tudo que monta as telas do Rota</h1>
           <p className="app-hero__sub">
             Tokens em <code>src/kit/tokens.css</code>, estilos em <code>src/kit/kit.css</code> e componentes React em <code>src/kit</code>.
           </p>
         </div>
         <div className="app-hero__counters">
-          <FlipCounter label="Componentes" value="82" caption="prontos para usar" />
-          <FlipCounter label="Tokens" value="72" caption="cores, raios, sombras" />
+          <FlipCounter label="Componentes" value={String(COMPONENTS)} caption="prontos para usar" />
+          <FlipCounter label="Tokens" value="73" caption="cores, raios, sombras" />
         </div>
       </section>
 
