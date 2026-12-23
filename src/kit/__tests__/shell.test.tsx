@@ -1,7 +1,8 @@
+import { useRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { AppShell, StickyBar, StickyBarExtra, useScrolledPast } from '..'
+import { AppShell, ScrollHint, StickyBar, StickyBarExtra, useScrolledPast } from '..'
 import { observers } from './setup'
 
 function Page() {
@@ -101,5 +102,95 @@ describe('AppShell', () => {
     await user.click([...sheet.querySelectorAll('button')].find((b) => b.textContent === 'Ajustes')!)
     expect(onChange).toHaveBeenCalledWith('ajustes')
     expect(container.querySelector('.bz-shell__sheet')).toBeNull()
+  })
+})
+
+function HintPage({ top = 2000, side }: { top?: number; side?: 'left' }) {
+  const target = useRef<HTMLDivElement | null>(null)
+  return (
+    <>
+      <div
+        ref={(el) => {
+          target.current = el
+          if (el) el.getBoundingClientRect = () => ({ top }) as DOMRect
+        }}
+      />
+      <ScrollHint target={target} label="Gráficos mais abaixo" icon={<i>g</i>} delay={100} fadeDistance={200} side={side} />
+    </>
+  )
+}
+
+describe('ScrollHint', () => {
+  const scrollTo = (y: number) => {
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: y })
+    act(() => {
+      window.dispatchEvent(new Event('scroll'))
+    })
+  }
+  const hint = () => document.querySelector<HTMLElement>('.bz-scrollhint')
+
+  it('aparece depois da espera, sobe e some com a rolagem, e não volta', () => {
+    vi.useFakeTimers()
+    try {
+      scrollTo(0)
+      render(<HintPage side="left" />)
+      expect(hint()).toBeNull()
+      act(() => void vi.advanceTimersByTime(100))
+      expect(hint()).toHaveAttribute('aria-label', 'Gráficos mais abaixo')
+      expect(hint()).toHaveClass('bz-scrollhint--left')
+      scrollTo(50)
+      expect(hint()!.style.getPropertyValue('--bz-scrollhint-rise')).toBe('-50px')
+      expect(hint()!.style.getPropertyValue('--bz-scrollhint-fade')).toBe('0.75')
+      scrollTo(200)
+      expect(hint()).toBeNull()
+      scrollTo(0)
+      act(() => void vi.advanceTimersByTime(20000))
+      expect(hint()).toBeNull()
+    } finally {
+      vi.useRealTimers()
+      scrollTo(0)
+    }
+  })
+
+  it('não aparece se a pessoa rolar antes', () => {
+    vi.useFakeTimers()
+    try {
+      scrollTo(0)
+      render(<HintPage />)
+      scrollTo(40)
+      scrollTo(0)
+      act(() => void vi.advanceTimersByTime(20000))
+      expect(hint()).toBeNull()
+    } finally {
+      vi.useRealTimers()
+      scrollTo(0)
+    }
+  })
+
+  it('não aparece se a parte já está na janela', () => {
+    vi.useFakeTimers()
+    try {
+      scrollTo(0)
+      render(<HintPage top={300} />)
+      act(() => void vi.advanceTimersByTime(20000))
+      expect(hint()).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('o clique rola até a parte', () => {
+    vi.useFakeTimers()
+    try {
+      scrollTo(0)
+      const spy = vi.spyOn(Element.prototype, 'scrollIntoView')
+      render(<HintPage />)
+      act(() => void vi.advanceTimersByTime(100))
+      act(() => hint()!.click())
+      expect(spy).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' })
+      spy.mockRestore()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

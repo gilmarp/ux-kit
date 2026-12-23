@@ -17,6 +17,7 @@ Tudo sai de `import { ... } from '@gilmarp/ux-kit'`. O arquivo entre parênteses
 | Blocos que abrem e fecham | `Accordion`, ou `Card collapsible` |
 | Passos de um fluxo | `Steps` |
 | Cabeçalho curto preso no topo ao rolar | `StickyBar`, `StickyBarExtra`, `useScrolledPast` |
+| Avisar que tem mais conteúdo abaixo da dobra | `ScrollHint` (`target` é o ref da parte de baixo; `label`, `icon`; `delay`, `fadeDistance`, `side`, `container` quando quem rola não é a janela) |
 
 ## Ações e blocos básicos (`components.d.ts`)
 

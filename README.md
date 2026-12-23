@@ -46,7 +46,7 @@ src/
                       ConfirmProvider e useConfirm, CommandPalette, useHotkey
     shell.tsx         AppShell, a moldura do app com menu lateral e barra de cima
     navigation.tsx    Sidebar, Breadcrumbs, PageHeader, LineTabs, Pagination, Accordion, Steps,
-                      StickyBar, StickyBarExtra e useScrolledPast
+                      StickyBar, StickyBarExtra, useScrolledPast e ScrollHint
     display.tsx       Table, StatCard, List, Timeline, Alert, Spinner, Skeleton,
                       EmptyState, AvatarGroup, Divider, Kbd
     form.ts           useForm e as regras required, minLength, email e rules
@@ -304,6 +304,21 @@ Uma parte da página pode pôr um pedaço na barra, logo depois do `lead`, com `
 Para listas longas, `<Table stickyHeader />` prende o cabeçalho da tabela no topo da janela. Quando a `StickyBar` está visível, o cabeçalho fica logo embaixo dela sozinho; `stickyTop` soma uma distância extra em px. Em telas com menos de 900px a tabela volta a rolar de lado e o cabeçalho rola junto.
 
 A largura máxima da barra vem de `--bz-sticky-max` (padrão 1412px); ajuste para a largura do conteúdo da sua página. Detalhes dentro de `.bz-sticky__facts` somem em tela estreita.
+
+## Balão de "tem mais embaixo"
+
+`ScrollHint` é um balão redondo com um ícone, no canto de baixo da janela, que avisa que uma parte da página está abaixo da dobra. Ele só vem se o `target` estiver fora da janela e a página estiver no topo, espera `delay` (3500 ms) e depois espera a página parar de animar. Ao rolar ele sobe junto e some em `fadeDistance` (180 px), e não volta. Se a pessoa rolar antes, ele não vem. O clique rola até o `target`.
+
+```tsx
+import { ScrollHint } from './kit'
+
+const charts = useRef<HTMLElement>(null)
+
+<section ref={charts}>...</section>
+<ScrollHint target={charts} label="Gráficos mais abaixo" icon={<ChartLine size={22} />} />
+```
+
+`side="left"` põe o balão no canto esquerdo. Quando quem rola não é a janela, passe o ref desse elemento em `container`. O `label` não aparece escrito, é a dica e o texto do leitor de tela.
 
 ## Usar o kit em outro projeto
 

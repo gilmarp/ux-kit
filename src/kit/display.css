@@ -1342,3 +1342,97 @@ button.bz-list__main:hover b {
 .bz-table tbody tr.bz-table__detail:hover {
   background: none;
 }
+
+/* ---------- Balão de "tem mais embaixo" (ScrollHint) ---------- */
+/* A ponta fica apoiada na base da janela. Ele sobe com a página e some ao rolar:
+   --bz-scrollhint-rise e --bz-scrollhint-fade vêm do componente. */
+.bz-scrollhint {
+  position: fixed;
+  right: 28px;
+  bottom: 22px;
+  z-index: var(--bz-z-sticky);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  opacity: var(--bz-scrollhint-fade, 1);
+  transform: translateY(var(--bz-scrollhint-rise, 0px));
+}
+.bz-scrollhint--left {
+  right: auto;
+  left: 28px;
+}
+.bz-scrollhint__body {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--bz-surface-solid);
+  color: var(--bz-primary-icon);
+  box-shadow: 0 6px 22px color-mix(in srgb, var(--bz-shade) 22%, transparent), 0 0 0 1px var(--bz-line);
+  /* tudo gira em volta da ponta: o balão enche a partir dela e balança nela */
+  transform-origin: 50% calc(100% + 8px);
+  animation: bz-scrollhint-blow 1.9s linear both, bz-scrollhint-sway 3.6s ease-in-out 1.9s infinite;
+}
+/* a ponta, na base */
+.bz-scrollhint__body::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 0 0 3px 0;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+  box-shadow: 4px 4px 8px color-mix(in srgb, var(--bz-shade) 12%, transparent);
+}
+.bz-scrollhint__body > svg {
+  position: relative;
+  z-index: 1;
+}
+.bz-scrollhint:hover .bz-scrollhint__body,
+.bz-scrollhint:focus-visible .bz-scrollhint__body {
+  box-shadow: 0 8px 26px color-mix(in srgb, var(--bz-shade) 30%, transparent), 0 0 0 1px var(--bz-line-strong);
+}
+.bz-scrollhint:focus-visible {
+  outline: none;
+}
+.bz-scrollhint:focus-visible .bz-scrollhint__body {
+  outline: 2px solid var(--bz-primary-500);
+  outline-offset: 2px;
+}
+[data-bz-mode='dark'] .bz-scrollhint__body {
+  background: color-mix(in srgb, var(--bz-primary-800) 45%, var(--bz-paper));
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--bz-line);
+}
+[data-bz-mode='dark'] .bz-scrollhint:hover .bz-scrollhint__body,
+[data-bz-mode='dark'] .bz-scrollhint:focus-visible .bz-scrollhint__body {
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.62), 0 0 0 1px var(--bz-line-strong);
+}
+/* Enche a partir da ponta: passa do tamanho, fino e alto primeiro, volta largo e baixo, e balança para os lados até parar */
+@keyframes bz-scrollhint-blow {
+  0% { opacity: 0; transform: scale(0.05, 0.05); animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
+  8% { opacity: 1; }
+  22% { transform: scale(0.82, 1.3) rotate(0deg); animation-timing-function: ease-in-out; }
+  34% { transform: scale(1.18, 0.88) rotate(-4deg); animation-timing-function: ease-in-out; }
+  45% { transform: scale(0.94, 1.08) rotate(11deg); animation-timing-function: ease-in-out; }
+  57% { transform: scale(1.04, 0.97) rotate(-8deg); animation-timing-function: ease-in-out; }
+  69% { transform: scale(0.99, 1.01) rotate(5deg); animation-timing-function: ease-in-out; }
+  81% { transform: scale(1) rotate(-2.5deg); animation-timing-function: ease-in-out; }
+  91% { transform: scale(1) rotate(1deg); animation-timing-function: ease-in-out; }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+/* depois só balança um pouco, como um balão preso num fio */
+@keyframes bz-scrollhint-sway {
+  0%, 100% { transform: rotate(0deg); }
+  30% { transform: rotate(2.2deg) translateY(-2px); }
+  70% { transform: rotate(-2.2deg) translateY(-1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bz-scrollhint__body {
+    animation: bz-fade 0.2s linear both;
+  }
+}

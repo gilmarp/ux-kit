@@ -30,6 +30,7 @@ describe('Renderização no servidor', () => {
             </kit.Tooltip>
             <kit.StickyBar show lead="Resumo" />
             <kit.StickyBarExtra>extra</kit.StickyBarExtra>
+            <kit.ScrollHint target={{ current: null }} label="Mais embaixo" icon="v" />
             <kit.ThemePicker />
             <kit.ModeSwitch />
             <kit.AreaChart labels={['a', 'b']} max={10} series={[{ id: 's', data: [1, 2] }]} />

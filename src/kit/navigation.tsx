@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { cx } from './components'
@@ -315,4 +315,119 @@ export function StickyBarExtra({ children }: { children: ReactNode }) {
   }, [])
 
   return target ? createPortal(children, target) : null
+}
+
+/* ---------- Balão de "tem mais embaixo" ---------- */
+/**
+ * Balão redondo com um ícone, preso no canto de baixo da janela, que avisa que tem mais conteúdo abaixo da dobra.
+ * Só aparece se o `target` estiver fora da janela, por baixo, e a página estiver no topo. Espera `delay` e depois
+ * espera a página parar de animar. Ao rolar, sobe junto com a página e some. Aparece uma vez por abertura da página,
+ * e se a pessoa rolar antes, não aparece. O clique rola até o `target`.
+ */
+export function ScrollHint({
+  target,
+  label,
+  icon,
+  delay = 3500,
+  fadeDistance = 180,
+  side = 'right',
+  container,
+}: {
+  /** A parte da página que está abaixo da dobra. */
+  target: RefObject<HTMLElement | null>
+  /** Não aparece escrito, é o texto da dica e do leitor de tela. */
+  label: string
+  icon: ReactNode
+  /** Quanto esperar depois de a página abrir, em ms. */
+  delay?: number
+  /** Quantos px a página rola até o balão sumir. */
+  fadeDistance?: number
+  side?: 'right' | 'left'
+  /** O elemento que rola, quando não é a janela. */
+  container?: RefObject<HTMLElement | null>
+}) {
+  const [on, setOn] = useState(false)
+  const box = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    const scroller: HTMLElement | Window = container?.current ?? window
+    const scrolled = () => container?.current?.scrollTop ?? window.scrollY
+    // onde a parte visível termina: o fim da janela ou o fim do elemento que rola, o que vier antes
+    const fold = () => Math.min(window.innerHeight, container?.current?.getBoundingClientRect().bottom ?? Infinity) - 24
+    const below = () => {
+      const el = target.current
+      return !!el && el.getBoundingClientRect().top > fold()
+    }
+    // nada na página anima: nenhuma animação ou transição com fim ainda está rodando
+    const still = () => (document.getAnimations?.() ?? []).every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity)
+
+    let done = false
+    let shown = false
+    let timer = 0
+    let tries = 0
+    const move = () => {
+      const y = scrolled()
+      if (!shown) {
+        // rolou antes de o balão vir: a pessoa achou o caminho, ele não vem mais
+        if (y >= 8) {
+          done = true
+          window.clearTimeout(timer)
+        }
+        return
+      }
+      const el = box.current
+      if (!el) return
+      const left = Math.max(0, 1 - y / fadeDistance)
+      el.style.setProperty('--bz-scrollhint-rise', `${-y}px`)
+      el.style.setProperty('--bz-scrollhint-fade', String(left))
+      if (left === 0) hide()
+    }
+    const hide = () => {
+      done = true
+      shown = false
+      setOn(false)
+    }
+    const look = () => {
+      if (done) return
+      const ready = scrolled() < 8 && below()
+      // a parte pode não estar na página ainda (ela carrega), e a página pode ainda estar se mexendo: olha de novo por uns segundos
+      if ((!ready || !still()) && tries++ < 24) {
+        timer = window.setTimeout(look, 500)
+        return
+      }
+      if (ready) {
+        shown = true
+        setOn(true)
+      }
+    }
+    // a janela cresceu e a parte já aparece: o balão não tem mais o que avisar
+    const resize = () => {
+      if (shown && !below()) hide()
+    }
+    timer = window.setTimeout(look, delay)
+    scroller.addEventListener('scroll', move, { passive: true })
+    window.addEventListener('resize', resize)
+    return () => {
+      done = true
+      window.clearTimeout(timer)
+      scroller.removeEventListener('scroll', move)
+      window.removeEventListener('resize', resize)
+    }
+  }, [target, container, delay, fadeDistance])
+
+  if (!on) return null
+  // no body: um pai com transform prende o position fixed dentro dele
+  return createPortal(
+    <button
+      ref={box}
+      type="button"
+      className={cx('bz-scrollhint', side === 'left' && 'bz-scrollhint--left')}
+      aria-label={label}
+      title={label}
+      onClick={() => target.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+    >
+      <span className="bz-scrollhint__body">{icon}</span>
+    </button>,
+    document.body,
+  )
 }

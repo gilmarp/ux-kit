@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { Bell, CalendarDays, Copy, CreditCard, Inbox, Lock, Mail, MoreHorizontal, Pencil, Plane, PlaneTakeoff, Search, Send, Ticket, Trash2, TrendingUp, UserRound, Users } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ArrowDown, Bell, CalendarDays, Copy, CreditCard, Inbox, Lock, Mail, MoreHorizontal, Pencil, Plane, PlaneTakeoff, Search, Send, Ticket, Trash2, TrendingUp, UserRound, Users } from 'lucide-react'
 import {
   FlowDiagram,
   FlowDiagram3D,
@@ -21,6 +21,7 @@ import {
   required,
   rules,
   useForm,
+  ScrollHint,
   StickyBar,
   StickyBarExtra,
   useTheme,
@@ -291,6 +292,34 @@ const FLOW_SOURCES = [
   { id: 'salavip', title: 'Sala VIP', text: 'Aeroportos', rate: 1, urgent: false, waiting: 6 },
 ]
 
+/** O ScrollHint numa caixa que rola, com um botão para ver o balão entrar de novo. */
+function ScrollHintDemo() {
+  const box = useRef<HTMLDivElement>(null)
+  const end = useRef<HTMLParagraphElement>(null)
+  const [run, setRun] = useState(0)
+  return (
+    <div className="kit-fill">
+      <div ref={box} style={{ height: 180, overflow: 'auto', borderRadius: 16, border: '1px solid var(--bz-line)', padding: 16 }}>
+        <p>O balão aparece no canto de baixo da janela, à direita, um segundo depois do clique.</p>
+        <p>Role esta caixa: ele sobe junto e some.</p>
+        <div style={{ height: 360 }} />
+        <p ref={end}>Esta é a parte que estava abaixo da dobra.</p>
+      </div>
+      <Button
+        variant="soft"
+        style={{ marginTop: 12 }}
+        onClick={() => {
+          if (box.current) box.current.scrollTop = 0
+          setRun((n) => n + 1)
+        }}
+      >
+        Mostrar o balão
+      </Button>
+      {run > 0 && <ScrollHint key={run} target={end} container={box} label="Tem mais embaixo" icon={<ArrowDown size={22} />} delay={1000} />}
+    </div>
+  )
+}
+
 /** O FlowDiagram com dados que mudam: dá para segurar o lote e pôr ou tirar origens. Com `three`, é a versão em 3D. */
 function FlowDemo({ three }: { three?: boolean }) {
   const toast = useToast()
@@ -389,6 +418,7 @@ export function KitPage() {
   const [step, setStep] = useState(1)
   const [picked, setPicked] = useState<string[]>(['m2'])
   const { ref: heroEnd, past } = useScrolledPast()
+  const charts = useRef<HTMLHeadingElement>(null)
   const confirm = useConfirm()
   const [full, setFull] = useState(false)
   const [theme] = useTheme()
@@ -419,6 +449,7 @@ export function KitPage() {
 
       <div ref={heroEnd} className="bz-sticky__mark" aria-hidden />
       <KitBar show={past} />
+      <ScrollHint target={charts} label="Gráficos mais abaixo" icon={<TrendingUp size={22} />} />
       <StickyBarExtra>
         <small>Tema</small>
         <b style={{ textTransform: 'capitalize' }}>{theme}</b>
@@ -595,7 +626,7 @@ export function KitPage() {
         </Demo>
       </div>
 
-      <h2 className="kit-h" id="kit-graficos">Gráficos</h2>
+      <h2 ref={charts} className="kit-h" id="kit-graficos">Gráficos</h2>
       <div className="kit-grid">
         <Demo name="AreaChart" code="<AreaChart series labels max forecastFrom />" wide>
           <div style={{ width: '100%' }}>
@@ -867,6 +898,9 @@ export function KitPage() {
               }
             />
           </div>
+        </Demo>
+        <Demo name="ScrollHint" code="<ScrollHint target label icon />">
+          <ScrollHintDemo />
         </Demo>
         <Demo name="Sidebar" code="<Sidebar groups value onChange />">
           <div className="kit-fill" style={{ maxWidth: 260 }}>

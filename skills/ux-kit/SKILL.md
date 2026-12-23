@@ -12,7 +12,7 @@ Kit de componentes React com TypeScript. Um pacote só, um CSS só, sem Tailwind
 1. Veja se o kit está instalado: procure `@gilmarp/ux-kit` no `package.json`. Se não estiver, siga "Instalar".
 2. As props certas estão nos tipos do pacote instalado, em `node_modules/@gilmarp/ux-kit/lib/types/*.d.ts`. Leia o arquivo do grupo que vai usar antes de escrever (por exemplo `forms.d.ts` para campos, `display.d.ts` para a `Table`). Os tipos são da versão instalada, então valem mais que este texto e que a memória.
 3. Para escolher o componente, leia [componentes.md](componentes.md), que lista todos por uso.
-4. O `README.md` do pacote (`node_modules/@gilmarp/ux-kit/README.md`) tem exemplos mais longos de `useForm`, `HelpDrawer`, `StickyBar`, `Globe` e `TimeZoneMap`.
+4. O `README.md` do pacote (`node_modules/@gilmarp/ux-kit/README.md`) tem exemplos mais longos de `useForm`, `HelpDrawer`, `StickyBar`, `ScrollHint`, `Globe` e `TimeZoneMap`.
 
 Nunca invente prop nem componente. Se não achar nos tipos, não existe.
 
@@ -87,6 +87,7 @@ O `AppShell` ocupa a altura do elemento pai, então o pai precisa ter altura (po
 - Aviso rápido depois de uma ação: `toast({ title, tone: 'success' })`. Aviso que fica na tela: `Alert`.
 - Estado vazio usa `EmptyState`, carregando usa `Skeleton` ou `Spinner`, botão em envio usa `loading`.
 - Botão só com ícone é `IconButton` e precisa de `aria-label`.
+- `ScrollHint` avisa que uma parte da página está abaixo da dobra. Use um só por página, apontando para uma parte que a pessoa pode não ver sem rolar. O ícone é o da parte para onde ele aponta: olhe o título, o cartão, a aba ou o item de menu dessa parte na própria página e repita o mesmo ícone do `lucide-react`, com `size={22}`. Se essa parte não tem ícone na página, escolha um do lucide que diga o que ela é (gráfico, tabela, lista), e só use a seta para baixo quando nada mais servir. O `label` diz o que tem embaixo, por exemplo "Gráficos mais abaixo".
 - `NavTabs` é a navegação principal em pílulas, `LineTabs` são abas dentro da página, `Segmented` troca a visão de um bloco.
 - Gráficos (`AreaChart`, `BarChart`, `StackedBarChart`, `SkylineChart`, `Donut`, `Gauge`, `Sparkline`, `HeatGrid`) são do kit. Não instale outra biblioteca de gráfico para o que eles já fazem. `AreaChart` pede `max`.
 - Diagrama de nós ligados por linhas é `FlowDiagram`. Não instale React Flow nem escreva SVG à mão para isso. A versão em 3D é `FlowDiagram3D`, com os mesmos dados: use só quando pedirem 3D ou numa tela de destaque com espaço, porque ela carrega o three.js e o texto fica menos nítido.
