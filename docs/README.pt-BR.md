@@ -109,7 +109,7 @@ setTheme('vinho')    // oceano (o padrão), brisa, ardosia, petroleo, vinho, gra
 setMode('auto')      // light (o padrão), dark, auto
 ```
 
-São seis temas de cores e um modo claro, escuro ou automático, que valem para todos os componentes. O tema e o modo ficam guardados no navegador e valem na página toda (`data-bz-theme` e `data-bz-mode` no `<html>`). No automático, o modo segue o sistema. `useTheme()` e `useMode()` devolvem o valor e a função de troca. `ThemePicker` e `ModeSwitch` são os controles prontos para uma tela de ajustes.
+São seis temas de cores e um modo claro, escuro ou automático, que valem para todos os componentes. O Oceano é azul, o Brisa é verde sálvia em fundo neutro com terracota, o Ardósia é azul acinzentado, o Petróleo é azul-petróleo, o Vinho é bordô e o Grafite é cinza. O tema e o modo ficam guardados no navegador e valem na página toda (`data-bz-theme` e `data-bz-mode` no `<html>`). No automático, o modo segue o sistema. `useTheme()` e `useMode()` devolvem o valor e a função de troca. `ThemePicker` e `ModeSwitch` são os controles prontos para uma tela de ajustes.
 
 Um trecho da página pode ter outro tema com o atributo `data-bz-theme="vinho"` no elemento. As paletas ficam em `src/kit/tokens.css`.
 

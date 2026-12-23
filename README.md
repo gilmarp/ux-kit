@@ -109,7 +109,7 @@ setTheme('vinho')    // oceano (the default), brisa, ardosia, petroleo, vinho, g
 setMode('auto')      // light (the default), dark, auto
 ```
 
-There are six color themes and a light, dark or auto mode, and they apply to all the components. The theme and the mode are saved in the browser and apply to the whole page (`data-bz-theme` and `data-bz-mode` on the `<html>`). In auto, the mode follows the system. `useTheme()` and `useMode()` return the value and the function to change it. `ThemePicker` and `ModeSwitch` are the ready controls for a settings screen.
+There are six color themes and a light, dark or auto mode, and they apply to all the components. Oceano is blue, Brisa is sage green on a neutral background with terracotta, Ardósia is blue gray, Petróleo is petrol blue, Vinho is burgundy and Grafite is gray. The theme and the mode are saved in the browser and apply to the whole page (`data-bz-theme` and `data-bz-mode` on the `<html>`). In auto, the mode follows the system. `useTheme()` and `useMode()` return the value and the function to change it. `ThemePicker` and `ModeSwitch` are the ready controls for a settings screen.
 
 A part of the page can have another theme with the attribute `data-bz-theme="vinho"` on the element. The palettes are in `src/kit/tokens.css`.
 

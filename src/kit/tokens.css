@@ -75,25 +75,30 @@
 
 /* ---------- Temas ---------- */
 /* Cada tema troca só a paleta. A escala --bz-primary-* é a cor principal do tema. */
-/* Brisa, verde-água */
+/* Brisa, verde sálvia com fundo neutro e terracota no lugar do coral */
 [data-bz-theme='brisa'] {
-  --bz-ink: #0f2a2e;
-  --bz-ink-2: #3c5458;
-  --bz-muted: #80969a;
-  --bz-primary-900: #0a3a3a;
-  --bz-primary-800: #0f524f;
-  --bz-primary-700: #136e68;
-  --bz-primary-600: #1a8a7e;
-  --bz-primary-500: #2ba695;
-  --bz-primary-400: #5cc4b2;
-  --bz-primary-300: #93dacb;
-  --bz-primary-200: #c1eae0;
-  --bz-primary-100: #e0f4ef;
-  --bz-primary-50: #f0f9f7;
-  --bz-digit: #12303a;
-  --bz-bg: #f1f6f5;
-  --bz-glow: #cdeae3;
-  --bz-shade: #104644;
+  --bz-ink: #1b1f1c;
+  --bz-ink-2: #454c46;
+  --bz-muted: #8a918a;
+  --bz-primary-900: #252f27;
+  --bz-primary-800: #344236;
+  --bz-primary-700: #465947;
+  --bz-primary-600: #5a6f5c;
+  --bz-primary-500: #72876f;
+  --bz-primary-400: #94a691;
+  --bz-primary-300: #b5c3b2;
+  --bz-primary-200: #d3dcd1;
+  --bz-primary-100: #e8ede6;
+  --bz-primary-50: #f3f6f2;
+  --bz-digit: #232a25;
+  --bz-bg: #eceee9;
+  --bz-glow: #d5ddd1;
+  --bz-shade: #2c382e;
+  /* este tema troca também as cores de apoio quentes */
+  --bz-coral: #c8744d;
+  --bz-coral-soft: #f4e0d5;
+  --bz-peach: #ebe3d8;
+  --bz-glow-warm: #ebe3d8;
 }
 /* Ardósia, azul acinzentado */
 [data-bz-theme='ardosia'] {
