@@ -1,26 +1,26 @@
 /* Brisa UX Kit, tokens de design. Mude aqui para trocar o tema inteiro.
-   O :root traz o tema padrão (brisa). Os outros temas ficam logo abaixo e
+   O :root traz o tema padrão (oceano). Os outros temas ficam logo abaixo e
    valem em qualquer elemento com data-bz-theme, a página toda ou só um trecho. */
 :root,
-[data-bz-theme='brisa'] {
+[data-bz-theme='oceano'] {
   --bz-font: 'Urbanist Variable', 'Urbanist', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* tinta e texto */
-  --bz-ink: #0f2a2e;
-  --bz-ink-2: #3c5458;
-  --bz-muted: #80969a;
+  --bz-ink: #1c243d;
+  --bz-ink-2: #464e67;
+  --bz-muted: #8991a9;
 
-  /* verde-água, a cor principal */
-  --bz-primary-900: #0a3a3a;
-  --bz-primary-800: #0f524f;
-  --bz-primary-700: #136e68;
-  --bz-primary-600: #1a8a7e;
-  --bz-primary-500: #2ba695;
-  --bz-primary-400: #5cc4b2;
-  --bz-primary-300: #93dacb;
-  --bz-primary-200: #c1eae0;
-  --bz-primary-100: #e0f4ef;
-  --bz-primary-50: #f0f9f7;
+  /* azul, a cor principal */
+  --bz-primary-900: #193256;
+  --bz-primary-800: #1d4977;
+  --bz-primary-700: #21629e;
+  --bz-primary-600: #177dc4;
+  --bz-primary-500: #1399e8;
+  --bz-primary-400: #54b8ff;
+  --bz-primary-300: #96d1fe;
+  --bz-primary-200: #c3e5ff;
+  --bz-primary-100: #e1f1fe;
+  --bz-primary-50: #f0f8ff;
 
   /* cores de apoio */
   --bz-coral: #ef7f68;
@@ -28,13 +28,13 @@
   --bz-amber: #f1c04f;
   --bz-amber-soft: #fcf0cf;
   --bz-peach: #fbdcc6;
-  --bz-digit: #12303a;
+  --bz-digit: #292747;
   /* brilho do fundo e tom das sombras */
-  --bz-glow: #cdeae3;
-  --bz-shade: #104644;
+  --bz-glow: #cae7fe;
+  --bz-shade: #1c3e65;
 
   /* superfícies */
-  --bz-bg: #f1f6f5;
+  --bz-bg: #f1f5fa;
   --bz-paper: #ffffff;
   --bz-paper-2: #fbfdfc;
   --bz-edge: rgba(255, 255, 255, 0.95);
@@ -75,25 +75,25 @@
 
 /* ---------- Temas ---------- */
 /* Cada tema troca só a paleta. A escala --bz-primary-* é a cor principal do tema. */
-/* Oceano, azul */
-[data-bz-theme='oceano'] {
-  --bz-ink: #1c243d;
-  --bz-ink-2: #464e67;
-  --bz-muted: #8991a9;
-  --bz-primary-900: #193256;
-  --bz-primary-800: #1d4977;
-  --bz-primary-700: #21629e;
-  --bz-primary-600: #177dc4;
-  --bz-primary-500: #1399e8;
-  --bz-primary-400: #54b8ff;
-  --bz-primary-300: #96d1fe;
-  --bz-primary-200: #c3e5ff;
-  --bz-primary-100: #e1f1fe;
-  --bz-primary-50: #f0f8ff;
-  --bz-digit: #292747;
-  --bz-bg: #f1f5fa;
-  --bz-glow: #cae7fe;
-  --bz-shade: #1c3e65;
+/* Brisa, verde-água */
+[data-bz-theme='brisa'] {
+  --bz-ink: #0f2a2e;
+  --bz-ink-2: #3c5458;
+  --bz-muted: #80969a;
+  --bz-primary-900: #0a3a3a;
+  --bz-primary-800: #0f524f;
+  --bz-primary-700: #136e68;
+  --bz-primary-600: #1a8a7e;
+  --bz-primary-500: #2ba695;
+  --bz-primary-400: #5cc4b2;
+  --bz-primary-300: #93dacb;
+  --bz-primary-200: #c1eae0;
+  --bz-primary-100: #e0f4ef;
+  --bz-primary-50: #f0f9f7;
+  --bz-digit: #12303a;
+  --bz-bg: #f1f6f5;
+  --bz-glow: #cdeae3;
+  --bz-shade: #104644;
 }
 /* Ardósia, azul acinzentado */
 [data-bz-theme='ardosia'] {

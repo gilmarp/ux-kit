@@ -321,7 +321,8 @@ export function StickyBarExtra({ children }: { children: ReactNode }) {
 /**
  * Balão redondo com um ícone, preso no canto de baixo da janela, que avisa que tem mais conteúdo abaixo da dobra.
  * Só aparece se o `target` estiver fora da janela, por baixo, e a página estiver no topo. Espera `delay` e depois
- * espera a página parar de animar. Ao rolar, sobe junto com a página e some. Aparece uma vez por abertura da página,
+ * espera a página parar de animar. Enquanto a página carrega (um `Skeleton` do kit ou um elemento com
+ * `aria-busy="true"` no documento, ou `ready` false) ele não vem, e o `delay` conta de novo quando ela termina. Ao rolar, sobe junto com a página e some. Aparece uma vez por abertura da página,
  * e se a pessoa rolar antes, não aparece. O clique rola até o `target`.
  */
 export function ScrollHint({
@@ -332,6 +333,7 @@ export function ScrollHint({
   fadeDistance = 180,
   side = 'right',
   container,
+  ready = true,
 }: {
   /** A parte da página que está abaixo da dobra. */
   target: RefObject<HTMLElement | null>
@@ -345,9 +347,13 @@ export function ScrollHint({
   side?: 'right' | 'left'
   /** O elemento que rola, quando não é a janela. */
   container?: RefObject<HTMLElement | null>
+  /** Passe false enquanto os dados da página não chegaram, para o balão esperar. */
+  ready?: boolean
 }) {
   const [on, setOn] = useState(false)
   const box = useRef<HTMLButtonElement>(null)
+  const isReady = useRef(ready)
+  isReady.current = ready
 
   useEffect(() => {
     const scroller: HTMLElement | Window = container?.current ?? window
@@ -361,10 +367,15 @@ export function ScrollHint({
     // nada na página anima: nenhuma animação ou transição com fim ainda está rodando
     const still = () => (document.getAnimations?.() ?? []).every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity)
 
+    // a página ainda carrega: o app avisou com `ready`, ou tem um Skeleton do kit ou um aria-busy no documento
+    const loading = () => !isReady.current || !!document.querySelector('.bz-skel, [aria-busy="true"]')
+
     let done = false
     let shown = false
     let timer = 0
     let tries = 0
+    let loadingTries = 0
+    let wasLoading = false
     const move = () => {
       const y = scrolled()
       if (!shown) {
@@ -389,6 +400,18 @@ export function ScrollHint({
     }
     const look = () => {
       if (done) return
+      if (loading()) {
+        // olha de novo enquanto carrega, e desiste se a página nunca ficar pronta
+        wasLoading = true
+        if (loadingTries++ < 60) timer = window.setTimeout(look, 500)
+        return
+      }
+      if (wasLoading) {
+        // acabou de carregar: o tempo de espera conta de novo a partir daqui
+        wasLoading = false
+        timer = window.setTimeout(look, delay)
+        return
+      }
       const ready = scrolled() < 8 && below()
       // a parte pode não estar na página ainda (ela carrega), e a página pode ainda estar se mexendo: olha de novo por uns segundos
       if ((!ready || !still()) && tries++ < 24) {

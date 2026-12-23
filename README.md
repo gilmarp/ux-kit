@@ -1,86 +1,95 @@
 # Brisa UX Kit
 
-Kit de interface em React + TypeScript, com um app de exemplo chamado **Rota** (painel de operações de viagem).
-O visual segue a linha de painéis claros com vidro, verde-água, pêssego e contadores de placas.
+English | [Português](https://github.com/gilmarp/ux-kit/blob/main/README.pt-BR.md)
 
-Todos os dados são inventados. Não tem API, voo ou reserva real.
+A UI kit in React + TypeScript, with an example app called **Rota** (a travel operations dashboard).
+The look is light panels with glass, blue, peach and flip counters.
 
-## Rodar
+All the data is made up. There is no real API, flight or booking.
+
+![Flights screen of the example app, in the Oceano theme](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/flights-light.png)
+
+![Revenue screen in dark mode](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/revenue-dark.png)
+
+![Charts section of the kit page](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/kit-charts.png)
+
+## Run
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm run build    # checa tipos e gera dist/
+npm run build    # checks the types and builds dist/
 ```
 
-## Telas do app de exemplo
+## Screens of the example app
 
-| Rota          | Tela     | O que mostra                                                        |
-| ------------- | -------- | ------------------------------------------------------------------- |
-| `#/voos`      | Voos     | Globo animado com rotas, taxa de ocupação, partidas, mapa de assentos |
-| `#/reservas`  | Reservas | Gráfico de tendência, tabela de reservas, cartão de embarque         |
-| `#/hoteis`    | Hotéis   | Cartões de hotel, mapa de calor de ocupação, avaliações              |
-| `#/receita`   | Receita  | Receita por mês com previsão, medidor de extras, barras por rota     |
-| `#/equipe`    | Equipe   | Tabela com busca, filtro, ordem e seleção, gaveta de detalhes, convite em janela |
-| `#/tarefas`   | Tarefas  | Quadro de arrastar, passos do turno, calendário, formulário de nova tarefa |
-| `#/ajustes`   | Ajustes  | Menu lateral com perfil, notificações, segurança, aparência (tema de cores e modo escuro), plano e uso e ajuda |
-| `#/entrar`    | Entrar   | Tela de login de exemplo, sem servidor                               |
-| `#/kit`       | UX Kit   | Tokens e todos os componentes, com o nome de cada um                 |
+| Route         | Screen   | What it shows                                                        |
+| ------------- | -------- | -------------------------------------------------------------------- |
+| `#/voos`      | Flights  | Animated globe with routes, load factor, departures, seat map        |
+| `#/reservas`  | Bookings | Trend chart, bookings table, boarding pass                           |
+| `#/hoteis`    | Hotels   | Hotel cards, occupancy heat map, reviews                             |
+| `#/receita`   | Revenue  | Revenue by month with forecast, extras gauge, bars by route          |
+| `#/equipe`    | Team     | Table with search, filter, sort and selection, details drawer, invite in a modal |
+| `#/tarefas`   | Tasks    | Drag board, shift steps, calendar, new task form                     |
+| `#/ajustes`   | Settings | Side menu with profile, notifications, security, appearance (color theme and dark mode), plan and usage, and help |
+| `#/entrar`    | Sign in  | Example login screen, with no server                                 |
+| `#/kit`       | UX Kit   | Tokens and all the components, with the name of each one             |
 
-Ajustes e Entrar abrem pelo menu do avatar, no canto de cima.
+Settings and Sign in open from the avatar menu, at the top corner.
 
-## Estrutura
+## Structure
 
 ```
 src/
-  kit/                o kit, sem nada do app
-    tokens.css        cores, raios, sombras, espaços (variáveis --bz-*)
-    kit.css           estilos dos componentes (classes .bz-*)
+  kit/                the kit, with nothing from the app
+    tokens.css        colors, radius, shadows, spacing (--bz-* variables)
+    kit.css           styles of the components (.bz-* classes)
     components.tsx    Button, IconButton, Badge, Delta, Card, NavTabs, Segmented,
                       FlipCounter, SearchBar, Field, Avatar, ProgressBar,
                       SegmentBar, Ring, Stars, Legend
     forms.tsx         FormField, Input, Textarea, Select, Checkbox, RadioGroup, Switch,
                       Slider, NumberField, Chip, FileDrop, Calendar, DatePicker
     pickers.tsx       Combobox, MultiCombobox, DateRangePicker, TimePicker
-    overlays.tsx      Modal, Drawer, Menu, Popover, Tooltip, ToastProvider e useToast,
-                      ConfirmProvider e useConfirm, CommandPalette, useHotkey
-    shell.tsx         AppShell, a moldura do app com menu lateral e barra de cima
+    overlays.tsx      Modal, Drawer, Menu, Popover, Tooltip, ToastProvider and useToast,
+                      ConfirmProvider and useConfirm, CommandPalette, useHotkey
+    shell.tsx         AppShell, the app frame with side menu and top bar
     navigation.tsx    Sidebar, Breadcrumbs, PageHeader, LineTabs, Pagination, Accordion, Steps,
-                      StickyBar, StickyBarExtra, useScrolledPast e ScrollHint
+                      StickyBar, StickyBarExtra, useScrolledPast and ScrollHint
     display.tsx       Table, StatCard, List, Timeline, Alert, Spinner, Skeleton,
                       EmptyState, AvatarGroup, Divider, Kbd
-    form.ts           useForm e as regras required, minLength, email e rules
-    help.tsx          HelpDrawer, HelpTerms, HelpTopics e HelpExample
+    form.ts           useForm and the rules required, minLength, email and rules
+    help.tsx          HelpDrawer, HelpTerms, HelpTopics and HelpExample
     charts.tsx        AreaChart, BarChart, StackedBarChart, SkylineChart, Donut, Sparkline, Gauge, HeatGrid,
                       RouteBars, SeatMap, Barcode
-    Globe.tsx         globo pontilhado em canvas, com rotas e aviões
-    TimeZoneMap.tsx   mapa-múndi plano e pontilhado para escolher o fuso horário
-    FlowDiagram.tsx   diagrama de fluxo ao vivo: nós em colunas, ligados por linhas com pontos que andam
-    flowLayout.ts     contas do diagrama: lugar de cada nó e caminho de cada ligação
-    flowDraw.ts       desenho do diagrama em canvas, com Konva; só carrega quando o diagrama aparece
-    FlowDiagram3D.tsx o mesmo diagrama em 3D, com painel de detalhes
-    flowDraw3d.ts     desenho em 3D, com three.js; só carrega quando o diagrama 3D aparece
-    TimeZonePicker.tsx escolha de fuso completa: mapa, atalhos, busca e lugares com nome
-    timezones.ts      contas do mapa de fusos: offsets, faixas, apelidos dos nomes IANA
-    tzdata.ts         dados do mapa de fusos, gerados por scripts/build-timezones.mjs
-    floating.tsx      base dos popups (posição, clicar fora, Esc)
-    theme.tsx         temas de cores e modo claro ou escuro
-    i18n.ts           textos que o kit escreve sozinho, em português e inglês
-    forms.css, overlays.css, display.css   estilos dos grupos acima
-    index.ts          ponto de entrada, importa a fonte e os estilos
-  app/                o app de exemplo Rota
-    App.tsx           topo, destaque, busca e troca de tela
+    Globe.tsx         dotted globe in canvas, with routes and planes
+    TimeZoneMap.tsx   flat dotted world map to pick the time zone
+    FlowDiagram.tsx   live flow diagram: nodes in columns, joined by lines with moving dots
+    flowLayout.ts     math of the diagram: the place of each node and the path of each link
+    flowDraw.ts       drawing of the diagram in canvas, with Konva; loads only when the diagram shows
+    FlowDiagram3D.tsx the same diagram in 3D, with a details panel
+    flowDraw3d.ts     drawing in 3D, with three.js; loads only when the 3D diagram shows
+    TimeZonePicker.tsx full time zone picker: map, shortcuts, search and named places
+    timezones.ts      math of the time zone map: offsets, bands, aliases of the IANA names
+    tzdata.ts         data of the time zone map, built by scripts/build-timezones.mjs
+    floating.tsx      base of the popups (position, click outside, Esc)
+    theme.tsx         color themes and light or dark mode
+    i18n.ts           texts that the kit writes by itself, in Portuguese and English
+    forms.css, overlays.css, display.css   styles of the groups above
+    index.ts          entry point, imports the font and the styles
+  app/                the example app Rota
+    App.tsx           top bar, hero, search and screen switch
     Flights.tsx, Bookings.tsx, Hotels.tsx, Revenue.tsx, KitPage.tsx
     Team.tsx, Tasks.tsx, Settings.tsx, Login.tsx
-    data.ts           dados de exemplo dos painéis
-    people.ts         dados de exemplo de equipe, tarefas e ajustes
-    scenes.tsx        ilustrações dos hotéis
-    app.css           layout das telas
+    Logo.tsx          the logo of the example app
+    data.ts           example data of the dashboards
+    people.ts         example data of team, tasks and settings
+    scenes.tsx        drawings of the hotels
+    app.css           layout of the screens
 ```
 
-## Idioma
+## Language
 
-Os textos que o kit escreve sozinho (botão de fechar, meses do calendário, "Nada encontrado") vêm em português e inglês. Datas e números seguem o mesmo idioma.
+The texts that the kit writes by itself (close button, calendar months, "Nothing found") come in Portuguese and English. Dates and numbers follow the same language. The default is Portuguese.
 
 ```tsx
 import { setLocale } from './kit'
@@ -89,204 +98,217 @@ setLocale('en')
 setLocale('es', { close: 'Cerrar', search: 'Buscar', noResults: 'Sin resultados' })
 ```
 
-Para um idioma que não vem pronto, passe os textos no segundo argumento. O que faltar fica em português. A lista completa está em `src/kit/i18n.ts`. A escolha não fica guardada, chame `setLocale` ao abrir o app.
+For a language that is not built in, pass the texts in the second argument. What is missing stays in Portuguese. The full list is in `src/kit/i18n.ts`. The choice is not saved, so call `setLocale` when the app opens.
 
-## Confirmação e paleta de comandos
+## Themes and dark mode
+
+```tsx
+import { setTheme, setMode, ThemePicker, ModeSwitch } from './kit'
+
+setTheme('vinho')    // oceano (the default), brisa, ardosia, petroleo, vinho, grafite
+setMode('auto')      // light (the default), dark, auto
+```
+
+There are six color themes and a light, dark or auto mode, and they apply to all the components. The theme and the mode are saved in the browser and apply to the whole page (`data-bz-theme` and `data-bz-mode` on the `<html>`). In auto, the mode follows the system. `useTheme()` and `useMode()` return the value and the function to change it. `ThemePicker` and `ModeSwitch` are the ready controls for a settings screen.
+
+A part of the page can have another theme with the attribute `data-bz-theme="vinho"` on the element. The palettes are in `src/kit/tokens.css`.
+
+## Confirm and command palette
 
 ```tsx
 import { ConfirmProvider, useConfirm, CommandPalette, useHotkey } from './kit'
 
-// em volta do app: <ConfirmProvider>...</ConfirmProvider>
+// around the app: <ConfirmProvider>...</ConfirmProvider>
 const confirm = useConfirm()
-if (await confirm({ title: 'Excluir a reserva?', confirmLabel: 'Excluir', danger: true })) excluir()
+if (await confirm({ title: 'Delete the booking?', confirmLabel: 'Delete', danger: true })) remove()
 
 const [open, setOpen] = useState(false)
 useHotkey('mod+k', () => setOpen(true))
-<CommandPalette open={open} onClose={() => setOpen(false)} commands={[{ id: 'voos', label: 'Voos', group: 'Telas', onSelect: irParaVoos }]} />
+<CommandPalette open={open} onClose={() => setOpen(false)} commands={[{ id: 'flights', label: 'Flights', group: 'Screens', onSelect: goToFlights }]} />
 ```
 
-Nos gráficos `AreaChart`, `BarChart` e `SkylineChart` aparece uma dica com o valor ao passar o mouse. No `AreaChart` só entram na dica as séries que têm `name`.
+The charts `AreaChart`, `BarChart` and `SkylineChart` show a tip with the value on mouse over. In `AreaChart` only the series that have a `name` go in the tip.
 
-## Formulário com validação
+## Form with validation
 
 ```tsx
 import { useForm, required, minLength, email, rules, Input, Select, Button } from './kit'
 
 const form = useForm({
-  initial: { nome: '', email: '', area: null as string | null },
-  rules: { nome: rules(required(), minLength(3)), email: rules(required(), email()), area: required('Escolha a área') },
-  onSubmit: async (valores) => salvar(valores),
+  initial: { name: '', email: '', area: null as string | null },
+  rules: { name: rules(required(), minLength(3)), email: rules(required(), email()), area: required('Pick the area') },
+  onSubmit: async (values) => save(values),
 })
 
 <form onSubmit={form.submit} noValidate>
-  <Input label="Nome" {...form.field('nome')} />
-  <Input label="E-mail" {...form.field('email')} />
-  <Select label="Área" options={areas} {...form.bind('area')} />
-  <Button type="submit" loading={form.submitting}>Salvar</Button>
+  <Input label="Name" {...form.field('name')} />
+  <Input label="Email" {...form.field('email')} />
+  <Select label="Area" options={areas} {...form.bind('area')} />
+  <Button type="submit" loading={form.submitting}>Save</Button>
 </form>
 ```
 
-`field` serve para `Input` e `Textarea`; `bind` serve para os componentes de `value` e `onChange` (`Select`, `Combobox`, `DatePicker`). O erro de um campo só aparece depois que a pessoa sai dele ou tenta enviar. Uma regra é uma função que recebe o valor e devolve a mensagem de erro, então dá para escrever as suas.
+`field` is for `Input` and `Textarea`; `bind` is for the components with `value` and `onChange` (`Select`, `Combobox`, `DatePicker`). The error of a field shows only after the person leaves it or tries to submit. A rule is a function that gets the value and returns the error message, so you can write your own.
 
-Na `Table`, a prop `expand={(linha) => ...}` põe uma seta em cada linha que abre os detalhes embaixo dela.
+In `Table`, the prop `expand={(row) => ...}` puts an arrow in each row that opens the details under it.
 
-## Cartão que abre e fecha
+## Card that opens and closes
 
 ```tsx
-<Card collapsible title="Contas" subtitle="Contas deste fechamento" summary={<><b>1.248</b> contas</>} action={<Button size="sm">Exportar</Button>}>
-  <TabelaDeContas />
+<Card collapsible title="Accounts" subtitle="Accounts of this closing" summary={<><b>1,248</b> accounts</>} action={<Button size="sm">Export</Button>}>
+  <AccountsTable />
 </Card>
 ```
 
-Com `collapsible`, o cabeçalho inteiro vira o botão de abrir e fechar. Fechado, o cartão mostra o título e o `summary`; aberto, mostra o `subtitle` e o conteúdo. O conteúdo só é montado na primeira vez que abre e depois fica montado, então filtros de dentro não se perdem ao fechar. Use `defaultOpen` para começar aberto, ou `open` com `onOpenChange` para controlar de fora. O `action` fica à direita, fora do botão.
+With `collapsible`, the whole header becomes the button to open and close. Closed, the card shows the title and the `summary`; open, it shows the `subtitle` and the content. The content is mounted only the first time it opens and then stays mounted, so filters inside are not lost when it closes. Use `defaultOpen` to start open, or `open` with `onOpenChange` to control it from outside. The `action` stays on the right, outside the button.
 
-## Ajuda de tela
+## Screen help
 
-`HelpDrawer` é o botão redondo de interrogação que abre uma gaveta ao lado com a explicação da tela. As seções abrem e fecham, e a primeira já vem aberta.
+`HelpDrawer` is the round question mark button that opens a drawer at the side with the explanation of the screen. The sections open and close, and the first one comes open.
 
 ```tsx
 import { HelpDrawer, HelpTerms, HelpTopics, HelpExample, Badge } from './kit'
 
 <HelpDrawer
-  title="Como ler a tela de voos"
-  subtitle="O que cada parte mostra"
+  title="How to read the flights screen"
+  subtitle="What each part shows"
   sections={[
-    { id: 'colunas', title: 'Colunas', content: <HelpTerms items={[{ term: 'Ocupação', text: 'Assentos vendidos sobre o total.' }]} /> },
-    { id: 'estados', title: 'Estados', content: <HelpExample badge={<Badge tone="coral">Atrasado</Badge>}>Mais de 15 minutos depois do planejado.</HelpExample> },
-    { id: 'dicas', title: 'Dicas', content: <HelpTopics items={['Clique em uma linha para ver os detalhes.']} /> },
+    { id: 'columns', title: 'Columns', content: <HelpTerms items={[{ term: 'Load factor', text: 'Seats sold over the total.' }]} /> },
+    { id: 'states', title: 'States', content: <HelpExample badge={<Badge tone="coral">Delayed</Badge>}>More than 15 minutes after the plan.</HelpExample> },
+    { id: 'tips', title: 'Tips', content: <HelpTopics items={['Click a row to see the details.']} /> },
   ]}
 />
 ```
 
-O texto da dica do botão vem do idioma do kit (`helpScreen`) ou da prop `label`. O que for passado como `children` aparece antes das seções.
+The text of the button tip comes from the kit language (`helpScreen`) or from the prop `label`. What is passed as `children` shows before the sections.
 
-## Globo com vista de horizonte
-
-```tsx
-<Globe view="horizon" fade points={pontos} routes={rotas} center={{ lat: 16, lon: -94 }} land={PONTOS_DE_TERRA} />
-```
-
-Com `view="horizon"` o planeta fica maior que a área e só a calota de cima aparece, com a curva do horizonte. Serve em fundo claro e escuro, e as cores seguem o tema. O ponto com `kind: 'hub'` sai maior e em âmbar; `label` e `labelSide` controlam o texto de cada ponto. As rotas são pontilhadas, com uma luz que corre de `from` até `to`. Os pontos precisam ficar ao norte do `center` para aparecer (uns 20 a 40 graus, conforme a proporção da área). `land` recebe os pontos de terra do app em pares latitude, longitude; sem ele o kit usa um contorno simples. `fade` esmaece as laterais e a base. Nessa vista não dá para arrastar, e `anchor` e o `status` das rotas não valem.
-
-## Mapa de fusos
+## Globe with horizon view
 
 ```tsx
-<TimeZoneMap value={fuso} onChange={setFuso} markers={clientes} onMarkerClick={(m) => setFuso(m.zone)} />
+<Globe view="horizon" fade points={points} routes={routes} center={{ lat: 16, lon: -94 }} land={LAND_POINTS} />
 ```
 
-Mapa plano do mundo, pontilhado como o `Globe`, para escolher o fuso horário. Cada ponto sabe o fuso IANA do lugar (`America/Toronto`), e a faixa de um ponto é o offset que esse fuso tem agora, calculado com `Intl`. Por isso as faixas seguem o horário de verão: em julho Toronto fica na faixa −4, em dezembro na −5. No mar valem os fusos náuticos `Etc/GMT±N`. As faixas de meia hora e de 45 minutos (Índia, Nepal, Chatham) também aparecem e podem ser escolhidas.
+With `view="horizon"` the planet is bigger than the area and only the top cap shows, with the curve of the horizon. It works on light and dark background, and the colors follow the theme. The point with `kind: 'hub'` is bigger and in amber; `label` and `labelSide` control the text of each point. The routes are dotted, with a light that runs from `from` to `to`. The points need to be north of the `center` to show (about 20 to 40 degrees, depending on the shape of the area). `land` gets the land points of the app in latitude, longitude pairs; without it the kit uses a simple outline. `fade` fades the sides and the base. In this view you can not drag, and `anchor` and the `status` of the routes do not apply.
 
-- Passar o mouse acende a faixa inteira, em terra e no mar, e a dica mostra a cidade, o offset (`UTC−05:00`), a hora naquela faixa e os marcadores dela.
-- `value` marca a faixa em âmbar e põe um pino na cidade do fuso. Aceita apelidos, como `Asia/Calcutta` ou `UTC`.
-- Clicar num ponto chama `onChange` com o fuso IANA daquele lugar.
-- `markers` são pinos com rótulo. Cada um vem com `zone`, com `lat` e `lon`, ou com os dois. Só com `zone` o pino fica na cidade do fuso. Só com `lat` e `lon` o pino fica no lugar e o kit descobre o fuso pela grade do mapa. Com os dois, o pino fica no lugar e vale o fuso passado. Os do mesmo fuso que ficam juntos viram um pino só (`Acme +1`), e o hover nele lista todos. `tone: 'warn'` deixa o pino em coral. O clique chama `onMarkerClick(marcador, todosDoPino)`, com o `zone` de cada um já preenchido; sem ele, o clique escolhe o fuso do pino.
-- `now` fixa o momento dos offsets e da hora da dica. Sem ele vale a hora atual, atualizada a cada minuto.
-- `renderTip(faixa, marcadores, fuso)` troca o conteúdo da dica.
-- Teclado: o mapa recebe foco, as setas para os lados passam de faixa e Enter escolhe. Na faixa do `value`, Enter devolve o próprio `value`; nas outras, devolve o fuso de um marcador da faixa ou o de uma cidade grande dela.
+## Time zone map
 
-`zoneCoords(fuso)` devolve uma Promise com `{ lat, lon }` da cidade do fuso, pelo `zone.tab` do IANA, ou `undefined`. `zoneAt(lat, lon)` faz o caminho contrário e devolve uma Promise com o fuso IANA do lugar. A grade tem 1 grau, então bem perto de uma divisa pode sair o fuso vizinho; nesse caso passe o `zone` junto.
+```tsx
+<TimeZoneMap value={zone} onChange={setZone} markers={clients} onMarkerClick={(m) => setZone(m.zone)} />
+```
 
-Os dados (uns 18 KB com gzip) ficam num arquivo separado do pacote e só carregam quando o mapa aparece ou quando `zoneCoords` é chamado. Eles saem de `scripts/build-timezones.mjs`; o começo do script explica o que baixar. A grade tem 1 grau, da latitude 84 até −60, e o mapa junta células conforme a largura, para os pontos não ficarem colados.
+A flat map of the world, dotted like the `Globe`, to pick the time zone. Each dot knows the IANA zone of the place (`America/Toronto`), and the band of a dot is the offset that this zone has now, calculated with `Intl`. So the bands follow daylight saving time: in July Toronto is in the −4 band, in December in the −5. At sea the nautical zones `Etc/GMT±N` apply. The half hour and 45 minute bands (India, Nepal, Chatham) also show and can be picked.
 
-Fontes: os limites dos fusos são do [timezone-boundary-builder](https://github.com/evansiroky/timezone-boundary-builder), © colaboradores do OpenStreetMap, sob a licença [ODbL](https://opendatacommons.org/licenses/odbl/), que pede essa atribuição. A terra é do Natural Earth e as cidades e apelidos são do tzdata do IANA, os dois em domínio público.
+- Mouse over lights the whole band, on land and at sea, and the tip shows the city, the offset (`UTC−05:00`), the time in that band and its markers.
+- `value` marks the band in amber and puts a pin on the city of the zone. It accepts aliases, like `Asia/Calcutta` or `UTC`.
+- A click on a dot calls `onChange` with the IANA zone of that place.
+- `markers` are pins with a label. Each one comes with `zone`, with `lat` and `lon`, or with both. With only `zone` the pin stays on the city of the zone. With only `lat` and `lon` the pin stays on the place and the kit finds the zone from the map grid. With both, the pin stays on the place and the given zone is used. Markers of the same zone that are close become one pin (`Acme +1`), and the hover on it lists all of them. `tone: 'warn'` makes the pin coral. The click calls `onMarkerClick(marker, allOfThePin)`, with the `zone` of each one already filled; without it, the click picks the zone of the pin.
+- `now` fixes the moment of the offsets and of the time in the tip. Without it the current time is used, updated every minute.
+- `renderTip(band, markers, zone)` replaces the content of the tip.
+- Keyboard: the map takes focus, the left and right arrows move between bands and Enter picks. On the band of the `value`, Enter returns the `value` itself; on the others, it returns the zone of a marker of the band or of a big city in it.
 
-## Escolha de fuso
+`zoneCoords(zone)` returns a Promise with `{ lat, lon }` of the city of the zone, from the IANA `zone.tab`, or `undefined`. `zoneAt(lat, lon)` goes the other way and returns a Promise with the IANA zone of the place. The grid has 1 degree, so very close to a border the result can be the zone next to it; in this case pass the `zone` too.
+
+The data (about 18 KB with gzip) is in a separate file of the package and loads only when the map shows or when `zoneCoords` is called. It comes from `scripts/build-timezones.mjs`; the start of the script explains what to download. The grid has 1 degree, from latitude 84 to −60, and the map joins cells depending on the width, so the dots do not touch.
+
+Sources: the zone borders are from [timezone-boundary-builder](https://github.com/evansiroky/timezone-boundary-builder), © OpenStreetMap contributors, under the [ODbL](https://opendatacommons.org/licenses/odbl/) license, which asks for this attribution. The land is from Natural Earth and the cities and aliases are from the IANA tzdata, both in the public domain.
+
+## Time zone picker
 
 ```tsx
 <TimeZonePicker
-  value={fuso}
-  onChange={(zone, lugar) => setFuso(zone)}
+  value={zone}
+  onChange={(zone, place) => setZone(zone)}
   places={[
-    { id: 'cwb', label: 'Filial Curitiba', lat: -25.43, lon: -49.27 },
-    { id: 'mao', label: 'Filial Manaus', lat: -3.1, lon: -60.02 },
+    { id: 'cwb', label: 'Curitiba office', lat: -25.43, lon: -49.27 },
+    { id: 'mao', label: 'Manaus office', lat: -3.1, lon: -60.02 },
     { id: 'acme', label: 'Acme', zone: 'America/Toronto', tone: 'warn' },
   ]}
 />
 ```
 
-É a escolha de fuso completa: o `TimeZoneMap`, a linha de crédito do OpenStreetMap, os atalhos "Este computador" e "UTC" com a hora de cada um, e uma busca por cidade ou nome de fuso. O valor é sempre o fuso IANA.
+This is the full time zone picker: the `TimeZoneMap`, the OpenStreetMap credit line, the shortcuts "This computer" and "UTC" with the time of each one, and a search by city or zone name. The value is always the IANA zone.
 
-`places` são os lugares que a pessoa conhece pelo nome: filiais, clientes, servidores. Eles aparecem como pinos no mapa e na busca, e até quatro viram botões de atalho. Quem escolhe "Filial Manaus" não precisa saber em que fuso ela fica: o `onChange` recebe `America/Manaus`, e o lugar escolhido vem no segundo argumento. Os lugares têm o mesmo formato dos `markers` do mapa.
+`places` are the places that the person knows by name: offices, clients, servers. They show as pins on the map and in the search, and up to four become shortcut buttons. Who picks "Manaus office" does not need to know its time zone: `onChange` gets `America/Manaus`, and the picked place comes in the second argument. The places have the same shape as the `markers` of the map.
 
-`noShortcuts` tira "Este computador" e "UTC". O componente não tem janela nem guarda a escolha: ponha dentro de um `Modal` ou direto na tela, e guarde o valor onde o app já guarda as preferências.
+`noShortcuts` removes "This computer" and "UTC". The component has no window and does not save the choice: put it inside a `Modal` or right on the screen, and save the value where the app already saves the preferences.
 
-## Diagrama de fluxo
+## Flow diagram
 
 ```tsx
 <FlowDiagram
   height={420}
   nodes={[
-    { id: 'site', column: 0, title: 'Site', text: 'Reservas, produção', value: '12/s', caption: '340 na fila' },
-    { id: 'app', column: 0, title: 'Aplicativo', value: '8/s' },
-    { id: 'controle', column: 1, kind: 'hub', title: 'Controle', text: '2 origens', active: true },
-    { id: 'envio', column: 2, kind: 'meter', title: 'Serviço de e-mail', caption: 'de 50.000 em 24 horas', meter: { value: 31200, max: 50000, markAt: 0.8 } },
+    { id: 'site', column: 0, title: 'Website', text: 'Bookings, production', value: '12/s', caption: '340 in the queue' },
+    { id: 'app', column: 0, title: 'App', value: '8/s' },
+    { id: 'control', column: 1, kind: 'hub', title: 'Control', text: '2 sources', active: true },
+    { id: 'send', column: 2, kind: 'meter', title: 'Email service', caption: 'of 50,000 in 24 hours', meter: { value: 31200, max: 50000, markAt: 0.8 } },
   ]}
   links={[
-    { from: 'site', to: 'controle', rate: 12 },
-    { from: 'app', to: 'controle', rate: 8 },
-    { from: 'controle', to: 'envio', rate: 20, weight: 11, label: 'Lote, 12/s' },
-    { from: 'controle', to: 'envio', tone: 'coral', rate: 2, weight: 5, label: 'Urgente' },
+    { from: 'site', to: 'control', rate: 12 },
+    { from: 'app', to: 'control', rate: 8 },
+    { from: 'control', to: 'send', rate: 20, weight: 11, label: 'Batch, 12/s' },
+    { from: 'control', to: 'send', tone: 'coral', rate: 2, weight: 5, label: 'Urgent' },
   ]}
-  onNodeClick={(no) => abrir(no.id)}
+  onNodeClick={(node) => open(node.id)}
 />
 ```
 
-Mostra de onde vem e para onde vai alguma coisa, agora: pedidos, mensagens, e-mails, dados entre sistemas. Os nós ficam em colunas pelo número em `column`, e o kit calcula o lugar de cada um e as curvas.
+It shows where something comes from and where it goes, now: orders, messages, emails, data between systems. The nodes stay in columns by the number in `column`, and the kit calculates the place of each one and the curves.
 
-- Tipos de nó, em `kind`: `card` (o padrão, caixa com título, texto, valor e legenda), `hub` (círculo, para quem controla ou divide o fluxo), `meter` (caixa com um anel de uso e uma marca em `markAt`), `queue` (caixa com blocos que enchem) e `dot` (ponto com rótulo).
-- Estados de um nó: `tone` (`warn` em âmbar, `bad` em coral), `active` (destaca a borda e faz o `hub` pulsar), `idle` (esmaece) e `badge` (etiqueta no canto, no `card` e no `queue`).
-- Numa ligação, `rate` vira a quantidade de pontos andando, comparada com a maior taxa do diagrama. `held` deixa a linha tracejada e sem pontos. `tone` troca a cor, `weight` a espessura e `label` põe um texto no meio.
-- Duas ligações entre os mesmos nós viram faixas paralelas.
-- Quando os dados mudam, quem entra aparece, quem sai some e os outros deslizam até o lugar novo. Passe sempre a lista inteira de agora.
-- Numa coluna com nós demais para a altura, os cartões encolhem, e o que está sob o mouse volta ao tamanho cheio. Com pouca largura as caixas ficam mais estreitas e, se ainda não couber, o desenho inteiro encolhe.
-- Uma coluna só de `card`, com 6 ou mais, vira uma grade de duas fileiras. Quando a altura é pouca, os cartões ficam mais baixos em vez de menores: primeiro as duas linhas se juntam, depois sobram só o título e o valor. A fileira de trás fica meia linha abaixo, e as ligações dela passam nos vãos da fileira da frente. Com uns 20 cartões numa coluna ainda dá para ler tudo. Uma coluna que mistura outros tipos de nó não vira grade, e os cartões dela encolhem até a metade.
-- Com `onNodeClick` os nós são clicáveis, também pelo teclado. Um nó com `clickable: false` fica de fora: o cursor não muda e ele não vira botão. Quem usa leitor de tela recebe a lista dos nós e das ligações.
-- As cores seguem o tema e o modo escuro, e com `prefers-reduced-motion` nada anda.
+- Node types, in `kind`: `card` (the default, a box with title, text, value and caption), `hub` (a circle, for what controls or splits the flow), `meter` (a box with a usage ring and a mark at `markAt`), `queue` (a box with blocks that fill up) and `dot` (a dot with a label).
+- States of a node: `tone` (`warn` in amber, `bad` in coral), `active` (highlights the border and makes the `hub` pulse), `idle` (fades it) and `badge` (a tag in the corner, on `card` and `queue`).
+- On a link, `rate` becomes the number of moving dots, compared with the highest rate of the diagram. `held` makes the line dashed and with no dots. `tone` changes the color, `weight` the thickness and `label` puts a text in the middle.
+- Two links between the same nodes become parallel lanes.
+- When the data changes, new nodes appear, removed ones go away and the others slide to the new place. Always pass the whole current list.
+- In a column with too many nodes for the height, the cards shrink, and the one under the mouse goes back to full size. With little width the boxes get narrower and, if it still does not fit, the whole drawing shrinks.
+- A column with only `card` nodes, 6 or more, becomes a grid of two rows. When the height is small, the cards get shorter and not smaller: first the two lines join, then only the title and the value stay. The back row sits half a line lower, and its links pass in the gaps of the front row. With about 20 cards in a column it is still possible to read all of them. A column that mixes other node types does not become a grid, and its cards shrink down to half.
+- With `onNodeClick` the nodes can be clicked, also from the keyboard. A node with `clickable: false` stays out: the cursor does not change and it is not a button. Screen reader users get the list of the nodes and of the links.
+- The colors follow the theme and the dark mode, and with `prefers-reduced-motion` nothing moves.
 
-O desenho é em canvas, com o [Konva](https://konvajs.org). Ele vem junto na instalação, mas fica num arquivo separado que só carrega quando um `FlowDiagram` aparece na tela.
+The drawing is in canvas, with [Konva](https://konvajs.org). It comes with the install, but it is in a separate file that loads only when a `FlowDiagram` shows on the screen.
 
-## Diagrama de fluxo em 3D
+## Flow diagram in 3D
 
 ```tsx
 <FlowDiagram3D
   nodes={nodes}
   links={links}
   height={460}
-  renderDetail={(node) => <DetalhesDaOrigem id={node.id} />}
+  renderDetail={(node) => <SourceDetails id={node.id} />}
 />
 ```
 
-É o mesmo diagrama do `FlowDiagram`, com os mesmos `nodes` e `links`, visto de cima e com relevo: os nós são blocos com sombra, as ligações são canos com contas andando, o anel do `meter` fica em pé e os blocos cheios da `queue` sobem. Dá para trocar um pelo outro sem mexer nos dados.
+It is the same diagram as `FlowDiagram`, with the same `nodes` and `links`, seen from above and with depth: the nodes are blocks with shadow, the links are pipes with moving beads, the ring of the `meter` stands up and the full blocks of the `queue` rise. You can swap one for the other with no change in the data.
 
-- A câmera enquadra tudo sozinha, com uma margem pequena, e refaz a conta quando os dados ou a largura mudam.
-- O diagrama abre de frente, fica um instante assim e a câmera desce devagar até a inclinação.
-- `tilt` é quanto a câmera olha de cima, em graus. O padrão é 14 e zero é de frente. Arrastar com o mouse para cima e para baixo muda a inclinação.
-- `sway` faz a câmera subir e descer devagar, para o relevo aparecer. Vem ligado; `sway={false}` deixa parada. Ela não gira para os lados, então o texto fica sempre na horizontal.
-- `renderDetail` liga o painel de detalhes. Clicar num nó leva a câmera para perto dele, de lado, e abre um painel de vidro à direita com o que a função devolver. Fecha no X, com Esc, clicando fora ou de novo no nó. Abaixo de 700px de largura o painel fica embaixo.
-- `detailWidth` é a largura do painel, em px. O padrão é 296 e ele não passa de 60% da largura do diagrama. A câmera desconta essa largura ao enquadrar o nó clicado.
-- `onNodeClick` continua valendo, com ou sem o painel.
-- Um nó com `clickable: false` não abre o painel, e clicar nele fecha o que estiver aberto.
-- Na grade, a fileira da frente fica suspensa e os canos da de trás passam por baixo dela.
-- O rótulo de uma ligação vira uma plaquinha ao lado do cano. Um texto com vírgula, como `Urgente, 2/s reservados`, fica em duas linhas.
+- The camera frames everything by itself, with a small margin, and does it again when the data or the width changes.
+- The diagram opens from the front, stays like this for a moment and the camera goes down slowly to the tilt.
+- `tilt` is how much the camera looks from above, in degrees. The default is 14 and zero is from the front. Dragging the mouse up and down changes the tilt.
+- `sway` makes the camera go up and down slowly, so the depth shows. It is on by default; `sway={false}` keeps it still. It does not turn to the sides, so the text is always horizontal.
+- `renderDetail` turns on the details panel. A click on a node takes the camera close to it, from the side, and opens a glass panel on the right with what the function returns. It closes on the X, with Esc, with a click outside or on the node again. Under 700px of width the panel goes to the bottom.
+- `detailWidth` is the width of the panel, in px. The default is 296 and it does not go over 60% of the diagram width. The camera takes this width into account when it frames the clicked node.
+- `onNodeClick` still works, with or without the panel.
+- A node with `clickable: false` does not open the panel, and a click on it closes the one that is open.
+- In the grid, the front row is lifted and the pipes of the back row pass under it.
+- The label of a link becomes a small sign next to the pipe. A text with a comma, like `Urgent, 2/s reserved`, goes in two lines.
 
-O desenho usa three.js e WebGL. O three é carregado só quando um `FlowDiagram3D` aparece na tela, então quem usa só o `FlowDiagram` não leva esse peso no navegador (são uns 150 kB a mais, com gzip). Sem WebGL fica a lista dos nós e das ligações, que é a mesma que o leitor de tela recebe. Com "reduzir movimento" ligado no sistema, nada anda e a câmera não balança.
+The drawing uses three.js and WebGL. three is loaded only when a `FlowDiagram3D` shows on the screen, so who uses only `FlowDiagram` does not carry this weight in the browser (it is about 150 kB more, with gzip). Without WebGL the list of the nodes and of the links is shown, the same one the screen reader gets. With "reduce motion" on in the system, nothing moves and the camera does not sway.
 
-Use o `FlowDiagram` para painéis que se leem de relance e em telas pequenas: o texto fica mais nítido e o custo é menor. O `FlowDiagram3D` serve melhor numa tela de destaque, com espaço.
+Use `FlowDiagram` for dashboards that are read at a glance and on small screens: the text is sharper and the cost is lower. `FlowDiagram3D` works better on a feature screen, with space.
 
-## Dica que não sai da janela
+## Tip that stays in the window
 
-A dica dos gráficos do kit já fica dentro da janela. Para a dica de outra biblioteca, use o mesmo hook:
+The tip of the kit charts already stays inside the window. For the tip of another library, use the same hook:
 
 ```tsx
 const ref = useKeepOnScreen()
-<div ref={ref} className="minha-dica">...</div>
+<div ref={ref} className="my-tip">...</div>
 ```
 
-Ele mede a caixinha a cada desenho e empurra com `translate`, com 8px de folga. Desligue a animação da dica na biblioteca, senão a medida pega a posição no meio do caminho.
+It measures the box on every paint and pushes it with `translate`, with 8px of room. Turn off the tip animation in the library, or the measure gets the position in the middle of the way.
 
-## Barra presa no topo
+## Bar stuck at the top
 
-`StickyBar` é uma versão curta do cabeçalho que desliza para dentro quando a página rola. O marco é um elemento vazio logo depois do cabeçalho normal.
+`StickyBar` is a short version of the header that slides in when the page scrolls. The mark is an empty element right after the normal header.
 
 ```tsx
 import { StickyBar, useScrolledPast, LineTabs } from './kit'
@@ -294,20 +316,22 @@ import { StickyBar, useScrolledPast, LineTabs } from './kit'
 const { ref, past } = useScrolledPast()
 
 <div ref={ref} className="bz-sticky__mark" aria-hidden />
-<StickyBar show={past} home={<a href="/"><Logo /></a>} lead={<b>Ambiente de produção</b>} actions={<Button size="sm">Atualizar</Button>}>
+<StickyBar show={past} home={<a href="/"><Logo /></a>} lead={<b>Production environment</b>} actions={<Button size="sm">Refresh</Button>}>
   <LineTabs items={tabs} value={tab} onChange={setTab} />
 </StickyBar>
 ```
 
-Uma parte da página pode pôr um pedaço na barra, logo depois do `lead`, com `<StickyBarExtra>...</StickyBarExtra>`. Serve para mostrar o item que está aberto dentro de uma aba.
+A part of the page can put a piece in the bar, right after the `lead`, with `<StickyBarExtra>...</StickyBarExtra>`. It is good to show the item that is open inside a tab.
 
-Para listas longas, `<Table stickyHeader />` prende o cabeçalho da tabela no topo da janela. Quando a `StickyBar` está visível, o cabeçalho fica logo embaixo dela sozinho; `stickyTop` soma uma distância extra em px. Em telas com menos de 900px a tabela volta a rolar de lado e o cabeçalho rola junto.
+For long lists, `<Table stickyHeader />` sticks the table header at the top of the window. When the `StickyBar` is visible, the header stays right under it by itself; `stickyTop` adds an extra distance in px. On screens under 900px the table scrolls sideways again and the header scrolls with it.
 
-A largura máxima da barra vem de `--bz-sticky-max` (padrão 1412px); ajuste para a largura do conteúdo da sua página. Detalhes dentro de `.bz-sticky__facts` somem em tela estreita.
+The max width of the bar comes from `--bz-sticky-max` (default 1412px); set it to the width of the content of your page. Details inside `.bz-sticky__facts` are hidden on a narrow screen.
 
-## Balão de "tem mais embaixo"
+## "More below" balloon
 
-`ScrollHint` é um balão redondo com um ícone, no canto de baixo da janela, que avisa que uma parte da página está abaixo da dobra. Ele só vem se o `target` estiver fora da janela e a página estiver no topo, espera `delay` (3500 ms) e depois espera a página parar de animar. Ao rolar ele sobe junto e some em `fadeDistance` (180 px), e não volta. Se a pessoa rolar antes, ele não vem. O clique rola até o `target`.
+`ScrollHint` is a round balloon with an icon, at the bottom corner of the window, that says a part of the page is below the fold. It comes only if the `target` is out of the window and the page is at the top. It waits `delay` (3500 ms) and then waits until the page stops animating. On scroll it goes up with the page and fades out over `fadeDistance` (180 px), and it does not come back. If the person scrolls before, it does not come. A click scrolls to the `target`.
+
+While the page is loading it keeps waiting, and the `delay` counts again when the loading ends. The page counts as loading when there is a kit `Skeleton` or an element with `aria-busy="true"` in the document, or when the app passes `ready={false}`. If the page does not get ready in about 30 seconds, the balloon gives up.
 
 ```tsx
 import { ScrollHint } from './kit'
@@ -315,68 +339,67 @@ import { ScrollHint } from './kit'
 const charts = useRef<HTMLElement>(null)
 
 <section ref={charts}>...</section>
-<ScrollHint target={charts} label="Gráficos mais abaixo" icon={<ChartLine size={22} />} />
+<ScrollHint target={charts} label="Charts below" icon={<ChartLine size={22} />} />
 ```
 
-`side="left"` põe o balão no canto esquerdo. Quando quem rola não é a janela, passe o ref desse elemento em `container`. O `label` não aparece escrito, é a dica e o texto do leitor de tela.
+`side="left"` puts the balloon at the left corner. When what scrolls is not the window, pass the ref of that element in `container`. The `label` is not shown as text, it is the tip and the screen reader text.
 
-## Usar o kit em outro projeto
+## Use the kit in another project
 
-O kit está no npm como `@gilmarp/ux-kit`.
+The kit is on npm as `@gilmarp/ux-kit`.
 
 ```bash
 npm i @gilmarp/ux-kit
-npm i react react-dom lucide-react   # se o projeto ainda não tiver
+npm i react react-dom lucide-react   # if the project does not have them yet
 ```
 
 ```tsx
-import '@gilmarp/ux-kit/style.css'   // uma vez, na entrada do app
+import '@gilmarp/ux-kit/style.css'   // once, at the app entry
 import { Card, FlipCounter, Button } from '@gilmarp/ux-kit'
 
-<Card title="Pontualidade" subtitle="Hoje">
-  <FlipCounter label="No horário" value="93,6%" caption="+1,8 pt" />
-  <Button variant="primary">Ver voos</Button>
+<Card title="On time" subtitle="Today">
+  <FlipCounter label="On schedule" value="93.6%" caption="+1.8 pt" />
+  <Button variant="primary">See flights</Button>
 </Card>
 ```
 
-O `style.css` já traz a fonte Urbanist. O pacote funciona no Next (o arquivo começa com `'use client'`).
+`style.css` already brings the Urbanist font. The package works in Next (the file starts with `'use client'`).
 
-Correção achada no outro projeto é feita aqui, no kit, e chega lá na versão seguinte. O pacote instalado não deve ser editado.
+A fix found in the other project is made here, in the kit, and gets there in the next version. The installed package should not be edited.
 
-## Usar com uma IA
+## Use with an AI
 
-O pacote leva uma skill, em `skills/ux-kit`, que ensina um assistente de código a instalar o kit, escolher o componente certo e aplicar o kit numa tela que já existe. No Claude Code, copie a pasta para o projeto:
+The package carries a skill, in `skills/ux-kit`, that teaches a coding assistant to install the kit, pick the right component and apply the kit to a screen that already exists. The skill text is in Portuguese. In Claude Code, copy the folder to the project:
 
 ```bash
 mkdir -p .claude/skills && cp -r node_modules/@gilmarp/ux-kit/skills/ux-kit .claude/skills/
 ```
 
-Depois é só pedir, por exemplo "refaz a tela de clientes com o ux-kit". Copie de novo quando atualizar o pacote. Em outro assistente, aponte ele para `node_modules/@gilmarp/ux-kit/skills/ux-kit/SKILL.md`.
+Then just ask, for example "redo the clients screen with the ux-kit". Copy it again when you update the package. In another assistant, point it to `node_modules/@gilmarp/ux-kit/skills/ux-kit/SKILL.md`.
 
-## Lançar uma versão
+## Release a version
 
 ```bash
-npm version patch     # muda a versão, faz o commit e cria a tag
+npm version patch     # changes the version, makes the commit and creates the tag
 npm test
-npm publish           # gera a pasta lib e envia para o npm
+npm publish           # builds the lib folder and sends it to npm
 ```
 
-`npm test` roda os testes do kit (ficam em `src/kit/__tests__`). `npm run pack:kit` gera o `.tgz` em `releases/` sem publicar, para conferir o que vai no pacote ou instalar por arquivo.
+`npm test` runs the kit tests (they are in `src/kit/__tests__`). `npm run pack:kit` builds the `.tgz` in `releases/` with no publish, to check what goes in the package or to install from a file.
 
-Dentro deste repositório, `npm run build:kit` gera a pasta `lib` (JavaScript, tipos e um CSS só) e `npm run dev` abre o app de exemplo.
+Inside this repository, `npm run build:kit` builds the `lib` folder (JavaScript, types and one CSS file) and `npm run dev` opens the example app.
 
-## Licença
+## License
 
-O código é livre, sob a licença [MIT](LICENSE). A fonte Urbanist vai dentro do `style.css` e segue a [SIL Open Font License 1.1](https://openfontlicense.org). Os dados do mapa de fusos seguem a ODbL, como está em "Mapa de fusos".
+The code is free, under the [MIT](LICENSE) license. The Urbanist font goes inside `style.css` and follows the [SIL Open Font License 1.1](https://openfontlicense.org). The data of the time zone map follows the ODbL, as said in "Time zone map".
 
-## Detalhes
+## Details
 
-- Os gráficos são SVG feitos à mão, sem biblioteca de gráfico.
-- Só dois componentes usam biblioteca de desenho, e cada uma é carregada só quando o componente aparece: o `FlowDiagram` usa o Konva e o `FlowDiagram3D` usa o three.js. As duas vêm junto na instalação.
-- O globo aceita arrastar para girar.
-- As animações respeitam `prefers-reduced-motion`.
-- Menus, listas, datas e dicas abrem em portal no `body`, então não são cortados por cartões.
-- Modal e gaveta prendem o foco, fecham com Esc e devolvem o foco para quem abriu.
-- A tabela ordena e pagina sozinha quando recebe `page` e `pageSize`.
-- Ainda não tem tema escuro.
-- Abaixo de 1180px as grades viram uma coluna.
+- The charts are SVG made by hand, with no chart library.
+- Only two components use a drawing library, and each one is loaded only when the component shows: `FlowDiagram` uses Konva and `FlowDiagram3D` uses three.js. Both come with the install.
+- The globe can be dragged to turn.
+- The animations respect `prefers-reduced-motion`.
+- Menus, lists, dates and tips open in a portal on the `body`, so cards do not cut them.
+- Modal and drawer trap the focus, close with Esc and give the focus back to what opened them.
+- The table sorts and pages by itself when it gets `page` and `pageSize`.
+- Under 1180px the grids become one column.

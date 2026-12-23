@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { AppShell, ScrollHint, StickyBar, StickyBarExtra, useScrolledPast } from '..'
+import { AppShell, ScrollHint, Skeleton, StickyBar, StickyBarExtra, useScrolledPast } from '..'
 import { observers } from './setup'
 
 function Page() {
@@ -105,7 +105,7 @@ describe('AppShell', () => {
   })
 })
 
-function HintPage({ top = 2000, side }: { top?: number; side?: 'left' }) {
+function HintPage({ top = 2000, side, ready, loading }: { top?: number; side?: 'left'; ready?: boolean; loading?: boolean }) {
   const target = useRef<HTMLDivElement | null>(null)
   return (
     <>
@@ -115,7 +115,8 @@ function HintPage({ top = 2000, side }: { top?: number; side?: 'left' }) {
           if (el) el.getBoundingClientRect = () => ({ top }) as DOMRect
         }}
       />
-      <ScrollHint target={target} label="Gráficos mais abaixo" icon={<i>g</i>} delay={100} fadeDistance={200} side={side} />
+      {loading && <Skeleton />}
+      <ScrollHint target={target} label="Gráficos mais abaixo" icon={<i>g</i>} delay={100} fadeDistance={200} side={side} ready={ready} />
     </>
   )
 }
@@ -173,6 +174,46 @@ describe('ScrollHint', () => {
       scrollTo(0)
       render(<HintPage top={300} />)
       act(() => void vi.advanceTimersByTime(20000))
+      expect(hint()).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('espera a página terminar de carregar, e a espera conta de novo depois', () => {
+    vi.useFakeTimers()
+    try {
+      scrollTo(0)
+      const { rerender } = render(<HintPage loading />)
+      act(() => void vi.advanceTimersByTime(5000))
+      expect(hint()).toBeNull()
+      rerender(<HintPage />)
+      // viu que acabou de carregar, mas ainda espera o `delay` de novo
+      act(() => void vi.advanceTimersByTime(150))
+      expect(hint()).toBeNull()
+      act(() => void vi.advanceTimersByTime(100))
+      expect(hint()).not.toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('com ready false espera o app, e desiste se a página nunca fica pronta', () => {
+    vi.useFakeTimers()
+    try {
+      scrollTo(0)
+      const { rerender, unmount } = render(<HintPage ready={false} />)
+      act(() => void vi.advanceTimersByTime(3000))
+      expect(hint()).toBeNull()
+      rerender(<HintPage ready />)
+      act(() => void vi.advanceTimersByTime(600))
+      expect(hint()).not.toBeNull()
+      unmount()
+
+      const late = render(<HintPage ready={false} />)
+      act(() => void vi.advanceTimersByTime(60000))
+      late.rerender(<HintPage ready />)
+      act(() => void vi.advanceTimersByTime(60000))
       expect(hint()).toBeNull()
     } finally {
       vi.useRealTimers()

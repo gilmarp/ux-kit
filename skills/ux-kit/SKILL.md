@@ -143,7 +143,7 @@ Não escreva cor fixa (`#fff`, `black`) em tela que usa o kit, ela quebra no mod
 ```tsx
 import { setTheme, setMode, setLocale, ThemePicker, ModeSwitch } from '@gilmarp/ux-kit'
 
-setTheme('oceano')   // brisa, oceano, ardosia, petroleo, vinho, grafite
+setTheme('vinho')    // oceano (padrão), brisa, ardosia, petroleo, vinho, grafite
 setMode('auto')      // light, dark, auto
 setLocale('en')      // pt-BR (padrão) ou en
 ```

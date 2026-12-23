@@ -23,13 +23,13 @@ const isTheme = (v: unknown): v is ThemeId => THEMES.some((t) => t.id === v)
 function saved(): ThemeId {
   try {
     const v = localStorage.getItem(KEY)
-    return isTheme(v) ? v : 'brisa'
+    return isTheme(v) ? v : 'oceano'
   } catch {
-    return 'brisa'
+    return 'oceano'
   }
 }
 
-let current: ThemeId = typeof document === 'undefined' ? 'brisa' : saved()
+let current: ThemeId = typeof document === 'undefined' ? 'oceano' : saved()
 if (typeof document !== 'undefined') document.documentElement.dataset.bzTheme = current
 
 export function getTheme(): ThemeId {

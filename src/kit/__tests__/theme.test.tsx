@@ -7,11 +7,13 @@ const html = document.documentElement
 
 describe('Temas e modo', () => {
   it('setTheme grava no html e no navegador', () => {
-    setTheme('oceano')
-    expect(html.dataset.bzTheme).toBe('oceano')
-    expect(localStorage.getItem('bz-theme')).toBe('oceano')
+    // o padrão do kit é o oceano
     expect(getTheme()).toBe('oceano')
     setTheme('brisa')
+    expect(html.dataset.bzTheme).toBe('brisa')
+    expect(localStorage.getItem('bz-theme')).toBe('brisa')
+    expect(getTheme()).toBe('brisa')
+    setTheme('oceano')
   })
 
   it('ThemePicker troca o tema e marca o cartão escolhido', async () => {
@@ -20,8 +22,8 @@ describe('Temas e modo', () => {
     await user.click(screen.getByRole('radio', { name: /Vinho/ }))
     expect(html.dataset.bzTheme).toBe('vinho')
     expect(screen.getByRole('radio', { name: /Vinho/ })).toHaveAttribute('aria-checked', 'true')
-    expect(screen.getByRole('radio', { name: /Brisa/ })).toHaveAttribute('aria-checked', 'false')
-    setTheme('brisa')
+    expect(screen.getByRole('radio', { name: /Oceano/ })).toHaveAttribute('aria-checked', 'false')
+    setTheme('oceano')
   })
 
   it('setMode grava claro ou escuro, e o automático segue o sistema', () => {

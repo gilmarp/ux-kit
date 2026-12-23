@@ -1,7 +1,7 @@
 {
   "name": "@gilmarp/ux-kit",
-  "version": "0.5.2",
-  "description": "Brisa UX Kit, componentes React com temas de cores e modo escuro",
+  "version": "0.6.0",
+  "description": "Brisa UX Kit, React components with color themes and dark mode",
   "type": "module",
   "sideEffects": [
     "**/*.css",
@@ -53,6 +53,11 @@
     "vitest": "^2.1.9"
   },
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gilmarp/ux-kit.git"
+  },
+  "homepage": "https://github.com/gilmarp/ux-kit#readme",
   "author": "Gilmar Purin",
   "publishConfig": {
     "access": "public"
