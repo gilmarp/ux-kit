@@ -391,7 +391,7 @@ Dentro deste repositório, `npm run build:kit` gera a pasta `lib` (JavaScript, t
 
 ## Licença
 
-O código é livre, sob a licença [MIT](LICENSE). A fonte Urbanist vai dentro do `style.css` e segue a [SIL Open Font License 1.1](https://openfontlicense.org). Os dados do mapa de fusos seguem a ODbL, como está em "Mapa de fusos".
+O código é livre, sob a licença [MIT](../LICENSE). A fonte Urbanist vai dentro do `style.css` e segue a [SIL Open Font License 1.1](https://openfontlicense.org). Os dados do mapa de fusos seguem a ODbL, como está em "Mapa de fusos".
 
 ## Detalhes
 

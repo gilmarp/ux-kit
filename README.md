@@ -1,6 +1,6 @@
 # Brisa UX Kit
 
-English | [Português](https://github.com/gilmarp/ux-kit/blob/main/README.pt-BR.md)
+English | [Português](https://github.com/gilmarp/ux-kit/blob/main/docs/README.pt-BR.md)
 
 A UI kit in React + TypeScript, with an example app called **Rota** (a travel operations dashboard).
 The look is light panels with glass, blue, peach and flip counters.
