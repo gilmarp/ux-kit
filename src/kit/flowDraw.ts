@@ -1,4 +1,4 @@
-// O desenho do FlowDiagram em canvas, com Konva. Este arquivo e o Konva só carregam quando o diagrama aparece.
+// The drawing of the FlowDiagram in canvas, with Konva. This file and Konva load only when the diagram shows.
 import { Animation } from 'konva/lib/Animation.js'
 import { Group } from 'konva/lib/Group.js'
 import { Layer } from 'konva/lib/Layer.js'
@@ -12,7 +12,7 @@ import { Rect } from 'konva/lib/shapes/Rect.js'
 import { Text, type TextConfig } from 'konva/lib/shapes/Text.js'
 import { curveAt, dotCount, flowLayout, laneShifts, linkCurve, type FlowBox, type FlowCurve, type FlowLink, type FlowNode } from './flowLayout'
 
-/** As cores do tema, já lidas dos tokens. Canvas não entende var(). */
+/** The theme colors, already read from the tokens. Canvas does not understand var(). */
 export type FlowPalette = {
   font: string
   paper: string
@@ -35,14 +35,14 @@ export type FlowInput = {
   width: number
   height: number
   palette: FlowPalette
-  /** Sem animação: nada anda, nada pulsa e os nós trocam de lugar de uma vez. */
+  /** No animation: nothing moves, nothing pulses and the nodes change place at once. */
   still: boolean
   clickable: boolean
 }
 
 export type FlowHandle = {
   update(input: FlowInput): void
-  /** Destaca um nó, como o mouse faz. Serve para o foco do teclado. */
+  /** Highlights a node, like the mouse does. It is for the keyboard focus. */
   setFocus(id: string | null): void
   destroy(): void
 }
@@ -75,12 +75,12 @@ export function createFlow(el: HTMLDivElement, on: { click: (id: string) => void
   let focus: string | null = null
   const hot = () => hover ?? focus
 
-  /* ---------- peças ---------- */
+  /* ---------- parts ---------- */
 
   const text = (p: FlowPalette, config: TextConfig) => new Text({ fontFamily: p.font, fontSize: 12, fill: p.muted, wrap: 'none', ellipsis: true, listening: false, ...config })
   const toneColor = (p: FlowPalette, node: FlowNode) => (node.tone === 'bad' ? p.coral : node.tone === 'warn' ? p.amber : p.primary)
 
-  // a borda de um nó: o destaque do mouse vem primeiro, depois o estado
+  // the border of a node: the mouse highlight comes first, then the state
   function outline(p: FlowPalette, node: FlowNode, isHot: boolean) {
     if (isHot) return { stroke: p.primary, strokeWidth: 2 }
     if (node.tone === 'bad') return { stroke: p.coral, strokeWidth: 1.5 }
@@ -90,7 +90,7 @@ export function createFlow(el: HTMLDivElement, on: { click: (id: string) => void
     return { stroke: p.lineStrong, strokeWidth: 1 }
   }
 
-  // O grupo tem a origem na esquerda e no meio da altura, então encolher não tira o nó do lugar.
+  // The origin of the group is at the left and at half the height, so shrinking does not move the node.
   function buildNode(p: FlowPalette, node: FlowNode, box: FlowBox) {
     const group = new Group()
     const inner = new Group({ opacity: node.idle ? 0.55 : 1 })
@@ -127,8 +127,8 @@ export function createFlow(el: HTMLDivElement, on: { click: (id: string) => void
       inner.add(text(p, { text: `${(part * 100).toFixed(part > 0 && part < 0.1 ? 1 : 0)}%`, x: cx - 38, y: cy + 4, width: 76, align: 'center', fontSize: 11 }))
       if (node.caption) inner.add(text(p, { text: node.caption, x: 12, y: -top - 32, width: w - 24, align: 'center' }))
     } else {
-      // Na grade o cartão é mais baixo: abaixo de 50px as duas linhas ficam juntas, e abaixo de 34px só
-      // cabem o título e o valor.
+      // In the grid the card is lower: below 50px the two lines get closer, and below 34px only
+      // the title and the value fit.
       const one = h < 34
       const tight = h < 50
       const line1 = tight ? top + Math.max(3, (h - 30) / 2) : top + 11
@@ -204,9 +204,9 @@ export function createFlow(el: HTMLDivElement, on: { click: (id: string) => void
           })
   }
 
-  /* ---------- lugar e movimento ---------- */
+  /* ---------- place and movement ---------- */
 
-  // Põe cada nó e cada ligação onde `shown` diz. As ligações saem da borda do nó, então andam junto com ele.
+  // Puts each node and each link where `shown` says. The links leave from the border of the node, so they move with it.
   function place() {
     for (const [id, group] of groups) {
       const s = shown.get(id)
@@ -265,7 +265,7 @@ export function createFlow(el: HTMLDivElement, on: { click: (id: string) => void
     place()
   }
 
-  // Começa a levar os nós de onde estão até o alvo. Sem animação, vão de uma vez.
+  // Starts to take the nodes from where they are to the target. With no animation, they go at once.
   function startMove() {
     if (!input) return
     if (input.still) {
@@ -296,7 +296,7 @@ export function createFlow(el: HTMLDivElement, on: { click: (id: string) => void
     moveDots(now / 1000)
   }, moving)
 
-  // O nó sob o mouse, ou com o foco, aparece no tamanho cheio por cima dos vizinhos. Nada mais muda de lugar.
+  // The node under the mouse, or with the focus, shows at full size above the ones next to it. Nothing else moves.
   function applyHot() {
     if (!input) return
     const id = hot()
@@ -323,7 +323,7 @@ export function createFlow(el: HTMLDivElement, on: { click: (id: string) => void
       boxes = new Map(placed.map((b) => [b.id, b]))
       if (hover && !boxes.has(hover)) hover = null
 
-      // Quem saiu fica mais um instante, sumindo. Quem voltou deixa de estar de saída.
+      // A node that left stays a bit longer, fading out. A node that came back is no longer leaving.
       for (const id of [...shown.keys()]) {
         if (boxes.has(id)) leaving.delete(id)
         else if (old.has(id) && !next.still) {
@@ -345,7 +345,7 @@ export function createFlow(el: HTMLDivElement, on: { click: (id: string) => void
         front.add(group)
         const goal = { x: box.x, cy: box.cy, scale: hot() === node.id ? 1 : box.scale, opacity: 1 }
         target.set(node.id, goal)
-        // o nó novo aparece no lugar dele, só a opacidade cresce
+        // the new node shows in its own place, only the opacity grows
         if (!shown.has(node.id)) shown.set(node.id, { ...goal, opacity: next.still ? 1 : 0 })
       }
       const top = hot()

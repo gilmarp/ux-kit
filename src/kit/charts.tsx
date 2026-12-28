@@ -4,7 +4,7 @@ import { Plane } from 'lucide-react'
 import { Delta } from './components'
 import { useKeepOnScreen } from './floating'
 
-/** Mede a largura do elemento para o SVG desenhar em pixels reais. */
+/** Measures the width of the element, so the SVG draws in real pixels. */
 export function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null)
   const [width, setWidth] = useState(0)
@@ -19,10 +19,10 @@ export function useWidth<T extends HTMLElement>() {
 
 type Pt = [number, number]
 
-/* ---------- Dica dos gráficos ---------- */
+/* ---------- Chart tooltip ---------- */
 type TipRow = { color?: string; label?: string; value: string }
 
-/** Caixinha que aparece em cima do ponto ou da barra sob o mouse. */
+/** Small box that shows above the point or the bar under the mouse. */
 function ChartTip({ x, y, w, title, rows }: { x: number; y: number; w: number; title?: ReactNode; rows: TipRow[] }) {
   const ref = useKeepOnScreen()
   return (
@@ -39,7 +39,7 @@ function ChartTip({ x, y, w, title, rows }: { x: number; y: number; w: number; t
   )
 }
 
-/** Guarda o índice sob o mouse. `pick` recebe o x dentro do gráfico e devolve o índice, ou null. */
+/** Keeps the index under the mouse. `pick` gets the x inside the chart and returns the index, or null. */
 function useHover(pick: (x: number) => number | null) {
   const [hov, setHov] = useState<number | null>(null)
   const onPointerMove = (e: PointerEvent<SVGSVGElement>) => setHov(pick(e.clientX - e.currentTarget.getBoundingClientRect().left))
@@ -63,18 +63,18 @@ function smooth(pts: Pt[]) {
   return d
 }
 
-/* ---------- Rótulos do eixo X ---------- */
+/* ---------- X axis labels ---------- */
 type Anchor = 'start' | 'middle' | 'end'
 
 /**
- * Escolhe quais rótulos do eixo X cabem na largura. Devolve o índice e o alinhamento de cada um.
- * Quando todos cabem, devolve todos no meio do ponto, como sempre foi.
+ * Picks which X axis labels fit in the width. Returns the index and the alignment of each one.
+ * When all of them fit, it returns all of them, centered on the point.
  */
 function fitLabels(labels: string[], x: (i: number) => number, bold?: number): Map<number, Anchor> {
   const n = labels.length
   const out = new Map<number, Anchor>()
   const longest = labels.reduce((m, l) => Math.max(m, l.length), 0)
-  // largura de um rótulo pelo maior texto, com folga
+  // width of a label, taken from the longest text, with some room
   const lw = longest * 6.5 + 12
   const gap = n > 1 ? x(1) - x(0) : Infinity
   const step = Math.max(1, Math.ceil(lw / gap))
@@ -82,7 +82,7 @@ function fitLabels(labels: string[], x: (i: number) => number, bold?: number): M
     labels.forEach((l, i) => l && out.set(i, 'middle'))
     return out
   }
-  // o primeiro começa no ponto e o último termina nele, para não cortar na borda
+  // the first one starts at the point and the last one ends at it, so they are not cut at the edge
   const anchorOf = (i: number): Anchor => (i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle')
   const span = (i: number): [number, number] => {
     const a = anchorOf(i)
@@ -96,17 +96,17 @@ function fitLabels(labels: string[], x: (i: number) => number, bold?: number): M
     taken.push([l, r])
     out.set(i, anchorOf(i))
   }
-  // o rótulo em destaque entra sempre, depois o último, depois os outros de passo em passo
+  // the highlighted label always goes in, then the last one, then the others at a fixed step
   if (bold != null) tryAdd(bold)
   tryAdd(n - 1)
   for (let i = 0; i < n; i += step) tryAdd(i)
   return out
 }
 
-/* ---------- Gráfico de área / linha ---------- */
+/* ---------- Area / line chart ---------- */
 export type ChartSeries = {
   id: string
-  /** Nome que aparece na dica. Sem ele a série não entra na dica. */
+  /** Name shown in the tooltip. Without it the series is left out of the tooltip. */
   name?: string
   data: (number | null)[]
   variant?: 'solid' | 'dashed' | 'forecast'
@@ -122,7 +122,7 @@ type AreaChartProps = {
   max: number
   ticks?: number
   format?: (v: number) => string
-  /** índice onde começa a faixa de previsão */
+  /** index where the forecast range starts */
   forecastFrom?: number
   forecastLabel?: string
   boldLabel?: number
@@ -154,7 +154,7 @@ export function AreaChart({
   const colorOf = (s: ChartSeries) => (s.variant === 'forecast' ? '#e0aa2e' : s.variant === 'dashed' ? '#9db0b3' : 'var(--bz-primary-text)')
   const [hov, hover] = useHover((px) => (n > 1 && px >= pl - 8 && px <= w - pr + 8 ? Math.max(0, Math.min(n - 1, Math.round(((px - pl) / (w - pl - pr)) * (n - 1)))) : null))
   const live = hov == null ? [] : series.filter((s) => s.name && s.data[hov] != null)
-  // com muitos pontos só alguns rótulos são desenhados, a dica continua com o rótulo de cada ponto
+  // with many points only some labels are drawn, the tooltip still has the label of each point
   const shown = w > 0 ? fitLabels(labels, x, boldLabel) : new Map<number, Anchor>()
 
   return (
@@ -240,7 +240,7 @@ export function AreaChart({
   )
 }
 
-/* ---------- Mini linha ---------- */
+/* ---------- Mini line ---------- */
 export function Sparkline({ data, width = 96, height = 36 }: { data: number[]; width?: number; height?: number }) {
   const min = Math.min(...data)
   const max = Math.max(...data)
@@ -256,7 +256,7 @@ export function Sparkline({ data, width = 96, height = 36 }: { data: number[]; w
   )
 }
 
-/* ---------- Medidor em arco ---------- */
+/* ---------- Arc gauge ---------- */
 export type GaugeSlice = { label: string; value: number; color: string }
 
 export function Gauge({ slices, label, value }: { slices: GaugeSlice[]; label: string; value: string }) {
@@ -300,7 +300,7 @@ export function Gauge({ slices, label, value }: { slices: GaugeSlice[]; label: s
   )
 }
 
-/* ---------- Barras ---------- */
+/* ---------- Bars ---------- */
 export type BarDatum = { label: string; value: number; muted?: boolean }
 
 export function BarChart({
@@ -316,7 +316,7 @@ export function BarChart({
   max?: number
   ticks?: number
   format?: (value: number) => string
-  /** Índice da barra em destaque, que ganha o valor em cima. */
+  /** Index of the highlighted bar, which gets its value on top. */
   highlight?: number
 }) {
   const { locale } = useText()
@@ -392,16 +392,16 @@ export function BarChart({
   )
 }
 
-/* ---------- Barras empilhadas ---------- */
+/* ---------- Stacked bars ---------- */
 export type StackSeries = { name: string; color?: string }
 export type StackDatum = { label: string; values: number[] }
 
 const STACK_COLORS = ['var(--bz-primary-700)', 'var(--bz-primary-400)', 'var(--bz-amber)', 'var(--bz-coral)', 'var(--bz-primary-200)']
 
-/** Cor de cada série do StackedBarChart, para montar a legenda com o Legend. */
+/** Color of each StackedBarChart series, to build the legend with Legend. */
 export const stackColor = (series: StackSeries[], i: number) => series[i]?.color ?? STACK_COLORS[i % STACK_COLORS.length]
 
-/** Barras em que cada série fica em cima da anterior. A dica mostra as partes e o total. */
+/** Bars where each series sits on top of the one before. The tooltip shows the parts and the total. */
 export function StackedBarChart({
   data,
   series,
@@ -411,7 +411,7 @@ export function StackedBarChart({
   format: formatProp,
 }: {
   data: StackDatum[]
-  /** Uma entrada por posição de `values`, de baixo para cima. */
+  /** One entry for each position of `values`, from bottom to top. */
   series: StackSeries[]
   height?: number
   max?: number
@@ -458,7 +458,7 @@ export function StackedBarChart({
                   const y0 = y(acc)
                   acc += v
                   const y1 = y(acc)
-                  // 1.5px de folga para as partes não grudarem
+                  // 1.5px of room so the parts do not touch
                   return v > 0 ? <rect key={k} className="bz-stack__part" x={x} y={y1 + (k < d.values.length - 1 ? 1.5 : 0)} width={bw} height={Math.max(1, y0 - y1 - (k < d.values.length - 1 ? 1.5 : 0))} rx={3} fill={stackColor(series, k)} /> : null
                 })}
                 <text x={x + bw / 2} y={height - 6} textAnchor="middle">
@@ -482,7 +482,7 @@ export function StackedBarChart({
   )
 }
 
-/* ---------- Rosca ---------- */
+/* ---------- Donut ---------- */
 export function Donut({ slices, label, value, size = 168, stroke = 22 }: { slices: GaugeSlice[]; label?: string; value?: string; size?: number; stroke?: number }) {
   const r = (size - stroke) / 2
   const c = 2 * Math.PI * r
@@ -524,7 +524,7 @@ export function Donut({ slices, label, value, size = 168, stroke = 22 }: { slice
   )
 }
 
-/* ---------- Mapa de calor ---------- */
+/* ---------- Heat map ---------- */
 export type HeatRow = { label: string; values: number[] }
 
 function heatColor(v: number): [string, string] {
@@ -569,7 +569,7 @@ export function HeatGrid({ cols, rows, fullLabel }: { cols: { top: string; botto
   )
 }
 
-/* ---------- Barras de rota ---------- */
+/* ---------- Route bars ---------- */
 export type RouteRow = { code: string; city: string; value: number; display: string; delta: number }
 
 export function RouteBars({ rows, max }: { rows: RouteRow[]; max: number }) {
@@ -598,7 +598,7 @@ export function RouteBars({ rows, max }: { rows: RouteRow[]; max: number }) {
   )
 }
 
-/* ---------- Mapa de assentos ---------- */
+/* ---------- Seat map ---------- */
 function rand(seed: number) {
   let s = seed
   return () => {
@@ -615,7 +615,7 @@ export function SeatMap({ cols = 30, boarded, checked, free }: { cols?: number; 
     const r = rnd() * total
     return r < boarded ? 'boarded' : r < boarded + checked ? 'checked' : 'free'
   }
-  // corredores de serviço: algumas colunas ficam vazias para parecer a planta do avião
+  // service aisles: some columns stay empty, to look like the plan of the plane
   const gaps = new Set([5, 6, 17])
   const row = (k: number) => (
     <div key={k} className="bz-seatmap__row" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
@@ -641,7 +641,7 @@ export function SeatMap({ cols = 30, boarded, checked, free }: { cols?: number; 
   )
 }
 
-/* ---------- Código de barras ---------- */
+/* ---------- Barcode ---------- */
 export function Barcode({ value }: { value: string }) {
   const { t } = useText()
   const rnd = rand([...value].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 100000)
@@ -655,16 +655,16 @@ export function Barcode({ value }: { value: string }) {
   )
 }
 
-/* ---------- Skyline: barras em 3D com passado, agora e previsão ---------- */
+/* ---------- Skyline: 3D bars with past, now and forecast ---------- */
 export type SkylineBar = {
   value: number
-  /** Nome da barra na dica, por exemplo a hora. */
+  /** Name of the bar in the tooltip, for example the hour. */
   label?: string
-  /** Valor esperado. Quando é maior que o valor, vira um contorno tracejado em cima da barra. */
+  /** Expected value. When it is higher than the value, it becomes a dashed outline above the bar. */
   expected?: number
-  /** Pinta o topo da barra de coral. */
+  /** Paints the top of the bar in coral. */
   alert?: boolean
-  /** Barra ainda em andamento, desenhada com hachura. */
+  /** Bar still in progress, drawn with a hatch pattern. */
   live?: boolean
 }
 
@@ -679,11 +679,11 @@ export function SkylineChart({
   format: formatProp,
 }: {
   data: SkylineBar[]
-  /** Posição do agora, em número de barras. Pode ser quebrado, por exemplo 22.1. O que vem depois é previsão. */
+  /** Position of now, in number of bars. It can have decimals, for example 22.1. What comes after it is forecast. */
   now: number
   nowLabel?: ReactNode
   ticks?: { at: number; label: string }[]
-  /** Etiqueta presa no topo de uma barra. */
+  /** Tag attached to the top of a bar. */
   callout?: { index: number; label: ReactNode }
   height?: number
   max?: number
@@ -697,7 +697,7 @@ export function SkylineChart({
   const pl = 6
   const pt = 78
   const base = height - 30
-  // Cada barra é uma caixa: frente, topo e lado. O lado avança dx para a direita e sobe dy.
+  // Each bar is a box: front, top and side. The side goes dx to the right and dy up.
   const slot = n ? (w - pl - 10) / (n + 0.9) : 0
   const bw = slot * 0.84
   const dx = slot * 0.9
@@ -719,7 +719,7 @@ export function SkylineChart({
 
   const tip = callout && data[callout.index] ? { x: xOf(callout.index) + bw / 2 + dx / 2, y: base - hOf(data[callout.index].value) - dy / 2 } : null
   const tipLeft = !!tip && tip.x < 240
-  // A etiqueta sobe até ficar acima das barras vizinhas, para não cobrir nenhuma.
+  // The tag goes up until it is above the bars next to it, so it does not cover any.
   let callTop = 0
   if (tip && callout) {
     const span = Math.ceil(250 / slot)

@@ -3,34 +3,34 @@ import { describe, expect, it } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import * as kit from '..'
 
-// O kit precisa renderizar no servidor (Next e outros) sem tocar em document ou window.
-describe('Renderização no servidor', () => {
-  it('não existe document neste teste', () => {
+// The kit has to render on the server (Next and others) without touching document or window.
+describe('Server rendering', () => {
+  it('there is no document in this test', () => {
     expect(typeof document).toBe('undefined')
   })
 
-  it('renderiza os componentes sem quebrar', () => {
+  it('renders the components without breaking', () => {
     const html = renderToString(
       <kit.ToastProvider>
         <kit.ConfirmProvider>
-          <kit.Card title="Teste">
+          <kit.Card title="Test">
             <kit.Button variant="primary">Ok</kit.Button>
-            <kit.Input label="Nome" />
+            <kit.Input label="Name" />
             <kit.Select label="Base" options={[{ value: 'a', label: 'A' }]} value={null} onChange={() => {}} searchable />
-            <kit.Combobox label="Pessoa" options={[{ value: 'a', label: 'A' }]} value={null} onChange={() => {}} />
-            <kit.DatePicker label="Data" value={null} onChange={() => {}} />
-            <kit.DateRangePicker label="Período" value={{ from: null, to: null }} onChange={() => {}} />
-            <kit.TimePicker label="Hora" value={null} onChange={() => {}} />
-            <kit.Modal open onClose={() => {}} title="Janela" />
-            <kit.Drawer open onClose={() => {}} title="Gaveta" />
+            <kit.Combobox label="Person" options={[{ value: 'a', label: 'A' }]} value={null} onChange={() => {}} />
+            <kit.DatePicker label="Date" value={null} onChange={() => {}} />
+            <kit.DateRangePicker label="Period" value={{ from: null, to: null }} onChange={() => {}} />
+            <kit.TimePicker label="Hour" value={null} onChange={() => {}} />
+            <kit.Modal open onClose={() => {}} title="Window" />
+            <kit.Drawer open onClose={() => {}} title="Drawer" />
             <kit.CommandPalette open onClose={() => {}} commands={[]} />
-            <kit.Menu trigger={<button>Ações</button>} items={[]} />
-            <kit.Tooltip label="Dica">
-              <button>Alvo</button>
+            <kit.Menu trigger={<button>Actions</button>} items={[]} />
+            <kit.Tooltip label="Tip">
+              <button>Target</button>
             </kit.Tooltip>
-            <kit.StickyBar show lead="Resumo" />
+            <kit.StickyBar show lead="Summary" />
             <kit.StickyBarExtra>extra</kit.StickyBarExtra>
-            <kit.ScrollHint target={{ current: null }} label="Mais embaixo" icon="v" />
+            <kit.ScrollHint target={{ current: null }} label="More below" icon="v" />
             <kit.ThemePicker />
             <kit.ModeSwitch />
             <kit.AreaChart labels={['a', 'b']} max={10} series={[{ id: 's', data: [1, 2] }]} />
@@ -38,7 +38,7 @@ describe('Renderização no servidor', () => {
             <kit.Globe points={[]} routes={[]} />
             <kit.TimeZoneMap value="America/Toronto" markers={[{ id: 'a', zone: 'America/Toronto', label: 'A' }]} />
             <kit.AppShell groups={[{ items: [{ id: 'a', label: 'A' }] }]} value="a" onChange={() => {}}>
-              conteúdo
+              content
             </kit.AppShell>
           </kit.Card>
         </kit.ConfirmProvider>

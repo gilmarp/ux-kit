@@ -9,9 +9,9 @@ export type { FlowKind, FlowLink, FlowLinkTone, FlowNode, FlowTone } from './flo
 type Props = {
   nodes: FlowNode[]
   links: FlowLink[]
-  /** Altura do desenho em px. A largura é a do elemento pai. */
+  /** Height of the drawing in px. The width is the one of the parent element. */
   height?: number
-  /** Com isto os nós viram clicáveis, com o mouse e com o teclado. */
+  /** With this the nodes can be clicked, with the mouse and with the keyboard. */
   onNodeClick?: (node: FlowNode) => void
   'aria-label'?: string
   className?: string
@@ -29,8 +29,8 @@ function useStill() {
   return still
 }
 
-// Canvas não entende var(), então cada cor é lida já resolvida de um elemento de dentro do diagrama.
-// Assim um tema posto só num trecho da página também vale.
+// Canvas does not understand var(), so each color is read, already resolved, from an element inside the diagram.
+// This way a theme set on just a part of the page also works.
 function readPalette(el: HTMLElement): FlowPalette {
   const probe = document.createElement('span')
   el.appendChild(probe)
@@ -61,10 +61,10 @@ function readPalette(el: HTMLElement): FlowPalette {
 const nodeText = (n: FlowNode) => [n.title, n.text, n.value, n.caption, n.badge].filter(Boolean).join(', ')
 
 /**
- * Diagrama de fluxo ao vivo: nós em colunas, ligados por linhas com pontos que andam. Mais pontos para
- * uma taxa maior. Quando um nó entra ou sai, os outros deslizam até o lugar novo.
- * O desenho é em canvas e só carrega quando o diagrama aparece. Quem usa leitor de tela recebe a lista
- * dos nós e das ligações.
+ * Live flow diagram: nodes in columns, joined by lines with moving dots. More dots for
+ * a higher rate. When a node comes in or goes out, the others slide to their new place.
+ * The drawing is in canvas and loads only when the diagram shows. Screen readers get the list
+ * of nodes and links.
  */
 export function FlowDiagram({ nodes, links, height = 360, onNodeClick, className, 'aria-label': ariaLabel }: Props) {
   const [ref, width] = useWidth<HTMLDivElement>()
@@ -72,7 +72,7 @@ export function FlowDiagram({ nodes, links, height = 360, onNodeClick, className
   const flow = useRef<FlowHandle | null>(null)
   const still = useStill()
   const [ready, setReady] = useState(false)
-  // muda quando o tema, o modo ou a fonte mudam, para as cores serem lidas de novo
+  // changes when the theme, the mode or the font changes, so the colors are read again
   const [skin, setSkin] = useState(0)
   const live = useRef({ nodes, onNodeClick })
   live.current = { nodes, onNodeClick }
@@ -91,7 +91,7 @@ export function FlowDiagram({ nodes, links, height = 360, onNodeClick, className
         setReady(true)
       })
       .catch(() => {
-        /* sem canvas fica só a lista */
+        /* without canvas only the list stays */
       })
     return () => {
       alive = false
@@ -104,13 +104,13 @@ export function FlowDiagram({ nodes, links, height = 360, onNodeClick, className
     const again = () => setSkin((n) => n + 1)
     const observer = new MutationObserver(again)
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-bz-theme', 'data-bz-mode'] })
-    // o texto é medido no desenho, então precisa ser refeito quando a fonte chega
+    // the text is measured in the drawing, so it has to be done again when the font arrives
     document.fonts?.ready.then(again).catch(() => {})
     return () => observer.disconnect()
   }, [])
 
   const clickable = !!onNodeClick
-  // o conteúdo dos dados, para não refazer o desenho quando só a lista é outra
+  // the content of the data, so the drawing is not done again when only the array is a new one
   const signature = JSON.stringify([nodes, links])
   useEffect(() => {
     if (!ready || !flow.current || !stage.current || width <= 0) return

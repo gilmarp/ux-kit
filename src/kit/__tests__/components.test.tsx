@@ -4,59 +4,59 @@ import userEvent from '@testing-library/user-event'
 import { Breadcrumbs, IconButton, Input, NavTabs, PageHeader, Popover, Ring, Segmented, Tooltip } from '..'
 
 describe('IconButton', () => {
-  it('aceita tamanho e variante', () => {
+  it('takes size and variant', () => {
     render(
-      <IconButton size="sm" variant="ghost" aria-label="Ações">
+      <IconButton size="sm" variant="ghost" aria-label="Actions">
         x
       </IconButton>,
     )
-    const btn = screen.getByRole('button', { name: 'Ações' })
+    const btn = screen.getByRole('button', { name: 'Actions' })
     expect(btn).toHaveClass('bz-iconbtn', 'bz-iconbtn--sm', 'bz-iconbtn--ghost')
   })
 
-  it('carregando trava o clique e troca o ícone pelo giro', async () => {
+  it('loading blocks the click and puts the spinner in place of the icon', async () => {
     const user = userEvent.setup()
     const onClick = vi.fn()
     render(
-      <IconButton loading aria-label="Atualizar" onClick={onClick}>
-        <span data-testid="icone" />
+      <IconButton loading aria-label="Refresh" onClick={onClick}>
+        <span data-testid="icon" />
       </IconButton>,
     )
-    const btn = screen.getByRole('button', { name: 'Atualizar' })
+    const btn = screen.getByRole('button', { name: 'Refresh' })
     expect(btn).toBeDisabled()
     expect(btn).toHaveAttribute('aria-busy', 'true')
-    expect(screen.queryByTestId('icone')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('icon')).not.toBeInTheDocument()
     await user.click(btn)
     expect(onClick).not.toHaveBeenCalled()
   })
 })
 
 describe('Input', () => {
-  it('aceita tamanho pequeno e letra de largura fixa', () => {
-    render(<Input label="Chave" size="sm" mono />)
-    const box = screen.getByLabelText('Chave').parentElement
+  it('takes the small size and the fixed width font', () => {
+    render(<Input label="Key" size="sm" mono />)
+    const box = screen.getByLabelText('Key').parentElement
     expect(box).toHaveClass('bz-input--sm', 'bz-input--mono')
   })
 })
 
-describe('Botões dentro de formulário', () => {
-  it('Segmented e NavTabs não enviam o formulário', async () => {
+describe('Buttons inside a form', () => {
+  it('Segmented and NavTabs do not submit the form', async () => {
     const user = userEvent.setup()
     const onSubmit = vi.fn((e: { preventDefault: () => void }) => e.preventDefault())
     render(
       <form onSubmit={onSubmit}>
-        <Segmented items={[{ id: 'a', label: 'Dia' }, { id: 'b', label: 'Mês' }]} value="a" onChange={() => {}} />
-        <NavTabs items={[{ id: 'x', label: 'Início' }, { id: 'y', label: 'Contas' }]} value="x" onChange={() => {}} />
+        <Segmented items={[{ id: 'a', label: 'Day' }, { id: 'b', label: 'Month' }]} value="a" onChange={() => {}} />
+        <NavTabs items={[{ id: 'x', label: 'Home' }, { id: 'y', label: 'Accounts' }]} value="x" onChange={() => {}} />
       </form>,
     )
-    await user.click(screen.getByRole('button', { name: 'Mês' }))
-    await user.click(screen.getByRole('tab', { name: 'Contas' }))
+    await user.click(screen.getByRole('button', { name: 'Month' }))
+    await user.click(screen.getByRole('tab', { name: 'Accounts' }))
     expect(onSubmit).not.toHaveBeenCalled()
   })
 })
 
 describe('Ring', () => {
-  it('dois anéis não repetem o id do degradê', () => {
+  it('two rings do not repeat the gradient id', () => {
     const { container } = render(
       <>
         <Ring value={40} />
@@ -71,80 +71,80 @@ describe('Ring', () => {
   })
 })
 
-describe('Tooltip e Popover', () => {
-  it('Tooltip sem texto não abre', async () => {
+describe('Tooltip and Popover', () => {
+  it('Tooltip with no text does not open', async () => {
     const user = userEvent.setup()
     render(
       <Tooltip label={undefined}>
-        <button type="button">Alvo</button>
+        <button type="button">Target</button>
       </Tooltip>,
     )
-    await user.hover(screen.getByRole('button', { name: 'Alvo' }))
+    await user.hover(screen.getByRole('button', { name: 'Target' }))
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
   })
 
-  it('Tooltip com texto continua abrindo', async () => {
+  it('Tooltip with text still opens', async () => {
     const user = userEvent.setup()
     render(
-      <Tooltip label="Atualizar">
-        <button type="button">Alvo</button>
+      <Tooltip label="Refresh">
+        <button type="button">Target</button>
       </Tooltip>,
     )
-    await user.hover(screen.getByRole('button', { name: 'Alvo' }))
-    expect(screen.getByRole('tooltip')).toHaveTextContent('Atualizar')
+    await user.hover(screen.getByRole('button', { name: 'Target' }))
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Refresh')
   })
 
-  it('o clique no gatilho do Popover não chega em quem está em volta', async () => {
+  it('a click on the Popover trigger does not reach what is around it', async () => {
     const user = userEvent.setup()
     const onRow = vi.fn()
     render(
       <div onClick={onRow}>
-        <Popover trigger={<button type="button">Custo</button>}>Detalhe</Popover>
+        <Popover trigger={<button type="button">Cost</button>}>Detail</Popover>
       </div>,
     )
-    await user.click(screen.getByRole('button', { name: 'Custo' }))
-    expect(screen.getByText('Detalhe')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Cost' }))
+    expect(screen.getByText('Detail')).toBeInTheDocument()
     expect(onRow).not.toHaveBeenCalled()
   })
 
-  it('o clique dentro do Popover também não chega em quem está em volta', async () => {
+  it('a click inside the Popover also does not reach what is around it', async () => {
     const user = userEvent.setup()
     const onRow = vi.fn()
     const onInner = vi.fn()
     render(
       <div onClick={onRow}>
-        <Popover trigger={<button type="button">Custo</button>}>
+        <Popover trigger={<button type="button">Cost</button>}>
           <button type="button" onClick={onInner}>
-            Ver detalhe
+            See detail
           </button>
         </Popover>
       </div>,
     )
-    await user.click(screen.getByRole('button', { name: 'Custo' }))
-    await user.click(screen.getByRole('button', { name: 'Ver detalhe' }))
+    await user.click(screen.getByRole('button', { name: 'Cost' }))
+    await user.click(screen.getByRole('button', { name: 'See detail' }))
     expect(onInner).toHaveBeenCalledTimes(1)
     expect(onRow).not.toHaveBeenCalled()
   })
 })
 
 describe('Breadcrumbs', () => {
-  const items = [{ label: 'Clientes', href: '/clientes' }, { label: 'Acme' }]
+  const items = [{ label: 'Clients', href: '/clients' }, { label: 'Acme' }]
 
-  it('com onNavigate o clique chama o roteador e não segue o link', async () => {
+  it('with onNavigate the click calls the router and does not follow the link', async () => {
     const user = userEvent.setup()
     const onNavigate = vi.fn()
     render(<Breadcrumbs items={items} onNavigate={onNavigate} />)
-    const link = screen.getByRole('link', { name: 'Clientes' })
-    expect(link).toHaveAttribute('href', '/clientes')
+    const link = screen.getByRole('link', { name: 'Clients' })
+    expect(link).toHaveAttribute('href', '/clients')
     await user.click(link)
-    expect(onNavigate).toHaveBeenCalledWith('/clientes')
+    expect(onNavigate).toHaveBeenCalledWith('/clients')
   })
 
-  it('PageHeader repassa o onNavigate', async () => {
+  it('PageHeader passes onNavigate on', async () => {
     const user = userEvent.setup()
     const onNavigate = vi.fn()
     render(<PageHeader title="Acme" crumbs={items} onNavigate={onNavigate} />)
-    await user.click(screen.getByRole('link', { name: 'Clientes' }))
-    expect(onNavigate).toHaveBeenCalledWith('/clientes')
+    await user.click(screen.getByRole('link', { name: 'Clients' }))
+    expect(onNavigate).toHaveBeenCalledWith('/clients')
   })
 })

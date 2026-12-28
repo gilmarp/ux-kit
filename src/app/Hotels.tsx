@@ -2,6 +2,7 @@ import { MapPin, Star } from 'lucide-react'
 import { Avatar, Badge, Card, Delta, HEAT_SCALE, HeatGrid, SegmentBar, Stars } from '../kit'
 import { FORECAST, FORECAST_COLS, HOTELS, REVIEWS } from './data'
 import { Scene } from './scenes'
+import { LOCALE, fig, tr } from './lang'
 
 export function Hotels() {
   return (
@@ -12,12 +13,12 @@ export function Hotels() {
             <div className="hotel__img">
               <Scene id={h.scene} />
               <span className="hotel__rating">
-                <Star size={12} fill="var(--bz-amber)" strokeWidth={0} /> <b>{h.rating.toLocaleString('pt-BR')}</b> ({h.reviews})
+                <Star size={12} fill="var(--bz-amber)" strokeWidth={0} /> <b>{h.rating.toLocaleString(LOCALE)}</b> ({h.reviews})
               </span>
               {h.alert && (
                 <span className="hotel__alert">
                   <Badge tone="solid-coral" dot>
-                    Quase cheio
+                    {tr('Almost full', 'Quase cheio')}
                   </Badge>
                 </span>
               )}
@@ -31,17 +32,17 @@ export function Hotels() {
                 <MapPin size={13} /> {h.place}
               </p>
               <div className="hotel__row hotel__row--occ">
-                <span>Ocupação hoje</span>
+                <span>{tr('Occupancy today', 'Ocupação hoje')}</span>
                 <b>{h.occ}%</b>
               </div>
               <SegmentBar value={h.occ} segments={22} alert={h.alert} />
               <p className="hotel__note">{h.note}</p>
               <div className="hotel__row">
                 <span className="hotel__price">
-                  <b>{h.price}</b> por noite
+                  <b>{h.price}</b> {tr('per night', 'por noite')}
                 </span>
-                <a href="#/hoteis" className="hotel__link">
-                  Ver estadias
+                <a href="#/hotels" className="hotel__link">
+                  {tr('See stays', 'Ver estadias')}
                 </a>
               </div>
             </div>
@@ -51,15 +52,15 @@ export function Hotels() {
 
       <div className="pg pg--2-1">
         <Card
-          title="Previsão de ocupação"
-          subtitle="Próximas 14 noites, quartos reservados para clientes Rota"
+          title={tr('Occupancy forecast', 'Previsão de ocupação')}
+          subtitle={tr('Next 14 nights, rooms booked for Rota customers', 'Próximas 14 noites, quartos reservados para clientes Rota')}
           action={
             <div className="heat-scale">
               <span>60%</span>
               {HEAT_SCALE.map((c, i) => (
                 <i key={i} style={{ background: c }} />
               ))}
-              <span>Esgotado</span>
+              <span>{tr('Sold out', 'Esgotado')}</span>
             </div>
           }
         >
@@ -67,11 +68,11 @@ export function Hotels() {
         </Card>
 
         <Card
-          title="Avaliações"
-          subtitle="Últimas estadias reservadas pela Rota"
+          title={tr('Reviews', 'Avaliações')}
+          subtitle={tr('Latest stays booked with Rota', 'Últimas estadias reservadas pela Rota')}
           action={
             <span className="rev__score">
-              <Star size={15} fill="var(--bz-amber)" strokeWidth={0} /> 4,8
+              <Star size={15} fill="var(--bz-amber)" strokeWidth={0} /> {fig('4.8')}
             </span>
           }
         >

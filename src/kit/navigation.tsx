@@ -4,7 +4,7 @@ import { Check, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { cx } from './components'
 import { useText } from './i18n'
 
-/* ---------- Menu lateral ---------- */
+/* ---------- Side menu ---------- */
 export type SideItem<T extends string> = { id: T; label: string; icon?: ReactNode; badge?: ReactNode }
 export type SideGroup<T extends string> = { title?: string; items: SideItem<T>[] }
 
@@ -47,18 +47,18 @@ export function Sidebar<T extends string>({
   )
 }
 
-/* ---------- Caminho de páginas ---------- */
+/* ---------- Breadcrumbs ---------- */
 export function Breadcrumbs({
   items,
   onNavigate,
 }: {
   items: { label: string; href?: string }[]
-  /** Recebe o href no clique, para o roteador do app trocar de página sem recarregar. */
+  /** Gets the href on click, so the app router changes the page without a reload. */
   onNavigate?: (href: string) => void
 }) {
   const { t } = useText()
   const go = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
-    // clique com Ctrl, Cmd ou botão do meio continua abrindo em outra aba
+    // a click with Ctrl, Cmd or the middle button still opens in another tab
     if (!onNavigate || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
     e.preventDefault()
     onNavigate(href)
@@ -81,7 +81,7 @@ export function Breadcrumbs({
   )
 }
 
-/* ---------- Cabeçalho de página ---------- */
+/* ---------- Page header ---------- */
 export function PageHeader({
   title,
   subtitle,
@@ -92,7 +92,7 @@ export function PageHeader({
   title: ReactNode
   subtitle?: ReactNode
   crumbs?: { label: string; href?: string }[]
-  /** Vai para o Breadcrumbs, veja lá. */
+  /** Goes to Breadcrumbs, see it there. */
   onNavigate?: (href: string) => void
   actions?: ReactNode
 }) {
@@ -108,7 +108,7 @@ export function PageHeader({
   )
 }
 
-/* ---------- Abas com linha ---------- */
+/* ---------- Line tabs ---------- */
 export function LineTabs<T extends string>({
   items,
   value,
@@ -130,7 +130,7 @@ export function LineTabs<T extends string>({
   )
 }
 
-/* ---------- Paginação ---------- */
+/* ---------- Pagination ---------- */
 function pageList(page: number, pages: number): (number | '…')[] {
   if (pages <= 7) return Array.from({ length: pages }, (_, i) => i + 1)
   const out: (number | '…')[] = [1]
@@ -166,7 +166,7 @@ export function Pagination({ page, pages, onChange }: { page: number; pages: num
   )
 }
 
-/* ---------- Sanfona ---------- */
+/* ---------- Accordion ---------- */
 export function Accordion({
   items,
   multiple,
@@ -199,7 +199,7 @@ export function Accordion({
   )
 }
 
-/* ---------- Passos ---------- */
+/* ---------- Steps ---------- */
 export function Steps({ items, current }: { items: { label: string; hint?: string }[]; current: number }) {
   return (
     <ol className="bz-steps">
@@ -216,10 +216,10 @@ export function Steps({ items, current }: { items: { label: string; hint?: strin
   )
 }
 
-/* ---------- Barra presa no topo ---------- */
+/* ---------- Bar fixed at the top ---------- */
 /**
- * Coloque o `ref` em um elemento vazio (o marco), logo depois do cabeçalho da página.
- * `past` vira true quando o marco sai da janela por cima.
+ * Put the `ref` on an empty element (the mark), right after the page header.
+ * `past` becomes true when the mark leaves the window at the top.
  */
 export function useScrolledPast<T extends HTMLElement = HTMLDivElement>() {
   const ref = useRef<T>(null)
@@ -241,9 +241,9 @@ export function useScrolledPast<T extends HTMLElement = HTMLDivElement>() {
 const EXTRA_ID = 'bz-sticky-extra'
 
 /**
- * Versão curta do cabeçalho da página. Fica presa no topo da janela e desliza para dentro
- * quando `show` é true, para o principal da página não sumir ao rolar.
- * Use junto com `useScrolledPast` e um marco: `<div ref={ref} className="bz-sticky__mark" />`.
+ * Short version of the page header. It stays at the top of the window and slides in
+ * when `show` is true, so the main part of the page does not go away on scroll.
+ * Use it with `useScrolledPast` and a mark: `<div ref={ref} className="bz-sticky__mark" />`.
  */
 export function StickyBar({
   show,
@@ -254,22 +254,22 @@ export function StickyBar({
   label,
 }: {
   show: boolean
-  /** Link para a página inicial, com o logo do app. */
+  /** Link to the home page, with the app logo. */
   home?: ReactNode
-  /** Esquerda: onde estou e o estado. Detalhes em `.bz-sticky__facts` somem em tela estreita. */
+  /** Left: where I am and the state. Details in `.bz-sticky__facts` are hidden on a narrow screen. */
   lead: ReactNode
-  /** Meio: abas ou filtros. */
+  /** Middle: tabs or filters. */
   children?: ReactNode
-  /** Direita: os botões principais. */
+  /** Right: the main buttons. */
   actions?: ReactNode
   label?: string
 }) {
   const { t } = useText()
-  // As páginas entram com animação de transform, e isso quebra o position fixed dentro delas.
-  // Por isso a barra é desenhada no body, depois da primeira renderização no navegador.
+  // Pages come in with a transform animation, and that breaks position fixed inside them.
+  // That is why the bar is drawn in the body, after the first render in the browser.
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
-  // Avisa a página de quanto espaço a barra ocupa, para o cabeçalho preso da Table ficar embaixo dela.
+  // Tells the page how much space the bar takes, so the fixed header of the Table stays under it.
   useEffect(() => {
     if (!show) return
     const root = document.documentElement
@@ -285,7 +285,7 @@ export function StickyBar({
       <div className="bz-sticky__in">
         {home && <div className="bz-sticky__home">{home}</div>}
         <div className="bz-sticky__lead">{lead}</div>
-        {/* uma parte da página pode pôr o seu pedaço aqui, veja StickyBarExtra */}
+        {/* a part of the page can put its own piece here, see StickyBarExtra */}
         <div className="bz-sticky__extra" id={EXTRA_ID} />
         {children && <div className="bz-sticky__mid">{children}</div>}
         {actions && <div className="bz-sticky__actions">{actions}</div>}
@@ -296,14 +296,14 @@ export function StickyBar({
 }
 
 /**
- * Deixa uma parte da página pôr algo na StickyBar dessa página, logo depois do `lead`.
- * Por exemplo o item que está aberto dentro de uma aba. Vale para uma StickyBar por página.
+ * Lets a part of the page put something in the StickyBar of that page, right after `lead`.
+ * For example the item that is open inside a tab. It works for one StickyBar per page.
  */
 export function StickyBarExtra({ children }: { children: ReactNode }) {
   const [target, setTarget] = useState<HTMLElement | null>(null)
 
   useEffect(() => {
-    // A barra só é desenhada depois da primeira renderização, então o lugar pode ainda não existir.
+    // The bar is drawn only after the first render, so the place may not exist yet.
     let frame = 0
     const find = () => {
       const el = document.getElementById(EXTRA_ID)
@@ -317,13 +317,13 @@ export function StickyBarExtra({ children }: { children: ReactNode }) {
   return target ? createPortal(children, target) : null
 }
 
-/* ---------- Balão de "tem mais embaixo" ---------- */
+/* ---------- "There is more below" balloon ---------- */
 /**
- * Balão redondo com um ícone, preso no canto de baixo da janela, que avisa que tem mais conteúdo abaixo da dobra.
- * Só aparece se o `target` estiver fora da janela, por baixo, e a página estiver no topo. Espera `delay` e depois
- * espera a página parar de animar. Enquanto a página carrega (um `Skeleton` do kit ou um elemento com
- * `aria-busy="true"` no documento, ou `ready` false) ele não vem, e o `delay` conta de novo quando ela termina. Ao rolar, sobe junto com a página e some. Aparece uma vez por abertura da página,
- * e se a pessoa rolar antes, não aparece. O clique rola até o `target`.
+ * Round balloon with an icon, at the bottom corner of the window, that says there is more content below the fold.
+ * It shows only if the `target` is out of the window, below it, and the page is at the top. It waits `delay` and then
+ * waits for the page to stop its animations. While the page loads (a `Skeleton` of the kit or an element with
+ * `aria-busy="true"` in the document, or `ready` false) it does not come, and the `delay` counts again when the loading ends. On scroll, it goes up with the page and fades. It shows once each time the page opens,
+ * and if the person scrolls before that, it does not show. A click scrolls to the `target`.
  */
 export function ScrollHint({
   target,
@@ -335,19 +335,19 @@ export function ScrollHint({
   container,
   ready = true,
 }: {
-  /** A parte da página que está abaixo da dobra. */
+  /** The part of the page that is below the fold. */
   target: RefObject<HTMLElement | null>
-  /** Não aparece escrito, é o texto da dica e do leitor de tela. */
+  /** It is not shown on the screen, it is the text of the tooltip and of the screen reader. */
   label: string
   icon: ReactNode
-  /** Quanto esperar depois de a página abrir, em ms. */
+  /** How long to wait after the page opens, in ms. */
   delay?: number
-  /** Quantos px a página rola até o balão sumir. */
+  /** How many px the page scrolls until the balloon is gone. */
   fadeDistance?: number
   side?: 'right' | 'left'
-  /** O elemento que rola, quando não é a janela. */
+  /** The element that scrolls, when it is not the window. */
   container?: RefObject<HTMLElement | null>
-  /** Passe false enquanto os dados da página não chegaram, para o balão esperar. */
+  /** Pass false while the page data has not arrived, so the balloon waits. */
   ready?: boolean
 }) {
   const [on, setOn] = useState(false)
@@ -358,16 +358,16 @@ export function ScrollHint({
   useEffect(() => {
     const scroller: HTMLElement | Window = container?.current ?? window
     const scrolled = () => container?.current?.scrollTop ?? window.scrollY
-    // onde a parte visível termina: o fim da janela ou o fim do elemento que rola, o que vier antes
+    // where the visible part ends: the end of the window or the end of the element that scrolls, what comes first
     const fold = () => Math.min(window.innerHeight, container?.current?.getBoundingClientRect().bottom ?? Infinity) - 24
     const below = () => {
       const el = target.current
       return !!el && el.getBoundingClientRect().top > fold()
     }
-    // nada na página anima: nenhuma animação ou transição com fim ainda está rodando
+    // nothing on the page is animating: no animation or transition with an end is still running
     const still = () => (document.getAnimations?.() ?? []).every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity)
 
-    // a página ainda carrega: o app avisou com `ready`, ou tem um Skeleton do kit ou um aria-busy no documento
+    // the page is still loading: the app said so with `ready`, or there is a kit Skeleton or an aria-busy in the document
     const loading = () => !isReady.current || !!document.querySelector('.bz-skel, [aria-busy="true"]')
 
     let done = false
@@ -379,7 +379,7 @@ export function ScrollHint({
     const move = () => {
       const y = scrolled()
       if (!shown) {
-        // rolou antes de o balão vir: a pessoa achou o caminho, ele não vem mais
+        // scrolled before the balloon came: the person found the way, it does not come anymore
         if (y >= 8) {
           done = true
           window.clearTimeout(timer)
@@ -401,19 +401,19 @@ export function ScrollHint({
     const look = () => {
       if (done) return
       if (loading()) {
-        // olha de novo enquanto carrega, e desiste se a página nunca ficar pronta
+        // checks again while it loads, and gives up if the page never gets ready
         wasLoading = true
         if (loadingTries++ < 60) timer = window.setTimeout(look, 500)
         return
       }
       if (wasLoading) {
-        // acabou de carregar: o tempo de espera conta de novo a partir daqui
+        // just finished loading: the wait time counts again from here
         wasLoading = false
         timer = window.setTimeout(look, delay)
         return
       }
       const ready = scrolled() < 8 && below()
-      // a parte pode não estar na página ainda (ela carrega), e a página pode ainda estar se mexendo: olha de novo por uns segundos
+      // the part may not be on the page yet (it is loading), and the page may still be moving: check again for some seconds
       if ((!ready || !still()) && tries++ < 24) {
         timer = window.setTimeout(look, 500)
         return
@@ -423,7 +423,7 @@ export function ScrollHint({
         setOn(true)
       }
     }
-    // a janela cresceu e a parte já aparece: o balão não tem mais o que avisar
+    // the window got bigger and the part is already in view: the balloon has nothing more to say
     const resize = () => {
       if (shown && !below()) hide()
     }
@@ -439,7 +439,7 @@ export function ScrollHint({
   }, [target, container, delay, fadeDistance])
 
   if (!on) return null
-  // no body: um pai com transform prende o position fixed dentro dele
+  // in the body: a parent with transform holds position fixed inside it
   return createPortal(
     <button
       ref={box}

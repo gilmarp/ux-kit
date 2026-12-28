@@ -1,13 +1,14 @@
 import { useEffect, useRef } from 'react'
+import { useText } from './i18n'
 
 export type GlobePoint = {
   id: string
   lat: number
   lon: number
   kind?: 'hub' | 'dest' | 'delay'
-  /** Texto ao lado do ponto. Sem ele aparece o `id`. */
+  /** Text next to the point. Without it the `id` is shown. */
   label?: string
-  /** Lado do texto na vista de horizonte. O padrão é 'right'. */
+  /** Side of the text in the horizon view. The default is 'right'. */
   labelSide?: 'left' | 'right'
 }
 export type GlobeRoute = { from: string; to: string; status?: 'normal' | 'delay' | 'focus'; label?: string; progress?: number }
@@ -15,22 +16,22 @@ export type GlobeRoute = { from: string; to: string; status?: 'normal' | 'delay'
 type Props = {
   points: GlobePoint[]
   routes: GlobeRoute[]
-  /** centro inicial da vista */
+  /** center of the view at the start */
   center?: { lat: number; lon: number }
-  /** posição do globo dentro do cartão, de 0 a 1. Não vale na vista de horizonte. */
+  /** position of the globe inside the card, from 0 to 1. Not used in the horizon view. */
   anchor?: { x: number; y: number }
   /**
-   * 'globe' mostra o planeta inteiro e deixa arrastar. 'horizon' mostra só a calota de cima, com a curva
-   * do horizonte, sobre fundo claro ou escuro. Nela as rotas são pontilhadas, com uma luz que corre até o destino.
+   * 'globe' shows the whole planet and lets you drag it. 'horizon' shows only the top cap, with the curve
+   * of the horizon, over a light or dark background. There the routes are dotted, with a light that runs to the destination.
    */
   view?: 'globe' | 'horizon'
-  /** Pontos de terra do app, em pares latitude, longitude. Sem isto o kit usa um contorno simples. */
+  /** Land points from the app, in latitude, longitude pairs. Without this the kit uses a simple outline. */
   land?: readonly number[]
-  /** Na vista de horizonte, esmaece as laterais e a base. */
+  /** In the horizon view, fades the sides and the bottom. */
   fade?: boolean
 }
 
-/* Contornos bem simples dos continentes, em [lon, lat]. Servem só para saber onde pintar os pontos. */
+/* Very simple outlines of the continents, in [lon, lat]. They only tell where to paint the dots. */
 const LAND: [number, number][][] = [
   [[-81, -5], [-78, 8], [-72, 12], [-62, 10], [-52, 5], [-50, 0], [-35, -6], [-39, -15], [-48, -26], [-57, -37], [-65, -45], [-68, -54], [-74, -50], [-72, -35], [-70, -18]],
   [[-168, 66], [-156, 71], [-125, 70], [-95, 72], [-80, 73], [-62, 60], [-55, 52], [-66, 45], [-75, 38], [-81, 30], [-80, 25], [-90, 29], [-97, 26], [-97, 18], [-88, 16], [-83, 9], [-78, 8], [-92, 15], [-105, 20], [-112, 30], [-124, 40], [-125, 49], [-135, 58], [-152, 58], [-165, 60]],
@@ -74,8 +75,9 @@ function landDots() {
   return out
 }
 
-/** Globo pontilhado em canvas, com rotas em arco e aviões. Arraste para girar. */
+/** Dotted globe in canvas, with arc routes and planes. Drag to rotate. */
 export function Globe({ points, routes, center = { lat: 8, lon: -38 }, anchor = { x: 0.62, y: 0.54 }, view = 'globe', land, fade }: Props) {
+  const { t } = useText()
   const horizon = view === 'horizon'
   const wrap = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -120,7 +122,7 @@ export function Globe({ points, routes, center = { lat: 8, lon: -38 }, anchor = 
       return [x, v[1] * cp - z0 * sp, v[1] * sp + z0 * cp]
     }
 
-    // cores do tema, lidas dos tokens (o canvas não entende var())
+    // theme colors, read from the tokens (canvas does not understand var())
     const readPal = () => {
       const cs = getComputedStyle(cv)
       const rgb = (name: string, fallback: string) => {
@@ -144,7 +146,7 @@ export function Globe({ points, routes, center = { lat: 8, lon: -38 }, anchor = 
     let pal = readPal()
     let palAt = 0
 
-    /* Vista de horizonte: o planeta é maior que a área e o centro fica embaixo dela. */
+    /* Horizon view: the planet is bigger than the area and its center is below it. */
     const drawHorizon = (t: number) => {
       const dark = document.documentElement.dataset.bzMode === 'dark'
       const c = dark
@@ -170,7 +172,7 @@ export function Globe({ points, routes, center = { lat: 8, lon: -38 }, anchor = 
           }
       const R = Math.max(h * 0.8, w * 0.74)
       const cx = w / 2
-      // baixo o bastante para o brilho em cima do horizonte caber inteiro
+      // low enough for the glow above the horizon to fit
       const cy = R * 1.1 + 6
       const Y = yaw + (still ? 0 : Math.sin((t / 26) * Math.PI * 2) * 5)
       const pr = (v: V3): V3 => {
@@ -200,7 +202,7 @@ export function Globe({ points, routes, center = { lat: 8, lon: -38 }, anchor = 
       ctx.lineWidth = 1.2
       ctx.stroke()
 
-      // terra: os pontos diminuem e clareiam perto da borda
+      // land: the dots get smaller and lighter near the edge
       const dot = Math.max(1.1, R * 0.0042)
       for (const d of dots) {
         const [x, y, z] = pr(d)
@@ -211,7 +213,7 @@ export function Globe({ points, routes, center = { lat: 8, lon: -38 }, anchor = 
         ctx.fill()
       }
 
-      // rotas pontilhadas, cada uma com uma luz de cauda indo até o destino
+      // dotted routes, each one with a light with a tail going to the destination
       routes.forEach((r, index) => {
         const a = byId.get(r.from)
         const b = byId.get(r.to)
@@ -251,7 +253,7 @@ export function Globe({ points, routes, center = { lat: 8, lon: -38 }, anchor = 
         }
       })
 
-      // pontos: um anel que cresce e some; o hub é maior e âmbar
+      // points: a ring that grows and fades; the hub is bigger and amber
       points.forEach((p, index) => {
         const [x, y, z] = pr(vec(p.lat, p.lon))
         if (z <= 0) return
@@ -306,7 +308,7 @@ export function Globe({ points, routes, center = { lat: 8, lon: -38 }, anchor = 
 
       ctx.clearRect(0, 0, w, h)
 
-      // brilho e corpo da esfera
+      // glow and body of the sphere
       const glow = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 1.25)
       glow.addColorStop(0, `rgba(${pal.c300},.22)`)
       glow.addColorStop(1, `rgba(${pal.c300},0)`)
@@ -327,7 +329,7 @@ export function Globe({ points, routes, center = { lat: 8, lon: -38 }, anchor = 
       ctx.lineWidth = 1.2
       ctx.stroke()
 
-      // continentes
+      // continents
       for (const d of dots) {
         const v = rot(d, Y, P)
         if (v[2] <= 0.02) continue
@@ -338,7 +340,7 @@ export function Globe({ points, routes, center = { lat: 8, lon: -38 }, anchor = 
         ctx.fill()
       }
 
-      // rotas
+      // routes
       const planes: { x: number; y: number; ang: number; focus: boolean; delay: boolean; label?: string }[] = []
       for (const r of routes) {
         const a = byId.get(r.from)
@@ -388,7 +390,7 @@ export function Globe({ points, routes, center = { lat: 8, lon: -38 }, anchor = 
         if (p0 && p1) planes.push({ x: p1[0], y: p1[1], ang: Math.atan2(p1[1] - p0[1], p1[0] - p0[0]), focus, delay, label: r.label })
       }
 
-      // aeroportos
+      // airports
       ctx.font = '700 10px Urbanist Variable, Urbanist, sans-serif'
       ctx.textBaseline = 'middle'
       for (const p of points) {
@@ -417,7 +419,7 @@ export function Globe({ points, routes, center = { lat: 8, lon: -38 }, anchor = 
         ctx.fillText(p.id, x + 8, y + 1)
       }
 
-      // aviões
+      // planes
       for (const p of planes) {
         ctx.save()
         ctx.translate(p.x, p.y)
@@ -482,7 +484,7 @@ export function Globe({ points, routes, center = { lat: 8, lon: -38 }, anchor = 
       redraw()
     })
     ro.observe(el)
-    // redesenha quando o tema da página muda
+    // draws again when the theme of the page changes
     const mo = new MutationObserver(redraw)
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-bz-theme', 'data-bz-mode'] })
     resize()
@@ -507,7 +509,7 @@ export function Globe({ points, routes, center = { lat: 8, lon: -38 }, anchor = 
     <div
       className={horizon ? `bz-globe bz-globe--horizon${fade ? ' bz-globe--fade' : ''}` : 'bz-globe'}
       ref={wrap}
-      aria-label={horizon ? undefined : 'Globo com as rotas da malha. Arraste para girar.'}
+      aria-label={horizon ? undefined : t.globe}
       aria-hidden={horizon || undefined}
     >
       <canvas ref={canvas} />

@@ -8,8 +8,8 @@ import { Drawer, Tooltip } from './overlays'
 export type HelpSection = { id: string; title: ReactNode; content: ReactNode }
 
 /**
- * Ajuda de tela: um botão redondo com interrogação que abre uma gaveta ao lado, para ler com a tela à vista.
- * As seções abrem e fecham, e a primeira já vem aberta. `children` aparece antes das seções.
+ * Screen help: a round button with a question mark that opens a drawer at the side, to read with the screen in view.
+ * The sections open and close, and the first one is already open. `children` comes before the sections.
  */
 export function HelpDrawer({
   title,
@@ -24,7 +24,7 @@ export function HelpDrawer({
   sections?: HelpSection[]
   children?: ReactNode
   width?: number
-  /** Texto da dica e do leitor de tela. O padrão vem do idioma do kit. */
+  /** Text of the tooltip and of the screen reader. The default comes from the kit language. */
   label?: string
 }) {
   const { t } = useText()
@@ -47,7 +47,7 @@ export function HelpDrawer({
   )
 }
 
-/** Lista de termo e descrição, para explicar colunas, estados e siglas. */
+/** List of term and description, to explain columns, states and short names. */
 export function HelpTerms({ items }: { items: { term: ReactNode; text: ReactNode }[] }) {
   return (
     <dl className="bz-help__terms">
@@ -61,7 +61,7 @@ export function HelpTerms({ items }: { items: { term: ReactNode; text: ReactNode
   )
 }
 
-/** Lista de tópicos. */
+/** List of topics. */
 export function HelpTopics({ items }: { items: ReactNode[] }) {
   return (
     <ul className="bz-help__topics">
@@ -72,7 +72,7 @@ export function HelpTopics({ items }: { items: ReactNode[] }) {
   )
 }
 
-/** Um exemplo: a etiqueta (ou outro pedaço da tela) de um lado e o que ela quer dizer do outro. */
+/** An example: the badge (or another piece of the screen) on one side and what it means on the other. */
 export function HelpExample({ badge, children }: { badge: ReactNode; children: ReactNode }) {
   return (
     <div className="bz-help__example">

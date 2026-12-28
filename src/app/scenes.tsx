@@ -1,5 +1,5 @@
-/* Ilustrações simples em SVG para os cartões de hotel. */
-export type SceneId = 'praia' | 'serra' | 'cidade' | 'dunas'
+/* Simple SVG drawings for the hotel cards. */
+export type SceneId = 'beach' | 'mountains' | 'city' | 'dunes'
 
 const palm = (x: number, y: number, s = 1) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}>
@@ -10,7 +10,7 @@ const palm = (x: number, y: number, s = 1) => (
 
 export function Scene({ id }: { id: SceneId }) {
   const common = { viewBox: '0 0 320 130', preserveAspectRatio: 'xMidYMid slice', width: '100%', height: '100%' } as const
-  if (id === 'praia')
+  if (id === 'beach')
     return (
       <svg {...common}>
         <rect width="320" height="130" fill="#bfe6e2" />
@@ -31,7 +31,7 @@ export function Scene({ id }: { id: SceneId }) {
         {palm(66, 104, 0.8)}
       </svg>
     )
-  if (id === 'serra')
+  if (id === 'mountains')
     return (
       <svg {...common}>
         <rect width="320" height="130" fill="#d3ebe6" />
@@ -50,7 +50,7 @@ export function Scene({ id }: { id: SceneId }) {
         ))}
       </svg>
     )
-  if (id === 'cidade')
+  if (id === 'city')
     return (
       <svg {...common}>
         <rect width="320" height="130" fill="#fbe1d0" />

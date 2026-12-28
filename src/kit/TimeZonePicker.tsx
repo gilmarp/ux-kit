@@ -7,18 +7,18 @@ import { TimeZoneMap, type TimeZoneMarker, type TimeZonePlaced } from './TimeZon
 import { loadZones, offsetLabel, offsetOrStd, useMinute, zoneAtIn, zoneCity, zoneIndex, zonesIfLoaded, type ZoneData } from './timezones'
 
 type Props = {
-  /** Fuso IANA escolhido. */
+  /** Chosen IANA time zone. */
   value?: string | null
-  /** Recebe o fuso IANA. Quando a pessoa escolheu um lugar de `places`, ele vem no segundo argumento. */
+  /** Gets the IANA time zone. When the person picked a place from `places`, it comes in the second argument. */
   onChange: (zone: string, place?: TimeZonePlaced) => void
   /**
-   * Lugares conhecidos, com nome: filiais, clientes, servidores. Aparecem como pinos no mapa e na busca, e
-   * até quatro viram botões de atalho. Cada um pode vir com `zone`, com `lat` e `lon`, ou com os dois.
+   * Known places, with a name: branches, clients, servers. They show as pins on the map and in the search, and
+   * up to four become shortcut buttons. Each one can have `zone`, `lat` and `lon`, or both.
    */
   places?: TimeZoneMarker[]
-  /** Tira os atalhos "Este computador" e "UTC". */
+  /** Removes the shortcuts "This computer" and "UTC". */
   noShortcuts?: boolean
-  /** Momento usado nas horas e nos offsets. Sem ele vale a hora atual. */
+  /** Moment used for the times and the offsets. Without it the current time is used. */
   now?: Date
   className?: string
 }
@@ -31,14 +31,14 @@ function listZones(data: ZoneData | null): string[] {
     const all = (Intl as unknown as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf?.('timeZone')
     if (all?.length) return all
   } catch {
-    /* navegador antigo, vale a lista do mapa */
+    /* old browser, the list of the map is used */
   }
   return data ? data.names.filter((n) => !n.startsWith('Etc/')) : []
 }
 
 /**
- * Escolha de fuso horário completa: o mapa, os atalhos e a busca por nome. O valor é sempre o fuso IANA.
- * Com `places`, a pessoa escolhe a filial ou o cliente pelo nome e o kit descobre o fuso do lugar.
+ * Full time zone picker: the map, the shortcuts and the search by name. The value is always the IANA time zone.
+ * With `places`, the person picks the branch or the client by name and the kit finds the time zone of the place.
  */
 export function TimeZonePicker({ value, onChange, places, noShortcuts, now, className }: Props) {
   const { t, locale } = useText()
@@ -55,7 +55,7 @@ export function TimeZonePicker({ value, onChange, places, noShortcuts, now, clas
     }
   }, [data])
 
-  // Os lugares com o fuso já descoberto. Os que só têm lat e lon esperam os dados do mapa.
+  // The places with the time zone already found. The ones with only lat and lon wait for the map data.
   const placed: TimeZonePlaced[] = useMemo(
     () =>
       (places ?? []).flatMap((p) => {
@@ -85,7 +85,7 @@ export function TimeZonePicker({ value, onChange, places, noShortcuts, now, clas
     const minutes = offsetOrStd(data, zone, at)
     return minutes === undefined ? '' : offsetLabel(minutes)
   }
-  // dois nomes do mesmo fuso, como Asia/Calcutta e Asia/Kolkata, contam como o mesmo
+  // two names of the same time zone, like Asia/Calcutta and Asia/Kolkata, count as the same
   const same = (a: string | null | undefined, b: string) => {
     if (!a) return false
     if (a.toLowerCase() === b.toLowerCase()) return true
@@ -96,7 +96,7 @@ export function TimeZonePicker({ value, onChange, places, noShortcuts, now, clas
     const fromPlaces = placed.map((p) => ({ value: PLACE + p.id, label: p.label, hint: [zoneCity(p.zone) ?? p.zone, offset(p.zone)].filter(Boolean).join(', '), icon: <MapPin size={15} /> }))
     const zones = listZones(data).map((name) => ({ value: name, label: zoneCity(name) ?? name, hint: [name, offset(name)].filter(Boolean).join(', ') }))
     return [...fromPlaces, ...zones]
-    // os offsets mudam com a hora, mas só duas vezes por ano; a lista é refeita quando os dados chegam
+    // the offsets change with the time, but only twice a year; the list is done again when the data arrives
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placed, data])
 
@@ -115,7 +115,7 @@ export function TimeZonePicker({ value, onChange, places, noShortcuts, now, clas
     <div className={cx('bz-tzpicker', className)}>
       <div>
         <TimeZoneMap value={value ?? undefined} onChange={(zone) => onChange(zone)} markers={places} onMarkerClick={(place) => onChange(place.zone, place)} now={now} />
-        {/* os limites vêm do timezone-boundary-builder, e a licença (ODbL) pede esta linha */}
+        {/* the boundaries come from timezone-boundary-builder, and the license (ODbL) asks for this line */}
         <p className="bz-tzpicker__credit">{t.timeZoneCredit}</p>
       </div>
       {(buttons.length > 0 || !noShortcuts) && (

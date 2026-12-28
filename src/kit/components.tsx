@@ -4,11 +4,11 @@ import { ArrowLeftRight, ChevronDown, Star } from 'lucide-react'
 
 export const cx = (...parts: (string | false | undefined | null)[]) => parts.filter(Boolean).join(' ')
 
-/* ---------- Botão ---------- */
+/* ---------- Button ---------- */
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: 'dark' | 'primary' | 'soft' | 'ghost' | 'outline' | 'danger'
   size?: 'md' | 'sm'
-  /** Mostra o giro de carregando e trava o clique. */
+  /** Shows the loading spinner and blocks the click. */
   loading?: boolean
   block?: boolean
   icon?: ReactNode
@@ -31,11 +31,11 @@ export function Button({ variant = 'dark', size = 'md', block, icon, loading, cl
 
 type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   dot?: boolean
-  /** md tem 40px, sm tem 34px e xs tem 28px. */
+  /** md is 40px, sm is 34px and xs is 28px. */
   size?: 'md' | 'sm' | 'xs'
-  /** ghost não tem fundo nem borda, bom para ações em linhas de tabela. */
+  /** ghost has no background and no border, good for actions in table rows. */
   variant?: 'default' | 'ghost'
-  /** Troca o ícone pelo giro de carregando e trava o clique. */
+  /** Puts the loading spinner in place of the icon and blocks the click. */
   loading?: boolean
 }
 
@@ -55,7 +55,7 @@ export function IconButton({ dot, size = 'md', variant = 'default', loading, cla
   )
 }
 
-/* ---------- Etiqueta ---------- */
+/* ---------- Badge ---------- */
 export type Tone = 'primary' | 'coral' | 'amber' | 'neutral' | 'dark' | 'solid-coral' | 'glass'
 
 export function Badge({ tone = 'primary', dot, children }: { tone?: Tone; dot?: boolean; children: ReactNode }) {
@@ -67,31 +67,31 @@ export function Badge({ tone = 'primary', dot, children }: { tone?: Tone; dot?: 
   )
 }
 
-/** Variação em %, verde quando sobe e coral quando cai. */
+/** Change in %, green when it goes up and coral when it goes down. */
 export function Delta({ value, suffix = '%', plain }: { value: number; suffix?: string; plain?: boolean }) {
   const { locale } = useText()
   const text = `${value > 0 ? '+' : ''}${value.toLocaleString(locale)}${suffix}`
   return <span className={cx('bz-delta', value < 0 && 'bz-delta--down', plain && 'bz-delta--plain')}>{text}</span>
 }
 
-/* ---------- Cartão ---------- */
+/* ---------- Card ---------- */
 type CardProps = {
   variant?: 'glass' | 'dark'
   flush?: boolean
   title?: ReactNode
-  /** Com `collapsible`, aparece embaixo do título só enquanto o cartão está aberto. */
+  /** With `collapsible`, it shows under the title only while the card is open. */
   subtitle?: ReactNode
-  /** Com `collapsible`, fica à direita do cabeçalho, fora do botão de abrir e fechar. */
+  /** With `collapsible`, it stays at the right of the header, outside the open and close button. */
   action?: ReactNode
   className?: string
   style?: CSSProperties
   children?: ReactNode
-  /** O cartão abre e fecha ao clicar no cabeçalho. O conteúdo só é montado na primeira vez que abre e depois fica montado. */
+  /** The card opens and closes with a click on the header. The content is mounted only the first time it opens, and stays mounted after that. */
   collapsible?: boolean
-  /** Aparece no lugar do conteúdo enquanto o cartão está fechado. */
+  /** Shown in place of the content while the card is closed. */
   summary?: ReactNode
   defaultOpen?: boolean
-  /** Passe `open` e `onOpenChange` para controlar de fora. */
+  /** Pass `open` and `onOpenChange` to control it from outside. */
   open?: boolean
   onOpenChange?: (open: boolean) => void
 }
@@ -158,7 +158,7 @@ export function Card({
   )
 }
 
-/* ---------- Navegação ---------- */
+/* ---------- Navigation ---------- */
 export type TabItem<T extends string> = { id: T; label: string; icon?: ReactNode }
 
 export function NavTabs<T extends string>({
@@ -205,7 +205,7 @@ export function Segmented<T extends string>({
   )
 }
 
-/* ---------- Contador de placas ---------- */
+/* ---------- Flip counter ---------- */
 export function FlipCounter({ label, value, caption }: { label: string; value: string; caption?: string }) {
   return (
     <div className="bz-flip" aria-label={`${label}: ${value}`}>
@@ -228,7 +228,7 @@ export function FlipCounter({ label, value, caption }: { label: string; value: s
   )
 }
 
-/* ---------- Barra de busca ---------- */
+/* ---------- Search bar ---------- */
 export function SearchBar({ children, count, action }: { children: ReactNode; count?: string; action?: ReactNode }) {
   return (
     <div className="bz-search" role="search">
@@ -261,7 +261,7 @@ export function SwapButton() {
   )
 }
 
-/* ---------- Avatar desenhado ---------- */
+/* ---------- Drawn avatar ---------- */
 const HAIR = [
   'M7 24c-1-10 5-18 13-18s14 8 13 18l-1 12H8z',
   'M9 19c0-8 5-13 11-13s11 5 11 13c-2-4-5-6-11-6s-9 2-11 6z',
@@ -289,7 +289,7 @@ export function Avatar({ name, size = 36 }: { name: string; size?: number }) {
   )
 }
 
-/* ---------- Progresso ---------- */
+/* ---------- Progress ---------- */
 export function ProgressBar({ value, tone }: { value: number; tone?: 'amber' | 'mint' | 'white' }) {
   return (
     <div className={cx('bz-bar', tone && `bz-bar--${tone}`)} role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
@@ -298,7 +298,7 @@ export function ProgressBar({ value, tone }: { value: number; tone?: 'amber' | '
   )
 }
 
-/** Barra em blocos. Os últimos blocos preenchidos ficam mais escuros e o alerta pinta o último de coral. */
+/** Bar made of blocks. The last filled blocks are darker, and the alert paints the last one in coral. */
 export function SegmentBar({ value, segments = 20, alert }: { value: number; segments?: number; alert?: boolean }) {
   const filled = Math.round((value / 100) * segments)
   return (
@@ -320,7 +320,7 @@ export function Ring({ value, size = 84, stroke = 8, label }: { value: number; s
   const { locale } = useText()
   const r = (size - stroke) / 2
   const c = 2 * Math.PI * r
-  // cada anel tem o seu id, para dois anéis na mesma página não dividirem o degradê
+  // each ring has its own id, so two rings on the same page do not share the gradient
   const grad = 'bz-ring-' + useId().replace(/:/g, '')
   return (
     <div className="bz-ring" style={{ width: size, height: size }}>

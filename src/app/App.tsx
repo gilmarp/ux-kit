@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Armchair, Bell, CalendarDays, ChevronDown, Hotel, KanbanSquare, LayoutGrid, LogOut, Moon, Palette, Plane, PlaneLanding, PlaneTakeoff, Search, Settings as Gear, Ticket, Sun, TrendingUp, Users } from 'lucide-react'
+import { Armchair, Bell, CalendarDays, ChevronDown, Hotel, KanbanSquare, Languages, LayoutGrid, LogOut, Moon, Palette, Plane, PlaneLanding, PlaneTakeoff, Search, Settings as Gear, Ticket, Sun, TrendingUp, Users } from 'lucide-react'
 import {
   Avatar,
   Button,
@@ -36,23 +36,24 @@ import { Login } from './Login'
 import { NOTICES } from './people'
 import { Logo } from './Logo'
 import './app.css'
+import { LANG, LOCALE, changeLang, tr } from './lang'
 
-type Route = PageId | 'equipe' | 'tarefas' | 'ajustes' | 'entrar' | 'kit'
-const PAGES: Route[] = ['voos', 'reservas', 'hoteis', 'receita', 'equipe', 'tarefas', 'ajustes', 'entrar', 'kit']
+type Route = PageId | 'team' | 'tasks' | 'settings' | 'login' | 'kit'
+const PAGES: Route[] = ['flights', 'bookings', 'hotels', 'revenue', 'team', 'tasks', 'settings', 'login', 'kit']
 const isPanel = (r: Route): r is PageId => r in HERO
 
 const TABS = [
-  { id: 'voos' as const, label: 'Voos', icon: <Plane size={16} /> },
-  { id: 'reservas' as const, label: 'Reservas', icon: <Ticket size={16} /> },
-  { id: 'hoteis' as const, label: 'Hotéis', icon: <Hotel size={16} /> },
-  { id: 'receita' as const, label: 'Receita', icon: <TrendingUp size={16} /> },
-  { id: 'equipe' as const, label: 'Equipe', icon: <Users size={16} /> },
-  { id: 'tarefas' as const, label: 'Tarefas', icon: <KanbanSquare size={16} /> },
+  { id: 'flights' as const, label: tr('Flights', 'Voos'), icon: <Plane size={16} /> },
+  { id: 'bookings' as const, label: tr('Bookings', 'Reservas'), icon: <Ticket size={16} /> },
+  { id: 'hotels' as const, label: tr('Hotels', 'Hotéis'), icon: <Hotel size={16} /> },
+  { id: 'revenue' as const, label: tr('Revenue', 'Receita'), icon: <TrendingUp size={16} /> },
+  { id: 'team' as const, label: tr('Team', 'Equipe'), icon: <Users size={16} /> },
+  { id: 'tasks' as const, label: tr('Tasks', 'Tarefas'), icon: <KanbanSquare size={16} /> },
 ]
 
 function readHash(): Route {
   const h = window.location.hash.replace('#/', '') as Route
-  return PAGES.includes(h) ? h : 'voos'
+  return PAGES.includes(h) ? h : 'flights'
 }
 
 function Clock() {
@@ -64,7 +65,7 @@ function Clock() {
   return (
     <div className="app-clock">
       <span>São Paulo</span>
-      <b>{now.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' })}</b>
+      <b>{now.toLocaleTimeString(LOCALE, { timeZone: 'America/Sao_Paulo', hourCycle: 'h23' })}</b>
     </div>
   )
 }
@@ -92,7 +93,7 @@ function Shell() {
     window.location.hash = `/${r}`
   }
 
-  const today = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
+  const today = new Date().toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' })
   const hero = isPanel(route) ? HERO[route] : null
   const [seen, setSeen] = useState(false)
   const confirm = useConfirm()
@@ -100,26 +101,26 @@ function Shell() {
   useHotkey('mod+k', () => setPalette((p) => !p))
 
   const leave = async () => {
-    if (await confirm({ title: 'Sair do Rota?', text: 'Você vai precisar entrar de novo para ver a malha.', confirmLabel: 'Sair', danger: true })) go('entrar')
+    if (await confirm({ title: tr('Sign out of Rota?', 'Sair do Rota?'), text: tr('You will need to sign in again to see the network.', 'Você vai precisar entrar de novo para ver a malha.'), confirmLabel: tr('Sign out', 'Sair'), danger: true })) go('login')
   }
   const commands: Command[] = [
-    ...TABS.map((tab) => ({ id: tab.id, label: tab.label, group: 'Telas', icon: tab.icon, onSelect: () => go(tab.id) })),
-    { id: 'ajustes', label: 'Ajustes', group: 'Telas', icon: <Gear size={16} />, keywords: 'conta perfil plano', onSelect: () => go('ajustes') },
-    { id: 'kit', label: 'UX Kit', group: 'Telas', icon: <LayoutGrid size={16} />, keywords: 'componentes', onSelect: () => go('kit') },
-    ...THEMES.map((th) => ({ id: `tema-${th.id}`, label: `Tema ${th.label}`, group: 'Aparência', icon: <Palette size={16} />, keywords: 'cor', onSelect: () => setTheme(th.id) })),
-    { id: 'claro', label: 'Modo claro', group: 'Aparência', icon: <Sun size={16} />, onSelect: () => setMode('light') },
-    { id: 'escuro', label: 'Modo escuro', group: 'Aparência', icon: <Moon size={16} />, keywords: 'noite dark', onSelect: () => setMode('dark') },
-    { id: 'sair', label: 'Sair', group: 'Conta', icon: <LogOut size={16} />, onSelect: leave },
+    ...TABS.map((tab) => ({ id: tab.id, label: tab.label, group: tr('Screens', 'Telas'), icon: tab.icon, onSelect: () => go(tab.id) })),
+    { id: 'settings', label: tr('Settings', 'Ajustes'), group: tr('Screens', 'Telas'), icon: <Gear size={16} />, keywords: tr('account profile plan', 'conta perfil plano'), onSelect: () => go('settings') },
+    { id: 'kit', label: 'UX Kit', group: tr('Screens', 'Telas'), icon: <LayoutGrid size={16} />, keywords: tr('components', 'componentes'), onSelect: () => go('kit') },
+    ...THEMES.map((th) => ({ id: `theme-${th.id}`, label: tr(`${th.label} theme`, `Tema ${th.label}`), group: tr('Appearance', 'Aparência'), icon: <Palette size={16} />, keywords: tr('color', 'cor'), onSelect: () => setTheme(th.id) })),
+    { id: 'light', label: tr('Light mode', 'Modo claro'), group: tr('Appearance', 'Aparência'), icon: <Sun size={16} />, onSelect: () => setMode('light') },
+    { id: 'dark', label: tr('Dark mode', 'Modo escuro'), group: tr('Appearance', 'Aparência'), icon: <Moon size={16} />, keywords: tr('night', 'noite dark'), onSelect: () => setMode('dark') },
+    { id: 'signout', label: tr('Sign out', 'Sair'), group: tr('Account', 'Conta'), icon: <LogOut size={16} />, onSelect: leave },
   ]
 
-  if (route === 'entrar') return <Login />
+  if (route === 'login') return <Login />
 
   return (
     <div className="app">
       <CommandPalette open={palette} onClose={() => setPalette(false)} commands={commands} />
       <header className="app-top">
         <div className="app-left">
-          <a className="app-brand" href="#/voos">
+          <a className="app-brand" href="#/flights">
             <Logo />
             <span>Rota</span>
           </a>
@@ -130,15 +131,15 @@ function Shell() {
         <NavTabs items={TABS} value={route as (typeof TABS)[number]['id']} onChange={go} />
         <div className="app-user">
           <Clock />
-          <Tooltip label="Buscar, Ctrl K" placement="bottom">
-            <IconButton aria-label="Buscar telas e ações" onClick={() => setPalette(true)}>
+          <Tooltip label={tr('Search, Ctrl K', 'Buscar, Ctrl K')} placement="bottom">
+            <IconButton aria-label={tr('Search screens and actions', 'Buscar telas e ações')} onClick={() => setPalette(true)}>
               <Search size={18} />
             </IconButton>
           </Tooltip>
           <Popover
             width={340}
             trigger={
-              <IconButton dot={!seen} aria-label="Avisos" onClick={() => setSeen(true)}>
+              <IconButton dot={!seen} aria-label={tr('Notifications', 'Avisos')} onClick={() => setSeen(true)}>
                 <Bell size={18} />
               </IconButton>
             }
@@ -146,8 +147,8 @@ function Shell() {
             {(close) => (
               <div className="app-notices">
                 <div className="app-notices__head">
-                  <b>Avisos</b>
-                  <small>{NOTICES.length} novos</small>
+                  <b>{tr('Notifications', 'Avisos')}</b>
+                  <small>{NOTICES.length} {tr('new', 'novos')}</small>
                 </div>
                 <Timeline items={NOTICES} />
                 <Button
@@ -156,10 +157,10 @@ function Shell() {
                   block
                   onClick={() => {
                     close()
-                    go('ajustes')
+                    go('settings')
                   }}
                 >
-                  Ajustar avisos
+                  {tr('Notification settings', 'Ajustar avisos')}
                 </Button>
               </div>
             )}
@@ -172,7 +173,7 @@ function Shell() {
               </div>
             }
             trigger={
-              <button type="button" className="app-userbtn" aria-label="Menu da conta">
+              <button type="button" className="app-userbtn" aria-label={tr('Account menu', 'Menu da conta')}>
                 <Avatar name={USER.name} size={40} />
                 <span className="app-user__text">
                   <b>{USER.name}</b>
@@ -182,10 +183,11 @@ function Shell() {
               </button>
             }
             items={[
-              { id: 'ajustes', label: 'Ajustes', icon: <Gear size={16} />, onSelect: () => go('ajustes') },
-              { id: 'equipe', label: 'Equipe', icon: <Users size={16} />, onSelect: () => go('equipe') },
+              { id: 'settings', label: tr('Settings', 'Ajustes'), icon: <Gear size={16} />, onSelect: () => go('settings') },
+              { id: 'team', label: tr('Team', 'Equipe'), icon: <Users size={16} />, onSelect: () => go('team') },
               { id: 'kit', label: 'UX Kit', icon: <LayoutGrid size={16} />, onSelect: () => go('kit') },
-              { id: 'sair', label: 'Sair', icon: <LogOut size={16} />, danger: true, divider: true, onSelect: leave },
+              { id: 'lang', label: LANG === 'en' ? 'Português' : 'English', icon: <Languages size={16} />, onSelect: () => changeLang(LANG === 'en' ? 'pt' : 'en') },
+              { id: 'signout', label: tr('Sign out', 'Sair'), icon: <LogOut size={16} />, danger: true, divider: true, onSelect: leave },
             ]}
           />
         </div>
@@ -195,7 +197,7 @@ function Shell() {
         <>
           <section className="app-hero" key={route}>
             <div>
-              <p className="app-hero__date">{today.charAt(0).toUpperCase() + today.slice(1)}, base São Paulo</p>
+              <p className="app-hero__date">{today.charAt(0).toUpperCase() + today.slice(1)}{tr(', São Paulo base', ', base São Paulo')}</p>
               <h1>{hero.title}</h1>
               <p className="app-hero__sub">{hero.sub}</p>
             </div>
@@ -209,30 +211,30 @@ function Shell() {
           <SearchBar
             count={hero.count}
             action={
-              <Button icon={<Search size={17} />}>Buscar</Button>
+              <Button icon={<Search size={17} />}>{tr('Search', 'Buscar')}</Button>
             }
           >
-            <Field icon={<PlaneTakeoff size={19} />} label="De" value="Qualquer base" chevron />
+            <Field icon={<PlaneTakeoff size={19} />} label={tr('From', 'De')} value={tr('Any base', 'Qualquer base')} chevron />
             <SwapButton />
-            <Field icon={<PlaneLanding size={19} />} label="Para" value="Todos os destinos" chevron />
-            <Field icon={<CalendarDays size={19} />} label="Datas" value="28 nov a 4 dez" />
-            <Field icon={<Armchair size={19} />} label="Cabine" value="Todas as cabines" />
+            <Field icon={<PlaneLanding size={19} />} label={tr('To', 'Para')} value={tr('All destinations', 'Todos os destinos')} chevron />
+            <Field icon={<CalendarDays size={19} />} label={tr('Dates', 'Datas')} value={tr('Nov 28 to Dec 4', '28 nov a 4 dez')} />
+            <Field icon={<Armchair size={19} />} label={tr('Cabin', 'Cabine')} value={tr('All cabins', 'Todas as cabines')} />
           </SearchBar>
 
           <main className="app-main" key={`m-${route}`}>
-            {route === 'voos' && <Flights />}
-            {route === 'reservas' && <Bookings />}
-            {route === 'hoteis' && <Hotels />}
-            {route === 'receita' && <Revenue />}
+            {route === 'flights' && <Flights />}
+            {route === 'bookings' && <Bookings />}
+            {route === 'hotels' && <Hotels />}
+            {route === 'revenue' && <Revenue />}
           </main>
         </>
       ) : route === 'kit' ? (
         <KitPage />
       ) : (
         <main className="app-main app-main--page" key={route}>
-          {route === 'equipe' && <Team />}
-          {route === 'tarefas' && <Tasks />}
-          {route === 'ajustes' && <Settings />}
+          {route === 'team' && <Team />}
+          {route === 'tasks' && <Tasks />}
+          {route === 'settings' && <Settings />}
         </main>
       )}
     </div>

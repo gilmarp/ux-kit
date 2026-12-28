@@ -10,47 +10,47 @@ function Page() {
   return (
     <>
       <div ref={ref} className="bz-sticky__mark" />
-      <StickyBar show={past} lead={<b>Produção</b>} home={<a href="/">Início</a>} actions={<button>Atualizar</button>}>
-        <span>abas</span>
+      <StickyBar show={past} lead={<b>Production</b>} home={<a href="/">Home</a>} actions={<button>Refresh</button>}>
+        <span>tabs</span>
       </StickyBar>
       <StickyBarExtra>
-        <small>Execução 42</small>
+        <small>Run 42</small>
       </StickyBarExtra>
     </>
   )
 }
 
 describe('StickyBar', () => {
-  it('fica escondida até o marco sair por cima da janela', () => {
+  it('stays hidden until the mark leaves the window at the top', () => {
     render(<Page />)
     const bar = document.querySelector('.bz-sticky')!
-    expect(bar).toHaveAttribute('aria-label', 'Resumo da página')
+    expect(bar).toHaveAttribute('aria-label', 'Page summary')
     expect(bar).not.toHaveClass('is-on')
     expect(bar).toHaveAttribute('aria-hidden', 'true')
-    // saiu por baixo: continua escondida
+    // left at the bottom: still hidden
     act(() => observers[0].fire(false, 900))
     expect(bar).not.toHaveClass('is-on')
-    // saiu por cima: aparece
+    // left at the top: it shows
     act(() => observers[0].fire(false, -20))
     expect(bar).toHaveClass('is-on')
     expect(bar).toHaveAttribute('aria-hidden', 'false')
-    // enquanto aparece, avisa a página do espaço que ocupa
+    // while it shows, it tells the page how much space it takes
     expect(document.documentElement.style.getPropertyValue('--bz-sticky-offset')).toBe('66px')
-    // voltou para a tela: some de novo
+    // back on the screen: hidden again
     act(() => observers[0].fire(true, 10))
     expect(bar).not.toHaveClass('is-on')
     expect(document.documentElement.style.getPropertyValue('--bz-sticky-offset')).toBe('')
   })
 
-  it('é desenhada no body, fora do contêiner da página', () => {
+  it('is drawn in the body, outside the page container', () => {
     const { container } = render(<Page />)
     expect(container.querySelector('.bz-sticky')).toBeNull()
     expect(document.body.querySelector('.bz-sticky')).not.toBeNull()
   })
 
-  it('StickyBarExtra põe o conteúdo dentro da barra, depois do lead', async () => {
+  it('StickyBarExtra puts the content inside the bar, after the lead', async () => {
     render(<Page />)
-    await waitFor(() => expect(document.querySelector('.bz-sticky__extra')).toHaveTextContent('Execução 42'))
+    await waitFor(() => expect(document.querySelector('.bz-sticky__extra')).toHaveTextContent('Run 42'))
     const parts = [...document.querySelector('.bz-sticky__in')!.children].map((el) => el.className)
     expect(parts).toEqual(['bz-sticky__home', 'bz-sticky__lead', 'bz-sticky__extra', 'bz-sticky__mid', 'bz-sticky__actions'])
   })
@@ -59,48 +59,48 @@ describe('StickyBar', () => {
 describe('AppShell', () => {
   const groups = [
     {
-      title: 'Operação',
+      title: 'Operation',
       items: [
-        { id: 'inicio', label: 'Início' },
-        { id: 'voos', label: 'Voos' },
-        { id: 'reservas', label: 'Reservas', badge: 12 },
-        { id: 'equipe', label: 'Equipe' },
-        { id: 'ajustes', label: 'Ajustes' },
+        { id: 'home', label: 'Home' },
+        { id: 'flights', label: 'Flights' },
+        { id: 'bookings', label: 'Bookings', badge: 12 },
+        { id: 'team', label: 'Team' },
+        { id: 'settings', label: 'Settings' },
       ],
     },
   ]
 
-  it('marca a tela atual, troca de tela e recolhe o menu', async () => {
+  it('marks the current screen, changes the screen and collapses the menu', async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
     const { container } = render(
-      <AppShell groups={groups} value="voos" onChange={onChange}>
-        conteúdo
+      <AppShell groups={groups} value="flights" onChange={onChange}>
+        content
       </AppShell>,
     )
     const side = container.querySelector('.bz-shell__side')!
-    expect(side.querySelector('[aria-current="page"]')).toHaveTextContent('Voos')
+    expect(side.querySelector('[aria-current="page"]')).toHaveTextContent('Flights')
     await user.click(side.querySelectorAll('button')[2])
-    expect(onChange).toHaveBeenCalledWith('reservas')
-    await user.click(screen.getByRole('button', { name: 'Recolher menu' }))
+    expect(onChange).toHaveBeenCalledWith('bookings')
+    await user.click(screen.getByRole('button', { name: 'Collapse menu' }))
     expect(container.querySelector('.bz-shell')).toHaveClass('is-collapsed')
-    expect(screen.getByRole('button', { name: 'Abrir menu' })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('button', { name: 'Expand menu' })).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('a barra de baixo mostra quatro itens e o resto fica em Mais', async () => {
+  it('the bottom bar shows four items and the rest goes in More', async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
     const { container } = render(
-      <AppShell groups={groups} value="voos" onChange={onChange}>
-        conteúdo
+      <AppShell groups={groups} value="flights" onChange={onChange}>
+        content
       </AppShell>,
     )
     const bottom = container.querySelector('.bz-shell__bottom')!
     expect(bottom.querySelectorAll('button')).toHaveLength(5)
     await user.click(bottom.querySelectorAll('button')[4])
     const sheet = container.querySelector('.bz-shell__sheet')!
-    await user.click([...sheet.querySelectorAll('button')].find((b) => b.textContent === 'Ajustes')!)
-    expect(onChange).toHaveBeenCalledWith('ajustes')
+    await user.click([...sheet.querySelectorAll('button')].find((b) => b.textContent === 'Settings')!)
+    expect(onChange).toHaveBeenCalledWith('settings')
     expect(container.querySelector('.bz-shell__sheet')).toBeNull()
   })
 })
@@ -116,7 +116,7 @@ function HintPage({ top = 2000, side, ready, loading }: { top?: number; side?: '
         }}
       />
       {loading && <Skeleton />}
-      <ScrollHint target={target} label="Gráficos mais abaixo" icon={<i>g</i>} delay={100} fadeDistance={200} side={side} ready={ready} />
+      <ScrollHint target={target} label="Charts further down" icon={<i>g</i>} delay={100} fadeDistance={200} side={side} ready={ready} />
     </>
   )
 }
@@ -130,14 +130,14 @@ describe('ScrollHint', () => {
   }
   const hint = () => document.querySelector<HTMLElement>('.bz-scrollhint')
 
-  it('aparece depois da espera, sobe e some com a rolagem, e não volta', () => {
+  it('shows after the wait, goes up and fades with the scroll, and does not come back', () => {
     vi.useFakeTimers()
     try {
       scrollTo(0)
       render(<HintPage side="left" />)
       expect(hint()).toBeNull()
       act(() => void vi.advanceTimersByTime(100))
-      expect(hint()).toHaveAttribute('aria-label', 'Gráficos mais abaixo')
+      expect(hint()).toHaveAttribute('aria-label', 'Charts further down')
       expect(hint()).toHaveClass('bz-scrollhint--left')
       scrollTo(50)
       expect(hint()!.style.getPropertyValue('--bz-scrollhint-rise')).toBe('-50px')
@@ -153,7 +153,7 @@ describe('ScrollHint', () => {
     }
   })
 
-  it('não aparece se a pessoa rolar antes', () => {
+  it('does not show if the person scrolls before', () => {
     vi.useFakeTimers()
     try {
       scrollTo(0)
@@ -168,7 +168,7 @@ describe('ScrollHint', () => {
     }
   })
 
-  it('não aparece se a parte já está na janela', () => {
+  it('does not show if the part is already in the window', () => {
     vi.useFakeTimers()
     try {
       scrollTo(0)
@@ -180,7 +180,7 @@ describe('ScrollHint', () => {
     }
   })
 
-  it('espera a página terminar de carregar, e a espera conta de novo depois', () => {
+  it('waits for the page to finish loading, and the wait counts again after that', () => {
     vi.useFakeTimers()
     try {
       scrollTo(0)
@@ -188,7 +188,7 @@ describe('ScrollHint', () => {
       act(() => void vi.advanceTimersByTime(5000))
       expect(hint()).toBeNull()
       rerender(<HintPage />)
-      // viu que acabou de carregar, mas ainda espera o `delay` de novo
+      // it saw that the loading ended, but it still waits the `delay` again
       act(() => void vi.advanceTimersByTime(150))
       expect(hint()).toBeNull()
       act(() => void vi.advanceTimersByTime(100))
@@ -198,7 +198,7 @@ describe('ScrollHint', () => {
     }
   })
 
-  it('com ready false espera o app, e desiste se a página nunca fica pronta', () => {
+  it('with ready false waits for the app, and gives up if the page never gets ready', () => {
     vi.useFakeTimers()
     try {
       scrollTo(0)
@@ -220,7 +220,7 @@ describe('ScrollHint', () => {
     }
   })
 
-  it('o clique rola até a parte', () => {
+  it('a click scrolls to the part', () => {
     vi.useFakeTimers()
     try {
       scrollTo(0)

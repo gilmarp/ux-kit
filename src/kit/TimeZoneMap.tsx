@@ -8,27 +8,27 @@ import { bandsOf, dotsFor, loadZones, offsetLabel, offsetOrStd, useMinute, zoneA
 export { zoneAt, zoneCoords } from './timezones'
 
 /**
- * Um lugar com nome no mapa. Passe o fuso, a latitude e longitude, ou os dois.
- * Só com `zone` o pino fica na cidade do fuso. Só com `lat` e `lon` o pino fica no lugar e o fuso vem da
- * grade do mapa. Com os dois, o pino fica no lugar e vale o fuso passado.
+ * A place with a name on the map. Pass the time zone, the latitude and longitude, or both.
+ * With only `zone` the pin is at the city of the time zone. With only `lat` and `lon` the pin is at the place and the
+ * time zone comes from the map grid. With both, the pin is at the place and the given time zone is used.
  */
 export type TimeZoneMarker = { id: string; label: string; tone?: 'default' | 'warn'; zone?: string; lat?: number; lon?: number }
-/** O marcador com o fuso já descoberto, como chega no clique e na dica. */
+/** The marker with its time zone already found, as it comes in the click and in the tooltip. */
 export type TimeZonePlaced = TimeZoneMarker & { zone: string }
 export type TimeZoneBand = { offsetMinutes: number; label: string }
 
 type Props = {
-  /** Fuso IANA escolhido. A faixa dele fica marcada e um pino vai na cidade. */
+  /** Chosen IANA time zone. Its band is highlighted and a pin goes on the city. */
   value?: string
-  /** Recebe o fuso IANA do ponto clicado. No mar são os fusos náuticos, como Etc/GMT+5. */
+  /** Gets the IANA time zone of the clicked point. At sea they are the nautical ones, like Etc/GMT+5. */
   onChange?: (zone: string) => void
-  /** Pinos com rótulo: na cidade do fuso, ou no `lat` e `lon` de cada um. Os do mesmo fuso que ficam juntos viram um pino só. */
+  /** Pins with a label: at the city of the time zone, or at the `lat` and `lon` of each one. Pins of the same time zone that are close become one. */
   markers?: TimeZoneMarker[]
-  /** Clique num pino. Recebe o primeiro marcador e todos os do pino. Sem isto, o clique escolhe o fuso do pino. */
+  /** Click on a pin. Gets the first marker and all the markers of the pin. Without this, the click picks the time zone of the pin. */
   onMarkerClick?: (marker: TimeZonePlaced, group: TimeZonePlaced[]) => void
-  /** Momento usado nos offsets e na hora da dica. Sem ele vale a hora atual, atualizada a cada minuto. */
+  /** Moment used for the offsets and for the time in the tooltip. Without it the current time is used, updated every minute. */
   now?: Date
-  /** Conteúdo da dica. `zone` é o fuso sob o ponteiro (ou o que o Enter escolhe). */
+  /** Content of the tooltip. `zone` is the time zone under the pointer (or the one that Enter picks). */
   renderTip?: (band: TimeZoneBand, markers: TimeZonePlaced[], zone: string | undefined) => ReactNode
   'aria-label'?: string
   className?: string
@@ -39,18 +39,18 @@ type Spot = { marker: TimeZonePlaced; zone: number; lat: number; lon: number }
 type Hover = { zone: number; pin: number | null; x: number; y: number }
 type Box = { pin: number; x0: number; y0: number; x1: number; y1: number }
 
-// menor distância entre pontos, em px; o passo da grade sobe até caber
+// smallest distance between dots, in px; the grid step goes up until it fits
 const MIN_GAP = 3.6
 const STEPS = [1, 2, 3, 4, 6]
 const PIN_HIT = 9
-// marcadores do mesmo fuso a menos disto, em px, viram um pino só
+// markers of the same time zone closer than this, in px, become one pin
 const PIN_JOIN = 12
 
 function stepFor(width: number, cols: number) {
   return STEPS.find((s) => (width / cols) * s >= MIN_GAP) ?? STEPS[STEPS.length - 1]
 }
 
-/** Mapa-múndi plano e pontilhado para escolher o fuso horário. As faixas seguem o horário de verão de hoje. */
+/** Flat dotted world map to pick the time zone. The bands follow the daylight saving time of today. */
 export function TimeZoneMap({ value, onChange, markers, onMarkerClick, now, renderTip, className, 'aria-label': ariaLabel }: Props) {
   const { t, locale } = useText()
   const id = useId()
@@ -94,7 +94,7 @@ export function TimeZoneMap({ value, onChange, markers, onMarkerClick, now, rend
   const valueIdx = data ? zoneIndex(data, value) : undefined
   const valueOff = value ? offsetOrStd(data, value, at, offsets ?? undefined) : undefined
 
-  // Cada marcador com o fuso e o lugar já descobertos. O que não dá para pôr no mapa fica de fora.
+  // Each marker with its time zone and place already found. What cannot go on the map is left out.
   const spots: Spot[] = useMemo(() => {
     if (!data) return []
     return (markers ?? []).flatMap((m) => {
@@ -122,7 +122,7 @@ export function TimeZoneMap({ value, onChange, markers, onMarkerClick, now, rend
   const { w, h } = size
   const dots: Dots | null = useMemo(() => (data && w > 0 ? dotsFor(data, stepFor(w, data.cols)) : null), [data, w])
 
-  // posição em px de uma latitude e longitude
+  // position in px of a latitude and longitude
   const project = (lat: number, lon: number) => (data ? { x: ((lon + 180) / 360) * w, y: ((data.top - lat) / data.rows) * h } : { x: 0, y: 0 })
   const inMap = (lat: number) => !!data && lat <= data.top && lat >= data.top - data.rows
 
@@ -146,7 +146,7 @@ export function TimeZoneMap({ value, onChange, markers, onMarkerClick, now, rend
 
   const hoverOff = hover && offsets ? offsets[hover.zone] : active !== null && keyTip ? active : null
 
-  /* ---------- desenho ---------- */
+  /* ---------- drawing ---------- */
   useEffect(() => {
     const cv = canvas.current
     const ctx = cv?.getContext('2d')
@@ -176,7 +176,7 @@ export function TimeZoneMap({ value, onChange, markers, onMarkerClick, now, rend
       ? { land: 'rgba(255,255,255,.26)', sea: `rgba(${c300},.09)`, hotLand: `rgba(${c300},.95)`, hotSea: `rgba(${c400},.55)`, pin: '255,255,255', edge: `rgb(${c900})`, text: 'rgba(255,255,255,.95)', textEdge: `rgba(${c900},.9)` }
       : { land: `rgba(${c800},.3)`, sea: `rgba(${c600},.11)`, hotLand: `rgba(${c500},.95)`, hotSea: `rgba(${c500},.5)`, pin: c700, edge: '#fff', text: `rgba(${ink},.95)`, textEdge: 'rgba(255,255,255,.92)' }
 
-    // camada dos pontos, refeita só quando algo daqui muda
+    // the layer of dots, done again only when something here changes
     const layer = document.createElement('canvas')
     layer.width = cv.width
     layer.height = cv.height
@@ -214,7 +214,7 @@ export function TimeZoneMap({ value, onChange, markers, onMarkerClick, now, rend
     lc.fillStyle = `rgba(${hub},${valHot ? 1 : 0.92})`
     lc.fill(paths.valLand)
 
-    // rótulos dos pinos: à direita, à esquerda, ou só o pino quando não cabe
+    // labels of the pins: at the right, at the left, or only the pin when it does not fit
     ctx.font = '700 11px Urbanist Variable, Urbanist, sans-serif'
     const taken: Box[] = []
     const labels = pins.map((p, i) => {
@@ -293,7 +293,7 @@ export function TimeZoneMap({ value, onChange, markers, onMarkerClick, now, rend
     return () => cancelAnimationFrame(raf)
   }, [data, dots, offsets, w, h, hoverOff, valueOff, valuePin, pins, hover?.pin, themeTick])
 
-  /* ---------- ponteiro ---------- */
+  /* ---------- pointer ---------- */
   const hit = (clientX: number, clientY: number): Omit<Hover, 'x' | 'y'> | null => {
     if (!data || !dots || !wrap.current) return null
     const rect = wrap.current.getBoundingClientRect()
@@ -333,7 +333,7 @@ export function TimeZoneMap({ value, onChange, markers, onMarkerClick, now, rend
     onChange?.(data.names[got.zone])
   }
 
-  /* ---------- teclado ---------- */
+  /* ---------- keyboard ---------- */
   const startBand = () => {
     if (valueOff !== undefined && bands.some((b) => b.offset === valueOff)) return valueOff
     const local = offsetOrStd(data, Intl.DateTimeFormat().resolvedOptions().timeZone, at)
@@ -349,7 +349,7 @@ export function TimeZoneMap({ value, onChange, markers, onMarkerClick, now, rend
       const cur = active ?? startBand()
       const i = bands.findIndex((b) => b.offset === cur)
       if (!keyTip && i >= 0 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
-        // a primeira seta só mostra a faixa em que o foco está
+        // the first arrow key only shows the band that has the focus
         setActive(cur)
         return
       }
@@ -364,7 +364,7 @@ export function TimeZoneMap({ value, onChange, markers, onMarkerClick, now, rend
     }
   }
 
-  /* ---------- dica ---------- */
+  /* ---------- tooltip ---------- */
   const tipBand = hover && offsets ? offsets[hover.zone] : keyTip && active !== null ? active : null
   let tip: { x: number; y: number; zone: string | undefined; list: TimeZonePlaced[] } | null = null
   if (tipBand !== null && data && wrap.current) {
@@ -447,7 +447,7 @@ export function TimeZoneMap({ value, onChange, markers, onMarkerClick, now, rend
   )
 }
 
-/** Dica presa ao ponteiro, em portal para não ser cortada pela janela modal. */
+/** Tooltip that follows the pointer, in a portal so the modal does not cut it. */
 function MapTip({ x, y, children }: { x: number; y: number; children: ReactNode }) {
   const ref = useKeepOnScreen()
   if (typeof document === 'undefined') return null

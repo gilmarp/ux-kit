@@ -1,16 +1,17 @@
 import { useState } from 'react'
 import { Armchair, Car, Luggage, Plane, QrCode, Send, Users, Zap } from 'lucide-react'
 import { AreaChart, Avatar, Badge, Barcode, Button, Card, Delta, Legend, Segmented, cx, type Tone } from '../kit'
-import { BOOKINGS, BOOKING_COUNTS, TREND, type Booking, type BookingStatus } from './data'
+import { BOOKINGS, BOOKING_COUNTS, CABIN_LABEL, TREND, type Booking, type BookingStatus } from './data'
 import { Logo } from './Logo'
+import { LOCALE, tr } from './lang'
 
 const STATUS: Record<BookingStatus, { label: string; tone: Tone }> = {
-  confirmada: { label: 'Confirmada', tone: 'primary' },
-  pendente: { label: 'Pendente', tone: 'amber' },
-  cancelada: { label: 'Cancelada', tone: 'coral' },
+  confirmed: { label: tr('Confirmed', 'Confirmada'), tone: 'primary' },
+  pending: { label: tr('Pending', 'Pendente'), tone: 'amber' },
+  canceled: { label: tr('Canceled', 'Cancelada'), tone: 'coral' },
 }
 
-type Filter = 'todas' | BookingStatus
+type Filter = 'all' | BookingStatus
 type Metric = 'bookings' | 'revenue'
 
 function BoardingPass({ b }: { b: Booking }) {
@@ -22,7 +23,7 @@ function BoardingPass({ b }: { b: Booking }) {
             <Logo /> Rota
           </span>
           <small>
-            Cartão de embarque <i />
+            {tr('Boarding pass', 'Cartão de embarque')} <i />
           </small>
         </div>
         <div className="pass__leg">
@@ -49,24 +50,24 @@ function BoardingPass({ b }: { b: Booking }) {
         <div className="pass__who">
           <Avatar name={b.name} size={38} />
           <div>
-            <small>Passageiro</small>
+            <small>{tr('Passenger', 'Passageiro')}</small>
             <b>
               {b.name} {b.extra > 0 && <span>+{b.extra}</span>}
             </b>
           </div>
           <div>
-            <small>Cabine</small>
-            <Badge tone={b.cabin === 'Econômica' ? 'neutral' : 'dark'}>{b.cabin}</Badge>
+            <small>{tr('Cabin', 'Cabine')}</small>
+            <Badge tone={b.cabin === 'Economy' ? 'neutral' : 'dark'}>{CABIN_LABEL[b.cabin]}</Badge>
           </div>
         </div>
         <dl className="pass__grid">
           {[
-            ['Voo', b.flight],
-            ['Data', b.day],
-            ['Partida', b.departs],
-            ['Portão', b.gate],
-            ['Assento', b.seat],
-            ['Embarque', b.boarding],
+            [tr('Flight', 'Voo'), b.flight],
+            [tr('Date', 'Data'), b.day],
+            [tr('Departure', 'Partida'), b.departs],
+            [tr('Gate', 'Portão'), b.gate],
+            [tr('Seat', 'Assento'), b.seat],
+            [tr('Boarding', 'Embarque'), b.boarding],
           ].map(([k, v]) => (
             <div key={k}>
               <dt>{k}</dt>
@@ -82,37 +83,37 @@ function BoardingPass({ b }: { b: Booking }) {
         <Barcode value={b.ref} />
         <div className="pass__ref">
           <div>
-            <small>Código da reserva</small>
+            <small>{tr('Booking code', 'Código da reserva')}</small>
             <b className="pass__code">{b.ref}</b>
           </div>
           <div style={{ textAlign: 'right' }}>
             <b className="pass__total">{b.total}</b>
             <div className="pass__meta">
               <span>
-                <Luggage size={13} /> {b.bags} malas
+                <Luggage size={13} /> {b.bags} {tr('bags', 'malas')}
               </span>
               <Badge tone={STATUS[b.status].tone}>{STATUS[b.status].label}</Badge>
             </div>
           </div>
         </div>
-        <small>Incluído</small>
+        <small>{tr('Included', 'Incluído')}</small>
         <div className="pass__chips">
           <span>
-            <Armchair size={13} /> Sala VIP
+            <Armchair size={13} /> {tr('VIP lounge', 'Sala VIP')}
           </span>
           <span>
-            <Zap size={13} /> Embarque prioritário
+            <Zap size={13} /> {tr('Priority boarding', 'Embarque prioritário')}
           </span>
           <span>
-            <Car size={13} /> Transfer até {b.from}
+            <Car size={13} /> {tr('Transfer to', 'Transfer até')} {b.from}
           </span>
         </div>
         <div className="pass__actions">
           <Button block icon={<Send size={16} />}>
-            Enviar ao passageiro
+            {tr('Send to the passenger', 'Enviar ao passageiro')}
           </Button>
           <Button variant="ghost" icon={<QrCode size={16} />}>
-            Tarifa e QR
+            {tr('Fare and QR', 'Tarifa e QR')}
           </Button>
         </div>
       </div>
@@ -122,10 +123,10 @@ function BoardingPass({ b }: { b: Booking }) {
 
 export function Bookings() {
   const [metric, setMetric] = useState<Metric>('bookings')
-  const [filter, setFilter] = useState<Filter>('todas')
+  const [filter, setFilter] = useState<Filter>('all')
   const [selected, setSelected] = useState(BOOKINGS[0].ref)
   const m = TREND[metric]
-  const rows = BOOKINGS.filter((b) => filter === 'todas' || b.status === filter)
+  const rows = BOOKINGS.filter((b) => filter === 'all' || b.status === filter)
   const current = BOOKINGS.find((b) => b.ref === selected) ?? BOOKINGS[0]
 
   return (
@@ -134,22 +135,22 @@ export function Bookings() {
         <Card>
           <div className="trend__head">
             <div>
-              <h3 className="bz-card__title">Tendência de reservas</h3>
+              <h3 className="bz-card__title">{tr('Bookings trend', 'Tendência de reservas')}</h3>
               <div className="trend__total">
                 <strong>{m.total}</strong>
                 <Delta value={m.delta} />
-                <span>últimos 30 dias contra o ano passado</span>
+                <span>{tr('last 30 days against last year', 'últimos 30 dias contra o ano passado')}</span>
               </div>
             </div>
             <div className="trend__tools">
-              <Legend color="var(--bz-primary-text)" label="Este ano" line="solid" />
-              <Legend color="#9db0b3" label="Ano passado" line="dashed" />
+              <Legend color="var(--bz-primary-text)" label={tr('This year', 'Este ano')} line="solid" />
+              <Legend color="#9db0b3" label={tr('Last year', 'Ano passado')} line="dashed" />
               <Segmented<Metric>
                 value={metric}
                 onChange={setMetric}
                 items={[
-                  { id: 'bookings', label: 'Reservas' },
-                  { id: 'revenue', label: 'Receita' },
+                  { id: 'bookings', label: tr('Bookings', 'Reservas') },
+                  { id: 'revenue', label: tr('Revenue', 'Receita') },
                 ]}
               />
             </div>
@@ -159,26 +160,26 @@ export function Bookings() {
             height={190}
             labels={TREND.labels}
             max={m.max}
-            format={(v) => (metric === 'revenue' ? `${v.toLocaleString('pt-BR')}M` : v.toLocaleString('pt-BR'))}
+            format={(v) => (metric === 'revenue' ? `${v.toLocaleString(LOCALE)}M` : v.toLocaleString(LOCALE))}
             series={[
-              { id: 'prev', name: 'Ano passado', data: m.prev, variant: 'dashed' },
-              { id: 'now', name: 'Este ano', data: m.now, area: true, endDot: true },
+              { id: 'prev', name: tr('Last year', 'Ano passado'), data: m.prev, variant: 'dashed' },
+              { id: 'now', name: tr('This year', 'Este ano'), data: m.now, area: true, endDot: true },
             ]}
           />
         </Card>
 
         <Card
-          title="Reservas recentes"
-          subtitle="Escolha uma reserva para abrir o cartão de embarque"
+          title={tr('Recent bookings', 'Reservas recentes')}
+          subtitle={tr('Pick a booking to open the boarding pass', 'Escolha uma reserva para abrir o cartão de embarque')}
           action={
             <Segmented<Filter>
               value={filter}
               onChange={setFilter}
               items={[
-                { id: 'todas', label: 'Todas', count: BOOKING_COUNTS.todas },
-                { id: 'confirmada', label: 'Confirmadas', count: BOOKING_COUNTS.confirmada },
-                { id: 'pendente', label: 'Pendentes', count: BOOKING_COUNTS.pendente },
-                { id: 'cancelada', label: 'Canceladas', count: BOOKING_COUNTS.cancelada },
+                { id: 'all', label: tr('All', 'Todas'), count: BOOKING_COUNTS.all },
+                { id: 'confirmed', label: tr('Confirmed', 'Confirmadas'), count: BOOKING_COUNTS.confirmed },
+                { id: 'pending', label: tr('Pending', 'Pendentes'), count: BOOKING_COUNTS.pending },
+                { id: 'canceled', label: tr('Canceled', 'Canceladas'), count: BOOKING_COUNTS.canceled },
               ]}
             />
           }
@@ -186,12 +187,12 @@ export function Bookings() {
           <table className="tbl">
             <thead>
               <tr>
-                <th>Passageiro</th>
-                <th>Rota</th>
-                <th>Partida</th>
+                <th>{tr('Passenger', 'Passageiro')}</th>
+                <th>{tr('Route', 'Rota')}</th>
+                <th>{tr('Departure', 'Partida')}</th>
                 <th>Pax</th>
-                <th>Cabine</th>
-                <th>Situação</th>
+                <th>{tr('Cabin', 'Cabine')}</th>
+                <th>{tr('Status', 'Situação')}</th>
                 <th style={{ textAlign: 'right' }}>Total</th>
               </tr>
             </thead>
@@ -227,7 +228,7 @@ export function Bookings() {
                     </span>
                   </td>
                   <td>
-                    <Badge tone={b.cabin === 'Econômica' ? 'neutral' : 'dark'}>{b.cabin}</Badge>
+                    <Badge tone={b.cabin === 'Economy' ? 'neutral' : 'dark'}>{CABIN_LABEL[b.cabin]}</Badge>
                   </td>
                   <td>
                     <Badge tone={STATUS[b.status].tone}>{STATUS[b.status].label}</Badge>

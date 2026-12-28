@@ -1,16 +1,16 @@
-/* Brisa UX Kit, tokens de design. Mude aqui para trocar o tema inteiro.
-   O :root traz o tema padrão (oceano). Os outros temas ficam logo abaixo e
-   valem em qualquer elemento com data-bz-theme, a página toda ou só um trecho. */
+/* Brisa UX Kit, design tokens. Change them here to change the whole theme.
+   :root has the default theme (oceano). The other themes are right below and
+   work on any element with data-bz-theme, the whole page or just a part of it. */
 :root,
 [data-bz-theme='oceano'] {
   --bz-font: 'Urbanist Variable', 'Urbanist', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  /* tinta e texto */
+  /* ink and text */
   --bz-ink: #1c243d;
   --bz-ink-2: #464e67;
   --bz-muted: #8991a9;
 
-  /* azul, a cor principal */
+  /* blue, the main color */
   --bz-primary-900: #193256;
   --bz-primary-800: #1d4977;
   --bz-primary-700: #21629e;
@@ -22,48 +22,48 @@
   --bz-primary-100: #e1f1fe;
   --bz-primary-50: #f0f8ff;
 
-  /* cores de apoio */
+  /* support colors */
   --bz-coral: #ef7f68;
   --bz-coral-soft: #fde4db;
   --bz-amber: #f1c04f;
   --bz-amber-soft: #fcf0cf;
   --bz-peach: #fbdcc6;
   --bz-digit: #292747;
-  /* brilho do fundo e tom das sombras */
+  /* glow of the background and tone of the shadows */
   --bz-glow: #cae7fe;
   --bz-shade: #1c3e65;
 
-  /* superfícies */
+  /* surfaces */
   --bz-bg: #f1f5fa;
   --bz-paper: #ffffff;
   --bz-paper-2: #fbfdfc;
   --bz-edge: rgba(255, 255, 255, 0.95);
   --bz-glow-warm: var(--bz-peach);
 
-  /* raio */
+  /* radius */
   --bz-r-sm: 10px;
   --bz-r-md: 16px;
   --bz-r-lg: 22px;
   --bz-r-xl: 28px;
   --bz-r-pill: 999px;
 
-  /* sombra */
+  /* shadow */
 
-  /* estados */
-  /* escuros o bastante para ler em cima do coral claro e do âmbar claro */
+  /* states */
+  /* dark enough to read over the light coral and the light amber */
   --bz-danger: #b03f28;
   --bz-warning: #8a6206;
 
-  /* campos */
+  /* fields */
   --bz-field-h: 46px;
 
-  /* camadas */
+  /* layers */
   --bz-z-sticky: 900;
   --bz-z-overlay: 1000;
   --bz-z-pop: 1100;
   --bz-z-toast: 1200;
 
-  /* espaço */
+  /* spacing */
   --bz-s-1: 4px;
   --bz-s-2: 8px;
   --bz-s-3: 12px;
@@ -73,9 +73,9 @@
   --bz-s-8: 32px;
 }
 
-/* ---------- Temas ---------- */
-/* Cada tema troca só a paleta. A escala --bz-primary-* é a cor principal do tema. */
-/* Brisa, verde sálvia com fundo neutro e terracota no lugar do coral */
+/* ---------- Themes ---------- */
+/* Each theme changes only the palette. The --bz-primary-* scale is the main color of the theme. */
+/* Brisa, sage green with a neutral background and terracotta in place of the coral */
 [data-bz-theme='brisa'] {
   --bz-ink: #1b1f1c;
   --bz-ink-2: #454c46;
@@ -94,13 +94,13 @@
   --bz-bg: #eceee9;
   --bz-glow: #d5ddd1;
   --bz-shade: #2c382e;
-  /* este tema troca também as cores de apoio quentes */
+  /* this theme also changes the warm support colors */
   --bz-coral: #c8744d;
   --bz-coral-soft: #f4e0d5;
   --bz-peach: #ebe3d8;
   --bz-glow-warm: #ebe3d8;
 }
-/* Ardósia, azul acinzentado */
+/* Ardósia, blue gray */
 [data-bz-theme='ardosia'] {
   --bz-ink: #24252d;
   --bz-ink-2: #4e4e57;
@@ -120,7 +120,7 @@
   --bz-glow: #dce3ec;
   --bz-shade: #373d4b;
 }
-/* Petróleo, azul-petróleo */
+/* Petróleo, petrol blue */
 [data-bz-theme='petroleo'] {
   --bz-ink: #1e262f;
   --bz-ink-2: #485058;
@@ -140,7 +140,7 @@
   --bz-glow: #d7e6eb;
   --bz-shade: #2c404b;
 }
-/* Vinho, bordô */
+/* Vinho, burgundy */
 [data-bz-theme='vinho'] {
   --bz-ink: #32211c;
   --bz-ink-2: #5c4b46;
@@ -160,7 +160,7 @@
   --bz-glow: #f3dcdf;
   --bz-shade: #533333;
 }
-/* Grafite, cinza */
+/* Grafite, gray */
 [data-bz-theme='grafite'] {
   --bz-ink: #242529;
   --bz-ink-2: #4e4f53;
@@ -181,8 +181,8 @@
   --bz-shade: #393e43;
 }
 
-/* ---------- Modo escuro ---------- */
-/* Vale junto com qualquer tema: data-bz-mode="dark" no <html>. */
+/* ---------- Dark mode ---------- */
+/* Works with any theme: data-bz-mode="dark" on <html>. */
 [data-bz-mode='dark'] {
   color-scheme: dark;
   --bz-coral-soft: color-mix(in srgb, var(--bz-coral) 20%, transparent);
@@ -205,25 +205,25 @@
   --bz-digit: color-mix(in srgb, var(--bz-primary-800) 45%, #2c383c);
 }
 
-/* ---------- Tokens que nascem da paleta ---------- */
-/* Ficam aqui para serem refeitos em todo elemento que trocar de tema. */
+/* ---------- Tokens that come from the palette ---------- */
+/* They are here to be computed again on every element that changes the theme. */
 :root,
 [data-bz-theme] {
-  /* superfícies */
+  /* surfaces */
   --bz-surface: color-mix(in srgb, var(--bz-paper) 80%, transparent);
   --bz-surface-solid: var(--bz-paper);
   --bz-field-bg: color-mix(in srgb, var(--bz-paper) 78%, transparent);
   --bz-scrim: color-mix(in srgb, var(--bz-ink) 42%, transparent);
-  /* botão escuro */
+  /* dark button */
   --bz-solid: var(--bz-ink);
-  /* a cor principal em papéis fixos: fundo suave, borda, texto e ícone */
+  /* the main color in fixed roles: soft background, border, text and icon */
   --bz-primary-softer: var(--bz-primary-50);
   --bz-primary-soft: var(--bz-primary-100);
   --bz-primary-edge: var(--bz-primary-200);
   --bz-primary-icon: var(--bz-primary-600);
   --bz-primary-text: var(--bz-primary-700);
   --bz-sky-face: color-mix(in srgb, var(--bz-primary-200), var(--bz-primary-100));
-  /* mapa de calor, do meio para o mais cheio */
+  /* heat map, from the middle to the fullest */
   --bz-heat-3: var(--bz-primary-300);
   --bz-heat-4: var(--bz-primary-400);
   --bz-heat-5: var(--bz-primary-500);

@@ -15,7 +15,7 @@ import { Button, cx } from './components'
 import { useText } from './i18n'
 import { Floating, useFloating, type Placement } from './floating'
 
-/* ---------- Base das janelas: fundo escuro, Esc, foco e trava de rolagem ---------- */
+/* ---------- Base of the windows: dark background, Esc, focus and scroll lock ---------- */
 let locks = 0
 
 function useOverlay(open: boolean, onClose: () => void) {
@@ -32,7 +32,7 @@ function useOverlay(open: boolean, onClose: () => void) {
     const key = (e: globalThis.KeyboardEvent) => {
       if (e.key === 'Escape') close.current()
       if (e.key !== 'Tab' || !ref.current) return
-      // Mantém o foco dentro da janela.
+      // Keeps the focus inside the window.
       const items = ref.current.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),textarea,select,[tabindex="0"]')
       if (!items.length) return
       const first = items[0]
@@ -89,7 +89,7 @@ function Head({ id, title, subtitle, onClose }: { id: string; title?: ReactNode;
   )
 }
 
-/* ---------- Janela modal ---------- */
+/* ---------- Modal ---------- */
 export function Modal({ open, onClose, title, subtitle, footer, size = 'md', children }: WindowProps & { size?: 'sm' | 'md' | 'lg' | 'xl' | 'full' }) {
   const ref = useOverlay(open, onClose)
   const id = useId()
@@ -106,7 +106,7 @@ export function Modal({ open, onClose, title, subtitle, footer, size = 'md', chi
   )
 }
 
-/* ---------- Gaveta lateral ---------- */
+/* ---------- Side drawer ---------- */
 export function Drawer({ open, onClose, title, subtitle, footer, width = 420, children }: WindowProps & { width?: number }) {
   const ref = useOverlay(open, onClose)
   const id = useId()
@@ -123,7 +123,7 @@ export function Drawer({ open, onClose, title, subtitle, footer, width = 420, ch
   )
 }
 
-/* ---------- Menu suspenso ---------- */
+/* ---------- Dropdown menu ---------- */
 export type MenuItem = { id: string; label: string; icon?: ReactNode; hint?: string; danger?: boolean; divider?: boolean; onSelect?: () => void }
 
 export function Menu({
@@ -132,7 +132,7 @@ export function Menu({
   placement = 'bottom-end',
   header,
 }: {
-  /** O elemento que abre o menu, em geral um Button ou IconButton. */
+  /** The element that opens the menu, most of the time a Button or IconButton. */
   trigger: ReactNode
   items: MenuItem[]
   placement?: Placement
@@ -198,7 +198,7 @@ export function Menu({
   )
 }
 
-/* ---------- Caixa flutuante com conteúdo livre ---------- */
+/* ---------- Floating box with free content ---------- */
 export function Popover({
   trigger,
   placement = 'bottom-end',
@@ -219,7 +219,7 @@ export function Popover({
         ref={anchor}
         className="bz-anchor"
         onClick={(e) => {
-          // igual ao Menu, o clique não chega na linha da tabela que estiver em volta
+          // the same as Menu, the click does not reach the table row around it
           e.stopPropagation()
           setOpen((o) => !o)
         }}
@@ -227,7 +227,7 @@ export function Popover({
         {trigger}
       </span>
       <Floating open={open} anchor={anchor} onClose={close} placement={placement} className="bz-pop--pad" role="dialog">
-        {/* o clique de dentro também não chega em quem está em volta do gatilho */}
+        {/* a click inside also does not reach what is around the trigger */}
         <div style={{ width, maxWidth: 'calc(100vw - 48px)' }} onClick={(e) => e.stopPropagation()}>
           {typeof children === 'function' ? children(close) : children}
         </div>
@@ -236,13 +236,13 @@ export function Popover({
   )
 }
 
-/* ---------- Dica ao passar o mouse ---------- */
+/* ---------- Tooltip ---------- */
 export function Tooltip({ label, placement = 'top', children }: { label: ReactNode; placement?: Placement; children: ReactNode }) {
   const anchor = useRef<HTMLSpanElement>(null)
   const [open, setOpen] = useState(false)
   const ref = useFloating(open, anchor, { placement, gap: 8 })
   const id = useId()
-  // sem texto não abre, assim dá para passar o texto só quando ele existe
+  // with no text it does not open, so you can pass the text only when there is one
   const show = open && label != null && label !== false && label !== ''
   return (
     <>
@@ -268,7 +268,7 @@ export function Tooltip({ label, placement = 'top', children }: { label: ReactNo
   )
 }
 
-/* ---------- Avisos rápidos (toast) ---------- */
+/* ---------- Toasts ---------- */
 export type ToastTone = 'success' | 'error' | 'warning' | 'info'
 type ToastInput = { title: string; text?: string; tone?: ToastTone; action?: { label: string; onClick: () => void }; duration?: number }
 type ToastItem = ToastInput & { id: number }
@@ -282,7 +282,7 @@ export const TONE_ICON: Record<ToastTone, ReactNode> = {
   info: <Info size={18} />,
 }
 
-/** Envolva o app com este componente para usar `useToast`. */
+/** Wrap the app with this component to use `useToast`. */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const { t: tx } = useText()
   const [list, setList] = useState<ToastItem[]>([])
@@ -298,7 +298,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     [remove],
   )
 
-  // No servidor não existe document, então a caixa dos avisos só entra depois de montar no navegador.
+  // On the server there is no document, so the toast box only comes in after the mount in the browser.
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
 
@@ -341,16 +341,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
 export function useToast() {
   const push = useContext(ToastContext)
-  if (!push) throw new Error('useToast precisa do ToastProvider em volta do app')
+  if (!push) throw new Error('useToast needs a ToastProvider around the app')
   return push
 }
 
-/* ---------- Confirmação ---------- */
+/* ---------- Confirm ---------- */
 export type ConfirmInput = { title: string; text?: ReactNode; confirmLabel?: string; cancelLabel?: string; danger?: boolean }
 
 const ConfirmContext = createContext<((c: ConfirmInput) => Promise<boolean>) | null>(null)
 
-/** Envolva o app com este componente para usar `useConfirm`. */
+/** Wrap the app with this component to use `useConfirm`. */
 export function ConfirmProvider({ children }: { children: ReactNode }) {
   const { t } = useText()
   const [ask, setAsk] = useState<ConfirmInput | null>(null)
@@ -396,15 +396,15 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
   )
 }
 
-/** Abre uma pergunta de sim ou não e devolve a resposta: `if (await confirm({ title })) ...` */
+/** Opens a yes or no question and returns the answer: `if (await confirm({ title })) ...` */
 export function useConfirm() {
   const ctx = useContext(ConfirmContext)
-  if (!ctx) throw new Error('useConfirm precisa de um <ConfirmProvider> em volta do app')
+  if (!ctx) throw new Error('useConfirm needs a <ConfirmProvider> around the app')
   return ctx
 }
 
-/* ---------- Atalho de teclado ---------- */
-/** Liga um atalho como 'mod+k'. `mod` é Ctrl no Windows e Cmd no Mac. */
+/* ---------- Keyboard shortcut ---------- */
+/** Turns on a shortcut like 'mod+k'. `mod` is Ctrl on Windows and Cmd on Mac. */
 export function useHotkey(combo: string, handler: () => void) {
   const fn = useRef(handler)
   fn.current = handler
@@ -423,7 +423,7 @@ export function useHotkey(combo: string, handler: () => void) {
   }, [combo])
 }
 
-/* ---------- Paleta de comandos ---------- */
+/* ---------- Command palette ---------- */
 export type Command = { id: string; label: string; group?: string; icon?: ReactNode; hint?: string; keywords?: string; onSelect: () => void }
 
 const plain = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()

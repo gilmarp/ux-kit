@@ -2,14 +2,14 @@ import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode,
 import { createPortal } from 'react-dom'
 import { cx } from './components'
 
-// No servidor o useLayoutEffect só gera aviso, então lá usamos o useEffect.
+// On the server useLayoutEffect only gives a warning, so we use useEffect there.
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 export type Placement = 'bottom-start' | 'bottom-end' | 'bottom' | 'top' | 'right'
 
 /**
- * Posiciona um elemento flutuante colado em uma âncora.
- * Usa position: fixed e vira para o outro lado quando não cabe na tela.
+ * Places a floating element next to an anchor.
+ * It uses position: fixed and flips to the other side when it does not fit on the screen.
  */
 export function useFloating(
   open: boolean,
@@ -61,9 +61,9 @@ export function useFloating(
 }
 
 /**
- * Mantém uma caixinha dentro da janela, com 8px de folga. Ponha o `ref` na caixinha.
- * Mede em todo desenho, porque ela anda com o mouse e muda de tamanho, e empurra com `translate`.
- * Serve também para a dica de uma biblioteca de gráficos; nesse caso desligue a animação da dica.
+ * Keeps a small box inside the window, with 8px of room. Put the `ref` on the box.
+ * It measures on every render, because the box follows the mouse and changes size, and moves it with `translate`.
+ * It also works for the tooltip of a chart library; in that case turn off the tooltip animation.
  */
 export function useKeepOnScreen<T extends HTMLElement = HTMLDivElement>() {
   const ref = useRef<T>(null)
@@ -83,7 +83,7 @@ export function useKeepOnScreen<T extends HTMLElement = HTMLDivElement>() {
       el.style.translate = dx || dy ? `${Math.round(dx)}px ${Math.round(dy)}px` : ''
     }
     fit()
-    // de novo no próximo quadro, para quem posiciona a caixinha depois do desenho
+    // once more on the next frame, for whoever places the box after the render
     const frame = requestAnimationFrame(fit)
     return () => cancelAnimationFrame(frame)
   })
@@ -91,9 +91,9 @@ export function useKeepOnScreen<T extends HTMLElement = HTMLDivElement>() {
 }
 
 /**
- * Fecha ao clicar fora ou apertar Esc.
- * `inside` guarda o último clique que veio de dentro pela árvore do React. Serve para o popup
- * que abre dentro de outro: ele mora em outro portal, então o `contains` não acha.
+ * Closes on a click outside or on Esc.
+ * `inside` keeps the last click that came from inside through the React tree. It is for a popup
+ * that opens inside another one: it lives in another portal, so `contains` does not find it.
  */
 export function useDismiss(open: boolean, onClose: () => void, refs: RefObject<HTMLElement>[], inside?: RefObject<Event | null>) {
   const close = useRef(onClose)
@@ -126,7 +126,7 @@ export function useDismiss(open: boolean, onClose: () => void, refs: RefObject<H
 
 const HIDDEN: CSSProperties = { position: 'fixed', left: 0, top: 0, visibility: 'hidden' }
 
-/** Caixa flutuante pronta: portal, posição e fechar ao clicar fora. */
+/** Ready floating box: portal, position and close on a click outside. */
 export function Floating({
   open,
   anchor,

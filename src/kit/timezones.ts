@@ -1,33 +1,33 @@
-/* Dados e contas do TimeZoneMap. Os dados ficam em ./tzdata e só carregam quando o mapa aparece. */
+/* Data and math of the TimeZoneMap. The data is in ./tzdata and loads only when the map shows. */
 import { useEffect, useState } from 'react'
 
 export type ZoneData = {
-  /** latitude da borda de cima da linha 0; cada célula tem 1 grau */
+  /** latitude of the top edge of row 0; each cell is 1 degree */
   top: number
   rows: number
   cols: number
   names: string[]
-  /** índice do nome em cada célula */
+  /** index of the name in each cell */
   zone: Uint16Array
-  /** 1 quando a célula é terra */
+  /** 1 when the cell is land */
   land: Uint8Array
-  /** 1 nas ilhas pequenas, que precisam aparecer mesmo com pontos mais espaçados */
+  /** 1 on small islands, which have to show even when the dots are further apart */
   island: Uint8Array
-  /** células de terra de cada nome */
+  /** land cells of each name */
   landCount: Uint32Array
   coords: ({ lat: number; lon: number } | undefined)[]
-  /** offset padrão de cada nome, em minutos, para quando o navegador não conhece o nome */
+  /** standard offset of each name, in minutes, for when the browser does not know the name */
   std: number[]
-  /** nome em minúsculas, ou apelido, para o índice */
+  /** lower case name, or alias, to the index */
   index: Map<string, number>
-  /** apelidos de cada índice, para tentar no Intl de um navegador antigo */
+  /** aliases of each index, to try in the Intl of an old browser */
   aliasesOf: Map<number, string[]>
 }
 
 let loading: Promise<ZoneData> | null = null
 let loaded: ZoneData | null = null
 
-/** Carrega os dados uma vez só. */
+/** Loads the data only once. */
 export function loadZones(): Promise<ZoneData> {
   if (!loading) {
     loading = import('./tzdata').then((m) => (loaded = decode(m)))
@@ -36,7 +36,7 @@ export function loadZones(): Promise<ZoneData> {
   return loading
 }
 
-/** Os dados, se já carregaram. */
+/** The data, if it is already loaded. */
 export function zonesIfLoaded() {
   return loaded
 }
@@ -93,14 +93,14 @@ function decode(m: typeof import('./tzdata')): ZoneData {
   }
 }
 
-/** Índice de um nome IANA ou de um apelido (como Asia/Calcutta), sem ligar para maiúsculas. */
+/** Index of an IANA name or of an alias (like Asia/Calcutta), upper or lower case. */
 export function zoneIndex(data: ZoneData, zone: string | undefined) {
   return zone ? data.index.get(zone.toLowerCase()) : undefined
 }
 
 /**
- * Coordenadas da cidade de um fuso IANA, pelo zone.tab do IANA. Aceita apelidos.
- * Carrega os dados do mapa na primeira chamada, por isso devolve uma Promise.
+ * Coordinates of the city of an IANA time zone, from the IANA zone.tab. Takes aliases.
+ * It loads the map data on the first call, so it returns a Promise.
  */
 export async function zoneCoords(zone: string): Promise<{ lat: number; lon: number } | undefined> {
   const data = await loadZones()
@@ -108,7 +108,7 @@ export async function zoneCoords(zone: string): Promise<{ lat: number; lon: numb
   return i === undefined ? undefined : data.coords[i]
 }
 
-/** O fuso de um lugar, pela grade do mapa. A grade tem 1 grau, então bem perto de uma divisa pode sair o fuso vizinho. */
+/** The time zone of a place, from the map grid. The grid is 1 degree, so very close to a border it can give the time zone next to it. */
 export function zoneAtIn(data: ZoneData, lat: number, lon: number): string {
   const row = Math.max(0, Math.min(data.rows - 1, Math.floor(data.top - lat)))
   const col = Math.max(0, Math.min(data.cols - 1, Math.floor((((lon + 180) % 360) + 360) % 360)))
@@ -116,8 +116,8 @@ export function zoneAtIn(data: ZoneData, lat: number, lon: number): string {
 }
 
 /**
- * Fuso IANA de uma latitude e longitude. No mar devolve o fuso náutico, como Etc/GMT+3.
- * Carrega os dados do mapa na primeira chamada, por isso devolve uma Promise.
+ * IANA time zone of a latitude and longitude. At sea it returns the nautical one, like Etc/GMT+3.
+ * It loads the map data on the first call, so it returns a Promise.
  */
 export async function zoneAt(lat: number, lon: number): Promise<string> {
   return zoneAtIn(await loadZones(), lat, lon)
@@ -140,7 +140,7 @@ function format(zone: string) {
   return f
 }
 
-/** Offset de um fuso IANA no momento `at`, em minutos, como o Intl calcula. undefined se o navegador não conhece o nome. */
+/** Offset of an IANA time zone at the moment `at`, in minutes, as Intl gives it. undefined if the browser does not know the name. */
 export function offsetOf(zone: string, at: Date): number | undefined {
   const f = format(zone)
   if (!f) return undefined
@@ -150,7 +150,7 @@ export function offsetOf(zone: string, at: Date): number | undefined {
   return (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3] ?? 0))
 }
 
-/** Offset atual de cada nome da lista. Tenta o nome, depois os apelidos, depois o offset padrão do tzdata. */
+/** Current offset of each name in the list. Tries the name, then the aliases, then the standard offset from tzdata. */
 export function zoneOffsets(data: ZoneData, at: Date) {
   const out = new Int16Array(data.names.length)
   data.names.forEach((name, i) => {
@@ -164,7 +164,7 @@ export function zoneOffsets(data: ZoneData, at: Date) {
   return out
 }
 
-/** Offset de qualquer valor: pelo Intl, ou pelo offset padrão quando o navegador não conhece. */
+/** Offset of any value: from Intl, or the standard offset when the browser does not know it. */
 export function offsetOrStd(data: ZoneData | null, zone: string, at: Date, offsets?: Int16Array) {
   const v = offsetOf(zone, at)
   if (v !== undefined || !data) return v
@@ -172,7 +172,7 @@ export function offsetOrStd(data: ZoneData | null, zone: string, at: Date, offse
   return i === undefined ? undefined : offsets ? offsets[i] : data.std[i]
 }
 
-/** "UTC−05:00", com o sinal de menos tipográfico. */
+/** "UTC−05:00", with the typographic minus sign. */
 export function offsetLabel(minutes: number) {
   const a = Math.abs(minutes)
   const hh = String(Math.floor(a / 60)).padStart(2, '0')
@@ -180,16 +180,16 @@ export function offsetLabel(minutes: number) {
   return `UTC${minutes < 0 ? '−' : '+'}${hh}:${mm}`
 }
 
-/** Nome curto da cidade de um fuso: America/Argentina/Buenos_Aires vira Buenos Aires. Os náuticos não têm cidade. */
+/** Short name of the city of a time zone: America/Argentina/Buenos_Aires becomes Buenos Aires. The nautical ones have no city. */
 export function zoneCity(zone: string) {
   if (/^etc\//i.test(zone) || !zone.includes('/')) return undefined
   return zone.slice(zone.lastIndexOf('/') + 1).replace(/_/g, ' ')
 }
 
-/* ---------- pontos desenhados ---------- */
+/* ---------- drawn dots ---------- */
 
 export type Dots = {
-  /** células da grade por ponto */
+  /** grid cells per dot */
   step: number
   rows: number
   cols: number
@@ -200,9 +200,9 @@ export type Dots = {
 const dotCache = new WeakMap<ZoneData, Map<number, Dots>>()
 
 /**
- * Junta blocos de step x step células em um ponto. É terra quando um terço do bloco é terra
- * ou quando tem uma ilha. O fuso é o mais comum entre as células de terra (ou entre todas, no mar).
- * Um fuso com regras só dele (offset de janeiro e de julho), como o do Nepal, nunca fica sem ponto.
+ * Joins blocks of step x step cells in one dot. It is land when a third of the block is land
+ * or when it has an island. The time zone is the most common one among the land cells (or among all of them, at sea).
+ * A time zone with rules of its own (offset of January and of July), like the one of Nepal, always gets a dot.
  */
 export function dotsFor(data: ZoneData, step: number): Dots {
   let byStep = dotCache.get(data)
@@ -248,7 +248,7 @@ export function dotsFor(data: ZoneData, step: number): Dots {
     }
   }
 
-  // fusos que sumiram e não têm outro com as mesmas regras ganham o ponto da sua cidade
+  // time zones that got lost and have no other one with the same rules get the dot of their city
   const year = new Date().getUTCFullYear()
   const jan = zoneOffsets(data, new Date(Date.UTC(year, 0, 15)))
   const jul = zoneOffsets(data, new Date(Date.UTC(year, 6, 15)))
@@ -276,9 +276,9 @@ export function dotsFor(data: ZoneData, step: number): Dots {
   return out
 }
 
-/* ---------- faixas ---------- */
+/* ---------- bands ---------- */
 
-// Quando o teclado escolhe uma faixa, vale a primeira destas cidades que estiver nela. As maiores vêm antes.
+// When the keyboard picks a band, the first of these cities that is in it is used. The biggest ones come first.
 const BIG_CITIES = [
   'America/New_York', 'America/Los_Angeles', 'America/Chicago', 'America/Mexico_City', 'America/Sao_Paulo', 'America/Bogota',
   'America/Denver', 'America/Phoenix', 'America/Halifax', 'America/St_Johns', 'America/Anchorage', 'Pacific/Honolulu',
@@ -290,7 +290,7 @@ const BIG_CITIES = [
 
 export type Band = { offset: number; zone: number }
 
-/** Faixas que aparecem no mapa, de oeste para leste, cada uma com o fuso que o teclado escolhe nela. */
+/** Bands that show on the map, from west to east, each one with the time zone that the keyboard picks in it. */
 export function bandsOf(data: ZoneData, offsets: Int16Array, prefer: (number | undefined)[]): Band[] {
   const present = new Set<number>()
   const best = new Map<number, number>()
@@ -313,9 +313,9 @@ export function bandsOf(data: ZoneData, offsets: Int16Array, prefer: (number | u
     })
 }
 
-/* ---------- relógio ---------- */
+/* ---------- clock ---------- */
 
-/** Hora em minutos inteiros: a do `now` ou a atual, que anda a cada minuto. */
+/** Time in whole minutes: the one of `now` or the current one, which moves every minute. */
 export function useMinute(now?: Date) {
   const fixed = now?.getTime()
   const [tick, setTick] = useState(() => Date.now())

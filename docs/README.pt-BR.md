@@ -25,17 +25,17 @@ npm run build    # checa tipos e gera dist/
 
 | Rota          | Tela     | O que mostra                                                        |
 | ------------- | -------- | ------------------------------------------------------------------- |
-| `#/voos`      | Voos     | Globo animado com rotas, taxa de ocupação, partidas, mapa de assentos |
-| `#/reservas`  | Reservas | Gráfico de tendência, tabela de reservas, cartão de embarque         |
-| `#/hoteis`    | Hotéis   | Cartões de hotel, mapa de calor de ocupação, avaliações              |
-| `#/receita`   | Receita  | Receita por mês com previsão, medidor de extras, barras por rota     |
-| `#/equipe`    | Equipe   | Tabela com busca, filtro, ordem e seleção, gaveta de detalhes, convite em janela |
-| `#/tarefas`   | Tarefas  | Quadro de arrastar, passos do turno, calendário, formulário de nova tarefa |
-| `#/ajustes`   | Ajustes  | Menu lateral com perfil, notificações, segurança, aparência (tema de cores e modo escuro), plano e uso e ajuda |
-| `#/entrar`    | Entrar   | Tela de login de exemplo, sem servidor                               |
+| `#/flights`   | Voos     | Globo animado com rotas, taxa de ocupação, partidas, mapa de assentos |
+| `#/bookings`  | Reservas | Gráfico de tendência, tabela de reservas, cartão de embarque         |
+| `#/hotels`    | Hotéis   | Cartões de hotel, mapa de calor de ocupação, avaliações              |
+| `#/revenue`   | Receita  | Receita por mês com previsão, medidor de extras, barras por rota     |
+| `#/team`      | Equipe   | Tabela com busca, filtro, ordem e seleção, gaveta de detalhes, convite em janela |
+| `#/tasks`     | Tarefas  | Quadro de arrastar, passos do turno, calendário, formulário de nova tarefa |
+| `#/settings`  | Ajustes  | Menu lateral com perfil, notificações, segurança, aparência (tema de cores e modo escuro), plano e uso e ajuda |
+| `#/login`     | Entrar   | Tela de login de exemplo, sem servidor                               |
 | `#/kit`       | UX Kit   | Tokens e todos os componentes, com o nome de cada um                 |
 
-Ajustes e Entrar abrem pelo menu do avatar, no canto de cima.
+Ajustes e Entrar abrem pelo menu do avatar, no canto de cima. O app abre em inglês, e o mesmo menu troca para português.
 
 ## Estrutura
 
@@ -73,7 +73,7 @@ src/
     tzdata.ts         dados do mapa de fusos, gerados por scripts/build-timezones.mjs
     floating.tsx      base dos popups (posição, clicar fora, Esc)
     theme.tsx         temas de cores e modo claro ou escuro
-    i18n.ts           textos que o kit escreve sozinho, em português e inglês
+    i18n.ts           textos que o kit escreve sozinho, em inglês e português
     forms.css, overlays.css, display.css   estilos dos grupos acima
     index.ts          ponto de entrada, importa a fonte e os estilos
   app/                o app de exemplo Rota
@@ -81,6 +81,7 @@ src/
     Flights.tsx, Bookings.tsx, Hotels.tsx, Revenue.tsx, KitPage.tsx
     Team.tsx, Tasks.tsx, Settings.tsx, Login.tsx
     Logo.tsx          o logo do app de exemplo
+    lang.ts           idioma do app de exemplo, inglês ou português
     data.ts           dados de exemplo dos painéis
     people.ts         dados de exemplo de equipe, tarefas e ajustes
     scenes.tsx        ilustrações dos hotéis
@@ -89,16 +90,18 @@ src/
 
 ## Idioma
 
-Os textos que o kit escreve sozinho (botão de fechar, meses do calendário, "Nada encontrado") vêm em português e inglês. Datas e números seguem o mesmo idioma.
+Os textos que o kit escreve sozinho (botão de fechar, meses do calendário, "Nada encontrado") vêm em inglês e português. Datas e números seguem o mesmo idioma. O padrão é o inglês.
 
 ```tsx
 import { setLocale } from './kit'
 
-setLocale('en')
+setLocale('pt-BR')
 setLocale('es', { close: 'Cerrar', search: 'Buscar', noResults: 'Sin resultados' })
 ```
 
-Para um idioma que não vem pronto, passe os textos no segundo argumento. O que faltar fica em português. A lista completa está em `src/kit/i18n.ts`. A escolha não fica guardada, chame `setLocale` ao abrir o app.
+Para um idioma que não vem pronto, passe os textos no segundo argumento. O que faltar fica em inglês. A lista completa está em `src/kit/i18n.ts`. A escolha não fica guardada, chame `setLocale` ao abrir o app.
+
+Até a versão 0.6.2 o padrão era o português. Um app em português que atualizar o kit precisa chamar `setLocale('pt-BR')`.
 
 ## Temas e modo escuro
 
@@ -369,7 +372,7 @@ Correção achada no outro projeto é feita aqui, no kit, e chega lá na versão
 
 ## Usar com uma IA
 
-O pacote leva uma skill, em `skills/ux-kit`, que ensina um assistente de código a instalar o kit, escolher o componente certo e aplicar o kit numa tela que já existe. No Claude Code, copie a pasta para o projeto:
+O pacote leva uma skill, em `skills/ux-kit`, que ensina um assistente de código a instalar o kit, escolher o componente certo e aplicar o kit numa tela que já existe. O texto da skill é em inglês. No Claude Code, copie a pasta para o projeto:
 
 ```bash
 mkdir -p .claude/skills && cp -r node_modules/@gilmarp/ux-kit/skills/ux-kit .claude/skills/

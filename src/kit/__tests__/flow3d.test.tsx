@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { FlowDiagram3D, type FlowLink, type FlowNode } from '..'
 
-// O jsdom não tem WebGL, então o desenho é trocado por um que só guarda o que recebeu.
+// jsdom has no WebGL, so the drawing is replaced by one that only keeps what it got.
 type Update = { nodes: { id: string }[]; width: number; height: number; clickable: boolean; sway: boolean; tilt: number }
 const drawing = vi.hoisted(() => ({
   updates: [] as Update[],
@@ -33,19 +33,19 @@ beforeEach(() => {
 })
 
 const NODES: FlowNode[] = [
-  { id: 'a', column: 0, title: 'Site', text: 'Produção', value: '12/s' },
-  { id: 'b', column: 0, title: 'Aplicativo' },
-  { id: 'hub', column: 1, kind: 'hub', title: 'Controle' },
+  { id: 'a', column: 0, title: 'Site', text: 'Production', value: '12/s' },
+  { id: 'b', column: 0, title: 'App' },
+  { id: 'hub', column: 1, kind: 'hub', title: 'Control' },
 ]
 const LINKS: FlowLink[] = [
   { from: 'a', to: 'hub', rate: 12 },
-  { from: 'b', to: 'hub', rate: 3, label: 'Lote' },
+  { from: 'b', to: 'hub', rate: 3, label: 'Batch' },
 ]
 const ready = () => waitFor(() => expect(drawing.updates.length).toBeGreaterThan(0))
 const lastDetail = () => drawing.detail[drawing.detail.length - 1]
 
 describe('FlowDiagram3D', () => {
-  it('manda os dados, o tamanho e a câmera para o desenho', async () => {
+  it('sends the data, the size and the camera to the drawing', async () => {
     render(<FlowDiagram3D nodes={NODES} links={LINKS} height={300} tilt={45} sway={false} />)
     await ready()
     const last = drawing.updates[drawing.updates.length - 1]
@@ -57,44 +57,44 @@ describe('FlowDiagram3D', () => {
     expect(last.tilt).toBeCloseTo(Math.PI / 4)
   })
 
-  it('tem a lista dos nós e das ligações para o leitor de tela', () => {
-    render(<FlowDiagram3D nodes={NODES} links={LINKS} aria-label="Envio" />)
-    const list = screen.getByRole('list', { name: 'Envio' })
-    expect(list).toHaveTextContent('Site, Produção, 12/s')
-    expect(list).toHaveTextContent('Aplicativo → Controle, Lote')
+  it('has the list of nodes and links for the screen reader', () => {
+    render(<FlowDiagram3D nodes={NODES} links={LINKS} aria-label="Delivery" />)
+    const list = screen.getByRole('list', { name: 'Delivery' })
+    expect(list).toHaveTextContent('Site, Production, 12/s')
+    expect(list).toHaveTextContent('App → Control, Batch')
     expect(screen.queryByRole('button')).toBeNull()
   })
 
-  it('com onNodeClick os nós viram botões, e o clique no desenho chama o mesmo', async () => {
+  it('with onNodeClick the nodes become buttons, and a click on the drawing calls the same function', async () => {
     const onNodeClick = vi.fn()
     render(<FlowDiagram3D nodes={NODES} links={LINKS} onNodeClick={onNodeClick} />)
     await ready()
-    const button = screen.getByRole('button', { name: 'Aplicativo' })
+    const button = screen.getByRole('button', { name: 'App' })
     fireEvent.focus(button)
     expect(drawing.focus).toEqual(['b'])
     fireEvent.click(button)
     expect(onNodeClick).toHaveBeenLastCalledWith(NODES[1])
     act(() => drawing.click('hub'))
     expect(onNodeClick).toHaveBeenLastCalledWith(NODES[2])
-    // sem renderDetail não tem painel
+    // without renderDetail there is no panel
     expect(screen.queryByRole('complementary')).toBeNull()
   })
 
-  it('com renderDetail o clique abre o painel e leva a câmera para o nó', async () => {
-    render(<FlowDiagram3D nodes={NODES} links={LINKS} renderDetail={(n) => <p>Detalhes de {n.title}</p>} />)
+  it('with renderDetail the click opens the panel and takes the camera to the node', async () => {
+    render(<FlowDiagram3D nodes={NODES} links={LINKS} renderDetail={(n) => <p>Details of {n.title}</p>} />)
     await ready()
     expect(drawing.updates[drawing.updates.length - 1].clickable).toBe(true)
     act(() => drawing.click('a'))
-    expect(screen.getByRole('complementary', { name: 'Site' })).toHaveTextContent('Detalhes de Site')
-    // o teste tem 600px de largura, então o painel fica embaixo e não tira espaço do lado
+    expect(screen.getByRole('complementary', { name: 'Site' })).toHaveTextContent('Details of Site')
+    // the test is 600px wide, so the panel is at the bottom and takes no space from the side
     await waitFor(() => expect(lastDetail()).toEqual(['a', 0]))
-    // outro nó troca o conteúdo sem fechar
+    // another node changes the content without closing
     act(() => drawing.click('hub'))
-    expect(screen.getByRole('complementary', { name: 'Controle' })).toHaveTextContent('Detalhes de Controle')
+    expect(screen.getByRole('complementary', { name: 'Control' })).toHaveTextContent('Details of Control')
     await waitFor(() => expect(lastDetail()).toEqual(['hub', 0]))
   })
 
-  it('um nó com clickable false não abre o painel, e clicar nele fecha o que está aberto', async () => {
+  it('a node with clickable false does not open the panel, and a click on it closes the open one', async () => {
     const onNodeClick = vi.fn()
     const nodes = NODES.map((n) => (n.id === 'hub' ? { ...n, clickable: false } : n))
     render(<FlowDiagram3D nodes={nodes} links={LINKS} onNodeClick={onNodeClick} renderDetail={(n) => <p>{n.title}</p>} />)
@@ -110,7 +110,7 @@ describe('FlowDiagram3D', () => {
     expect(onNodeClick).toHaveBeenCalledTimes(1)
   })
 
-  it('detailWidth muda a largura do painel, sem passar de 60% do diagrama', async () => {
+  it('detailWidth changes the panel width, up to 60% of the diagram', async () => {
     const detail = (n: FlowNode) => <p>{n.title}</p>
     const { rerender } = render(<FlowDiagram3D nodes={NODES} links={LINKS} renderDetail={detail} />)
     await ready()
@@ -119,12 +119,12 @@ describe('FlowDiagram3D', () => {
     expect(panel.style.getPropertyValue('--bz-flow3d-panel')).toBe('296px')
     rerender(<FlowDiagram3D nodes={NODES} links={LINKS} renderDetail={detail} detailWidth={340} />)
     expect(panel.style.getPropertyValue('--bz-flow3d-panel')).toBe('340px')
-    // o teste tem 600px de largura
+    // the test is 600px wide
     rerender(<FlowDiagram3D nodes={NODES} links={LINKS} renderDetail={detail} detailWidth={520} />)
     expect(panel.style.getPropertyValue('--bz-flow3d-panel')).toBe('360px')
   })
 
-  it('o painel fecha no botão, com Esc, clicando fora e clicando de novo no nó', async () => {
+  it('the panel closes with the button, with Esc, with a click outside and with another click on the node', async () => {
     render(<FlowDiagram3D nodes={NODES} links={LINKS} renderDetail={(n) => <p>{n.title}</p>} />)
     await ready()
     const closed = () => waitFor(() => expect(lastDetail()).toEqual([null, 0]))
@@ -133,7 +133,7 @@ describe('FlowDiagram3D', () => {
       await waitFor(() => expect(lastDetail()).toEqual(['a', 0]))
     }
     await open()
-    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     await closed()
     await open()
     fireEvent.keyDown(document, { key: 'Escape' })
@@ -146,7 +146,7 @@ describe('FlowDiagram3D', () => {
     await closed()
   })
 
-  it('o painel fecha quando o nó aberto sai dos dados', async () => {
+  it('the panel closes when the open node leaves the data', async () => {
     const view = render(<FlowDiagram3D nodes={NODES} links={LINKS} renderDetail={(n) => <p>{n.title}</p>} />)
     await ready()
     act(() => drawing.click('b'))
@@ -155,7 +155,7 @@ describe('FlowDiagram3D', () => {
     await waitFor(() => expect(lastDetail()).toEqual([null, 0]))
   })
 
-  it('desmonta o desenho junto', async () => {
+  it('removes the drawing on unmount', async () => {
     const view = render(<FlowDiagram3D nodes={NODES} links={LINKS} />)
     await ready()
     view.unmount()

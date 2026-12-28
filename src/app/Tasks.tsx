@@ -28,15 +28,16 @@ import {
   useToast,
   type Tone,
 } from '../kit'
-import { MEMBERS, TASKS, TASK_COLUMNS, TASK_TAGS, type Task, type TaskStatus, type TaskTag } from './people'
+import { AREA_LABEL, MEMBERS, TAG_LABEL, TASKS, TASK_COLUMNS, TASK_TAGS, type Task, type TaskStatus, type TaskTag } from './people'
+import { LOCALE, tr } from './lang'
 
-const TAG_TONE: Record<TaskTag, Tone> = { Voo: 'primary', Hotel: 'amber', Cliente: 'neutral', Manutenção: 'coral' }
+const TAG_TONE: Record<TaskTag, Tone> = { Flight: 'primary', Hotel: 'amber', Customer: 'neutral', Maintenance: 'coral' }
 
 const SHIFT = [
-  { label: 'Conferir voos', hint: '13 partidas' },
-  { label: 'Tratar atrasos', hint: '2 abertos' },
-  { label: 'Fechar caixa', hint: 'até 18:00' },
-  { label: 'Passar o turno', hint: 'para a noite' },
+  { label: tr('Check flights', 'Conferir voos'), hint: tr('13 departures', '13 partidas') },
+  { label: tr('Handle delays', 'Tratar atrasos'), hint: tr('2 open', '2 abertos') },
+  { label: tr('Close the cash desk', 'Fechar caixa'), hint: tr('until 18:00', 'até 18:00') },
+  { label: tr('Hand over the shift', 'Passar o turno'), hint: tr('to the night', 'para a noite') },
 ]
 
 const addDays = (n: number) => {
@@ -45,7 +46,7 @@ const addDays = (n: number) => {
   d.setDate(d.getDate() + n)
   return d
 }
-const dueText = (n: number) => (n === 0 ? 'Hoje' : n === 1 ? 'Amanhã' : n === -1 ? 'Ontem' : addDays(n).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }))
+const dueText = (n: number) => (n === 0 ? tr('Today', 'Hoje') : n === 1 ? tr('Tomorrow', 'Amanhã') : n === -1 ? tr('Yesterday', 'Ontem') : addDays(n).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' }))
 
 export function Tasks() {
   const toast = useToast()
@@ -60,7 +61,7 @@ export function Tasks() {
   const marks = useMemo(() => {
     const out: Record<string, 'primary' | 'coral' | 'amber'> = {}
     tasks.forEach((t) => {
-      if (t.status !== 'feito') out[dayKey(addDays(t.due))] = t.urgent ? 'coral' : 'primary'
+      if (t.status !== 'done') out[dayKey(addDays(t.due))] = t.urgent ? 'coral' : 'primary'
     })
     return out
   }, [tasks])
@@ -71,33 +72,33 @@ export function Tasks() {
     const task = tasks.find((t) => t.id === id)
     if (!task || task.status === status) return
     setTasks((l) => l.map((t) => (t.id === id ? { ...t, status } : t)))
-    if (status === 'feito') toast({ title: 'Tarefa concluída', text: task.title })
+    if (status === 'done') toast({ title: tr('Task done', 'Tarefa concluída'), text: task.title })
   }
 
   const refresh = () => {
     setLoading(true)
     window.setTimeout(() => {
       setLoading(false)
-      toast({ title: 'Quadro atualizado', tone: 'info' })
+      toast({ title: tr('Board updated', 'Quadro atualizado'), tone: 'info' })
     }, 1300)
   }
 
   return (
     <div className="pg-stack">
       <PageHeader
-        crumbs={[{ label: 'Início', href: '#/voos' }, { label: 'Tarefas' }]}
-        title="Tarefas do turno"
-        subtitle="Arraste os cartões entre as colunas para mudar a situação."
+        crumbs={[{ label: tr('Home', 'Início'), href: '#/flights' }, { label: tr('Tasks', 'Tarefas') }]}
+        title={tr('Shift tasks', 'Tarefas do turno')}
+        subtitle={tr('Drag the cards between the columns to change the status.', 'Arraste os cartões entre as colunas para mudar a situação.')}
         actions={
           <>
             <AvatarGroup names={MEMBERS.slice(0, 7).map((p) => p.name)} max={4} size={34} />
-            <Tooltip label="Buscar tarefas novas">
-              <IconButton aria-label="Atualizar quadro" onClick={refresh}>
+            <Tooltip label={tr('Get new tasks', 'Buscar tarefas novas')}>
+              <IconButton aria-label={tr('Refresh the board', 'Atualizar quadro')} onClick={refresh}>
                 <RefreshCw size={17} />
               </IconButton>
             </Tooltip>
             <Button variant="primary" icon={<Plus size={17} />} onClick={() => setCreating(true)}>
-              Nova tarefa
+              {tr('New task', 'Nova tarefa')}
             </Button>
           </>
         }
@@ -105,14 +106,14 @@ export function Tasks() {
 
       <Card className="shift">
         <div className="shift__text">
-          <b>Fechamento do turno</b>
+          <b>{tr('End of shift', 'Fechamento do turno')}</b>
           <small>
-            Passo {Math.min(step + 1, SHIFT.length)} de {SHIFT.length}
+            {tr('Step', 'Passo')} {Math.min(step + 1, SHIFT.length)} {tr('of', 'de')} {SHIFT.length}
           </small>
         </div>
         <Steps items={SHIFT} current={step} />
         <Button size="sm" variant={step >= SHIFT.length ? 'soft' : 'dark'} onClick={() => setStep((s) => (s >= SHIFT.length ? 0 : s + 1))}>
-          {step >= SHIFT.length ? 'Recomeçar' : 'Concluir passo'}
+          {step >= SHIFT.length ? tr('Start again', 'Recomeçar') : tr('Finish step', 'Concluir passo')}
         </Button>
       </Card>
 
@@ -160,10 +161,10 @@ export function Tasks() {
                       }}
                     >
                       <div className="task__top">
-                        <Badge tone={TAG_TONE[t.tag]}>{t.tag}</Badge>
+                        <Badge tone={TAG_TONE[t.tag]}>{TAG_LABEL[t.tag]}</Badge>
                         {t.urgent && (
-                          <Tooltip label="Urgente, precisa sair hoje">
-                            <span className="task__fire" tabIndex={0} aria-label="Urgente">
+                          <Tooltip label={tr('Urgent, has to be done today', 'Urgente, precisa sair hoje')}>
+                            <span className="task__fire" tabIndex={0} aria-label={tr('Urgent', 'Urgente')}>
                               <Flame size={15} />
                             </span>
                           </Tooltip>
@@ -171,7 +172,7 @@ export function Tasks() {
                       </div>
                       <p>{t.title}</p>
                       <div className="task__foot">
-                        <span className={t.due < 0 && t.status !== 'feito' ? 'is-late' : undefined}>
+                        <span className={t.due < 0 && t.status !== 'done' ? 'is-late' : undefined}>
                           <CalendarDays size={13} /> {dueText(t.due)}
                         </span>
                         <Tooltip label={t.owner}>
@@ -181,7 +182,7 @@ export function Tasks() {
                         </Tooltip>
                       </div>
                       <label className="task__move">
-                        <span>Mover para</span>
+                        <span>{tr('Move to', 'Mover para')}</span>
                         <select value={t.status} onChange={(e) => move(t.id, e.target.value as TaskStatus)}>
                           {TASK_COLUMNS.map((c) => (
                             <option key={c.id} value={c.id}>
@@ -193,19 +194,19 @@ export function Tasks() {
                     </article>
                   ))
                 )}
-                {!loading && list.length === 0 && <p className="board__empty">Solte um cartão aqui</p>}
+                {!loading && list.length === 0 && <p className="board__empty">{tr('Drop a card here', 'Solte um cartão aqui')}</p>}
               </section>
             )
           })}
         </div>
 
         <div className="pg-stack">
-          <Card title="Agenda" subtitle="Os dias com ponto têm tarefa com prazo">
+          <Card title="Agenda" subtitle={tr('The days with a dot have a task due', 'Os dias com ponto têm tarefa com prazo')}>
             <div className="agenda__cal">
               <Calendar value={day} onChange={setDay} marks={marks} />
             </div>
           </Card>
-          <Card title={day.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase())} subtitle={`${agenda.length} com prazo neste dia`}>
+          <Card title={day.toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase())} subtitle={tr(`${agenda.length} due on this day`, `${agenda.length} com prazo neste dia`)}>
             {agenda.length ? (
               <List>
                 {agenda.map((t) => (
@@ -214,12 +215,12 @@ export function Tasks() {
                     leading={<Avatar name={t.owner} size={34} />}
                     title={t.title}
                     text={t.owner}
-                    trailing={<Badge tone={t.status === 'feito' ? 'primary' : t.urgent ? 'coral' : 'neutral'}>{TASK_COLUMNS.find((c) => c.id === t.status)?.label}</Badge>}
+                    trailing={<Badge tone={t.status === 'done' ? 'primary' : t.urgent ? 'coral' : 'neutral'}>{TASK_COLUMNS.find((c) => c.id === t.status)?.label}</Badge>}
                   />
                 ))}
               </List>
             ) : (
-              <EmptyState icon={<CalendarCheck size={24} />} title="Dia livre" text="Nenhuma tarefa vence nesta data." />
+              <EmptyState icon={<CalendarCheck size={24} />} title={tr('Free day', 'Dia livre')} text={tr('No task is due on this date.', 'Nenhuma tarefa vence nesta data.')} />
             )}
           </Card>
         </div>
@@ -231,7 +232,7 @@ export function Tasks() {
         onCreate={(t) => {
           setTasks((l) => [t, ...l])
           setCreating(false)
-          toast({ title: 'Tarefa criada', text: t.title })
+          toast({ title: tr('Task created', 'Tarefa criada'), text: t.title })
         }}
       />
     </div>
@@ -257,7 +258,7 @@ function NewTask({ open, onClose, onCreate }: { open: boolean; onClose: () => vo
   const [notes, setNotes] = useState('')
   const [owner, setOwner] = useState<string | null>(null)
   const [due, setDue] = useState<Date | null>(null)
-  const [tag, setTag] = useState<TaskTag>('Voo')
+  const [tag, setTag] = useState<TaskTag>('Flight')
   const [people, setPeople] = useState(1)
   const [urgent, setUrgent] = useState(false)
   const [tried, setTried] = useState(false)
@@ -266,7 +267,7 @@ function NewTask({ open, onClose, onCreate }: { open: boolean; onClose: () => vo
     setTried(true)
     if (title.trim().length < 4 || !owner || !due) return
     const days = Math.round((due.getTime() - addDays(0).getTime()) / 86400000)
-    onCreate({ id: `t${Date.now()}`, title: title.trim(), tag, status: 'fazer', owner, due: days, urgent })
+    onCreate({ id: `t${Date.now()}`, title: title.trim(), tag, status: 'todo', owner, due: days, urgent })
     setTitle('')
     setNotes('')
     setOwner(null)
@@ -280,58 +281,58 @@ function NewTask({ open, onClose, onCreate }: { open: boolean; onClose: () => vo
     <Modal
       open={open}
       onClose={onClose}
-      title="Nova tarefa"
-      subtitle="Ela entra na coluna A fazer."
+      title={tr('New task', 'Nova tarefa')}
+      subtitle={tr('It goes in the To do column.', 'Ela entra na coluna A fazer.')}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Cancelar
+            {tr('Cancel', 'Cancelar')}
           </Button>
           <Button variant="primary" icon={<Plus size={16} />} onClick={submit}>
-            Criar tarefa
+            {tr('Create task', 'Criar tarefa')}
           </Button>
         </>
       }
     >
       <div className="form">
         <Input
-          label="O que precisa ser feito"
-          placeholder="Ex.: confirmar hotel do grupo de Lisboa"
+          label={tr('What needs to be done', 'O que precisa ser feito')}
+          placeholder={tr('For example: confirm the hotel of the Lisbon group', 'Ex.: confirmar hotel do grupo de Lisboa')}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          error={tried && title.trim().length < 4 && 'Escreva um título com pelo menos 4 letras'}
+          error={tried && title.trim().length < 4 && tr('Write a title with at least 4 characters', 'Escreva um título com pelo menos 4 letras')}
         />
         <div className="bz-ff">
-          <span className="bz-ff__label">Tipo</span>
+          <span className="bz-ff__label">{tr('Type', 'Tipo')}</span>
           <div className="chips">
             {TASK_TAGS.map((t) => (
               <Chip key={t} selected={t === tag} onClick={() => setTag(t)}>
-                {t}
+                {TAG_LABEL[t]}
               </Chip>
             ))}
           </div>
         </div>
         <div className="form__row">
           <Select
-            label="Responsável"
-            placeholder="Escolha alguém"
+            label={tr('Owner', 'Responsável')}
+            placeholder={tr('Choose someone', 'Escolha alguém')}
             value={owner}
             onChange={setOwner}
-            options={MEMBERS.filter((p) => p.status === 'ativo')
+            options={MEMBERS.filter((p) => p.status === 'active')
               .slice(0, 8)
-              .map((p) => ({ value: p.name, label: p.name, hint: p.area, icon: <Avatar name={p.name} size={24} /> }))}
-            error={tried && !owner && 'Escolha quem cuida disso'}
+              .map((p) => ({ value: p.name, label: p.name, hint: AREA_LABEL[p.area], icon: <Avatar name={p.name} size={24} /> }))}
+            error={tried && !owner && tr('Choose who takes care of this', 'Escolha quem cuida disso')}
           />
-          <DatePicker label="Prazo" value={due} onChange={setDue} min={new Date()} error={tried && !due && 'Escolha uma data'} />
+          <DatePicker label={tr('Due date', 'Prazo')} value={due} onChange={setDue} min={new Date()} error={tried && !due && tr('Pick a date', 'Escolha uma data')} />
         </div>
-        <Textarea label="Detalhes" optional rows={3} placeholder="Contexto, links, o que já foi tentado" value={notes} onChange={(e) => setNotes(e.target.value)} />
+        <Textarea label={tr('Details', 'Detalhes')} optional rows={3} placeholder={tr('Context, links, what was already tried', 'Contexto, links, o que já foi tentado')} value={notes} onChange={(e) => setNotes(e.target.value)} />
         <div className="form__row form__row--center">
-          <NumberField label="Pessoas necessárias" value={people} onChange={setPeople} min={1} max={9} />
-          <Switch label="Urgente" hint="Avisa a equipe na hora" checked={urgent} onChange={setUrgent} />
+          <NumberField label={tr('People needed', 'Pessoas necessárias')} value={people} onChange={setPeople} min={1} max={9} />
+          <Switch label={tr('Urgent', 'Urgente')} hint={tr('Notifies the team right away', 'Avisa a equipe na hora')} checked={urgent} onChange={setUrgent} />
         </div>
         {urgent && (
-          <Alert tone="warning" title="Tarefa urgente">
-            Todo mundo de Operações recebe um aviso assim que você criar.
+          <Alert tone="warning" title={tr('Urgent task', 'Tarefa urgente')}>
+            {tr('Everyone in Operations gets a notification as soon as you create it.', 'Todo mundo de Operações recebe um aviso assim que você criar.')}
           </Alert>
         )}
       </div>

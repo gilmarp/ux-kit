@@ -12,34 +12,34 @@ const ROWS: Row[] = [
   { id: 'd', name: 'Bruna', tasks: 4 },
 ]
 const COLS: Column<Row>[] = [
-  { id: 'name', header: 'Pessoa', cell: (r) => r.name, sort: (a, b) => a.name.localeCompare(b.name) },
-  { id: 'tasks', header: 'Tarefas', cell: (r) => r.tasks, sort: (a, b) => a.tasks - b.tasks },
+  { id: 'name', header: 'Person', cell: (r) => r.name, sort: (a, b) => a.name.localeCompare(b.name) },
+  { id: 'tasks', header: 'Tasks', cell: (r) => r.tasks, sort: (a, b) => a.tasks - b.tasks },
 ]
 const names = () => screen.getAllByRole('row').slice(1).map((r) => within(r).getAllByRole('cell').slice(-2)[0].textContent)
 
 describe('Table', () => {
-  it('ordena subindo, descendo e volta ao normal', async () => {
+  it('sorts up, down and back to normal', async () => {
     const user = userEvent.setup()
     render(<Table columns={COLS} rows={ROWS} rowKey={(r) => r.id} />)
-    const sort = screen.getByRole('button', { name: 'Tarefas' })
+    const sort = screen.getByRole('button', { name: 'Tasks' })
     await user.click(sort)
     expect(names()).toEqual(['Nuno', 'Bruna', 'Lia', 'Caio'])
-    expect(screen.getByRole('columnheader', { name: 'Tarefas' })).toHaveAttribute('aria-sort', 'ascending')
+    expect(screen.getByRole('columnheader', { name: 'Tasks' })).toHaveAttribute('aria-sort', 'ascending')
     await user.click(sort)
     expect(names()).toEqual(['Caio', 'Lia', 'Bruna', 'Nuno'])
     await user.click(sort)
     expect(names()).toEqual(['Lia', 'Nuno', 'Caio', 'Bruna'])
   })
 
-  it('com página, ordena tudo antes de cortar', async () => {
+  it('with a page, sorts everything before the cut', async () => {
     const user = userEvent.setup()
     render(<Table columns={COLS} rows={ROWS} rowKey={(r) => r.id} page={1} pageSize={2} />)
     expect(names()).toEqual(['Lia', 'Nuno'])
-    await user.click(screen.getByRole('button', { name: 'Tarefas' }))
+    await user.click(screen.getByRole('button', { name: 'Tasks' }))
     expect(names()).toEqual(['Nuno', 'Bruna'])
   })
 
-  it('seleciona uma linha e todas', async () => {
+  it('selects one row and all of them', async () => {
     const user = userEvent.setup()
     const spy = vi.fn()
     function Demo() {
@@ -58,144 +58,144 @@ describe('Table', () => {
       )
     }
     render(<Demo />)
-    await user.click(screen.getAllByRole('checkbox', { name: 'Selecionar linha' })[1])
+    await user.click(screen.getAllByRole('checkbox', { name: 'Select row' })[1])
     expect(spy).toHaveBeenLastCalledWith(['b'])
-    await user.click(screen.getByRole('checkbox', { name: 'Selecionar todas' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Select all' }))
     expect(spy.mock.lastCall?.[0].sort()).toEqual(['a', 'b', 'c', 'd'])
-    await user.click(screen.getByRole('checkbox', { name: 'Selecionar todas' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Select all' }))
     expect(spy).toHaveBeenLastCalledWith([])
   })
 
-  it('clicar na caixa de seleção não dispara o clique da linha', async () => {
+  it('a click on the checkbox does not fire the row click', async () => {
     const user = userEvent.setup()
     const row = vi.fn()
     render(<Table columns={COLS} rows={ROWS} rowKey={(r) => r.id} selected={[]} onSelectedChange={() => {}} onRowClick={row} />)
-    await user.click(screen.getAllByRole('checkbox', { name: 'Selecionar linha' })[0])
+    await user.click(screen.getAllByRole('checkbox', { name: 'Select row' })[0])
     expect(row).not.toHaveBeenCalled()
     await user.click(screen.getByText('Caio'))
     expect(row).toHaveBeenCalledWith(ROWS[2])
   })
 
-  it('com stickyHeader marca o contêiner e guarda a distância do topo', () => {
+  it('with stickyHeader marks the container and keeps the distance from the top', () => {
     const { container } = render(<Table columns={COLS} rows={ROWS} rowKey={(r) => r.id} stickyHeader stickyTop={12} />)
     const wrap = container.querySelector('.bz-table-wrap')!
     expect(wrap).toHaveClass('bz-table-wrap--sticky')
     expect((wrap as HTMLElement).style.getPropertyValue('--bz-table-top')).toBe('12px')
   })
 
-  it('mostra o vazio quando não tem linhas', () => {
-    render(<Table columns={COLS} rows={[]} rowKey={(r) => r.id} empty={<p>Ninguém por aqui</p>} />)
-    expect(screen.getByText('Ninguém por aqui')).toBeInTheDocument()
+  it('shows the empty state when there are no rows', () => {
+    render(<Table columns={COLS} rows={[]} rowKey={(r) => r.id} empty={<p>Nobody here</p>} />)
+    expect(screen.getByText('Nobody here')).toBeInTheDocument()
   })
 })
 
-describe('Pagination, LineTabs, Accordion, Steps e Alert', () => {
-  it('Pagination trava as pontas e resume páginas distantes', async () => {
+describe('Pagination, LineTabs, Accordion, Steps and Alert', () => {
+  it('Pagination blocks the ends and shortens far pages', async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
     const { rerender } = render(<Pagination page={1} pages={20} onChange={onChange} />)
-    expect(screen.getByRole('button', { name: 'Página anterior' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled()
     expect(screen.getAllByText('…').length).toBeGreaterThan(0)
-    await user.click(screen.getByRole('button', { name: 'Próxima página' }))
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
     expect(onChange).toHaveBeenCalledWith(2)
     rerender(<Pagination page={20} pages={20} onChange={onChange} />)
-    expect(screen.getByRole('button', { name: 'Próxima página' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled()
     expect(screen.getByRole('button', { name: '20' })).toHaveAttribute('aria-current', 'page')
   })
 
-  it('LineTabs marca a aba atual e avisa a troca', async () => {
+  it('LineTabs marks the current tab and tells about the change', async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
     render(
       <LineTabs
         items={[
-          { id: 'a', label: 'Todos', count: 23 },
-          { id: 'b', label: 'Ativos' },
+          { id: 'a', label: 'All', count: 23 },
+          { id: 'b', label: 'Active' },
         ]}
         value="a"
         onChange={onChange}
       />,
     )
-    expect(screen.getByRole('tab', { name: /Todos/ })).toHaveAttribute('aria-selected', 'true')
-    await user.click(screen.getByRole('tab', { name: 'Ativos' }))
+    expect(screen.getByRole('tab', { name: /All/ })).toHaveAttribute('aria-selected', 'true')
+    await user.click(screen.getByRole('tab', { name: 'Active' }))
     expect(onChange).toHaveBeenCalledWith('b')
   })
 
-  it('Accordion abre um por vez, ou vários com multiple', async () => {
+  it('Accordion opens one at a time, or several with multiple', async () => {
     const user = userEvent.setup()
     const items = [
-      { id: 'a', title: 'Primeira', content: 'Resposta um' },
-      { id: 'b', title: 'Segunda', content: 'Resposta dois' },
+      { id: 'a', title: 'First', content: 'Answer one' },
+      { id: 'b', title: 'Second', content: 'Answer two' },
     ]
     const { unmount } = render(<Accordion items={items} />)
-    await user.click(screen.getByRole('button', { name: 'Primeira' }))
-    await user.click(screen.getByRole('button', { name: 'Segunda' }))
-    expect(screen.getByRole('button', { name: 'Primeira' })).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.getByRole('button', { name: 'Segunda' })).toHaveAttribute('aria-expanded', 'true')
+    await user.click(screen.getByRole('button', { name: 'First' }))
+    await user.click(screen.getByRole('button', { name: 'Second' }))
+    expect(screen.getByRole('button', { name: 'First' })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('button', { name: 'Second' })).toHaveAttribute('aria-expanded', 'true')
     unmount()
     render(<Accordion items={items} multiple />)
-    await user.click(screen.getByRole('button', { name: 'Primeira' }))
-    await user.click(screen.getByRole('button', { name: 'Segunda' }))
-    expect(screen.getByRole('button', { name: 'Primeira' })).toHaveAttribute('aria-expanded', 'true')
+    await user.click(screen.getByRole('button', { name: 'First' }))
+    await user.click(screen.getByRole('button', { name: 'Second' }))
+    expect(screen.getByRole('button', { name: 'First' })).toHaveAttribute('aria-expanded', 'true')
   })
 
-  it('Steps marca o passo atual', () => {
-    render(<Steps items={[{ label: 'Conferir' }, { label: 'Tratar' }, { label: 'Fechar' }]} current={1} />)
-    expect(screen.getByText('Tratar').closest('[aria-current]')).toHaveAttribute('aria-current', 'step')
+  it('Steps marks the current step', () => {
+    render(<Steps items={[{ label: 'Check' }, { label: 'Fix' }, { label: 'Close' }]} current={1} />)
+    expect(screen.getByText('Fix').closest('[aria-current]')).toHaveAttribute('aria-current', 'step')
   })
 
-  it('Alert de erro usa role alert e fecha', async () => {
+  it('An error Alert uses the alert role and closes', async () => {
     const user = userEvent.setup()
     const onClose = vi.fn()
     render(
-      <Alert tone="error" title="Falhou" onClose={onClose}>
-        Tente de novo
+      <Alert tone="error" title="It failed" onClose={onClose}>
+        Try again
       </Alert>,
     )
-    expect(screen.getByRole('alert')).toHaveTextContent('Falhou')
-    await user.click(screen.getByRole('button', { name: 'Fechar' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('It failed')
+    await user.click(screen.getByRole('button', { name: 'Close' }))
     expect(onClose).toHaveBeenCalled()
   })
 })
 
-describe('Card que abre e fecha', () => {
-  it('mostra o resumo fechado, monta o conteúdo ao abrir e mantém depois', async () => {
+describe('Card that opens and closes', () => {
+  it('shows the summary when closed, mounts the content when it opens and keeps it after', async () => {
     const user = userEvent.setup()
     const { Card } = await import('..')
     const mounted = vi.fn()
     function Inside() {
       mounted()
-      return <input aria-label="Filtro" />
+      return <input aria-label="Filter" />
     }
     render(
-      <Card collapsible title="Contas" subtitle="Todas as contas" summary="12 contas">
+      <Card collapsible title="Accounts" subtitle="All the accounts" summary="12 accounts">
         <Inside />
       </Card>,
     )
-    const head = screen.getByRole('button', { name: /Contas/ })
+    const head = screen.getByRole('button', { name: /Accounts/ })
     expect(head).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.getByText('12 contas')).toBeInTheDocument()
+    expect(screen.getByText('12 accounts')).toBeInTheDocument()
     expect(mounted).not.toHaveBeenCalled()
     await user.click(head)
     expect(head).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByText('Todas as contas')).toBeInTheDocument()
-    expect(screen.queryByText('12 contas')).not.toBeInTheDocument()
-    await user.type(screen.getByLabelText('Filtro'), 'abc')
+    expect(screen.getByText('All the accounts')).toBeInTheDocument()
+    expect(screen.queryByText('12 accounts')).not.toBeInTheDocument()
+    await user.type(screen.getByLabelText('Filter'), 'abc')
     await user.click(head)
-    expect(screen.getByText('12 contas')).toBeInTheDocument()
+    expect(screen.getByText('12 accounts')).toBeInTheDocument()
     await user.click(head)
-    expect(screen.getByLabelText('Filtro')).toHaveValue('abc')
+    expect(screen.getByLabelText('Filter')).toHaveValue('abc')
   })
 
-  it('aceita ser controlado de fora', async () => {
+  it('can be controlled from outside', async () => {
     const user = userEvent.setup()
     const { Card } = await import('..')
     const change = vi.fn()
-    const { rerender } = render(<Card collapsible title="Contas" open={false} onOpenChange={change}>dentro</Card>)
-    await user.click(screen.getByRole('button', { name: /Contas/ }))
+    const { rerender } = render(<Card collapsible title="Accounts" open={false} onOpenChange={change}>inside</Card>)
+    await user.click(screen.getByRole('button', { name: /Accounts/ }))
     expect(change).toHaveBeenCalledWith(true)
-    expect(screen.queryByText('dentro')).not.toBeInTheDocument()
-    rerender(<Card collapsible title="Contas" open onOpenChange={change}>dentro</Card>)
-    expect(screen.getByText('dentro')).toBeVisible()
+    expect(screen.queryByText('inside')).not.toBeInTheDocument()
+    rerender(<Card collapsible title="Accounts" open onOpenChange={change}>inside</Card>)
+    expect(screen.getByText('inside')).toBeVisible()
   })
 })

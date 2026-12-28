@@ -6,101 +6,101 @@ import { Button, Input, Select, StackedBarChart, Table, email, minLength, requir
 function Signup({ onSubmit }: { onSubmit: (v: { name: string; mail: string; area: string | null }) => void }) {
   const form = useForm({
     initial: { name: '', mail: '', area: null as string | null },
-    rules: { name: rules(required(), minLength(3)), mail: rules(required(), email()), area: required('Escolha a área') },
+    rules: { name: rules(required(), minLength(3)), mail: rules(required(), email()), area: required('Choose the area') },
     onSubmit,
   })
   return (
     <form onSubmit={form.submit} noValidate>
-      <Input label="Nome" {...form.field('name')} />
+      <Input label="Name" {...form.field('name')} />
       <Input label="E-mail" {...form.field('mail')} />
-      <Select label="Área" options={[{ value: 'ops', label: 'Operações' }]} {...form.bind('area')} />
+      <Select label="Area" options={[{ value: 'ops', label: 'Operations' }]} {...form.bind('area')} />
       <Button type="submit" loading={form.submitting}>
-        Enviar
+        Send
       </Button>
       <button type="button" onClick={() => form.reset()}>
-        Limpar
+        Clear
       </button>
-      <output>{form.dirty ? 'mudou' : 'igual'}</output>
+      <output>{form.dirty ? 'changed' : 'same'}</output>
     </form>
   )
 }
 
 describe('useForm', () => {
-  it('só mostra o erro depois que a pessoa sai do campo', async () => {
+  it('shows the error only after the person leaves the field', async () => {
     const user = userEvent.setup()
     render(<Signup onSubmit={() => {}} />)
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    await user.type(screen.getByLabelText('Nome'), 'Li')
+    await user.type(screen.getByLabelText('Name'), 'Li')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     await user.tab()
-    expect(screen.getByRole('alert')).toHaveTextContent('Use pelo menos 3 letras')
-    await user.type(screen.getByLabelText('Nome'), 'a')
-    expect(screen.queryByText('Use pelo menos 3 letras')).not.toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('Use at least 3 characters')
+    await user.type(screen.getByLabelText('Name'), 'a')
+    expect(screen.queryByText('Use at least 3 characters')).not.toBeInTheDocument()
   })
 
-  it('ao enviar com erro mostra tudo e não chama onSubmit', async () => {
+  it('a submit with errors shows all of them and does not call onSubmit', async () => {
     const user = userEvent.setup()
     const onSubmit = vi.fn()
     render(<Signup onSubmit={onSubmit} />)
-    await user.click(screen.getByRole('button', { name: 'Enviar' }))
+    await user.click(screen.getByRole('button', { name: 'Send' }))
     expect(onSubmit).not.toHaveBeenCalled()
-    expect(screen.getAllByText('Preencha este campo')).toHaveLength(2)
-    expect(screen.getByText('Escolha a área')).toBeInTheDocument()
+    expect(screen.getAllByText('Fill in this field')).toHaveLength(2)
+    expect(screen.getByText('Choose the area')).toBeInTheDocument()
   })
 
-  it('envia os valores quando está tudo certo, e reset volta ao começo', async () => {
+  it('sends the values when everything is right, and reset goes back to the start', async () => {
     const user = userEvent.setup()
     const onSubmit = vi.fn()
     render(<Signup onSubmit={onSubmit} />)
-    expect(screen.getByRole('status')).toHaveTextContent('igual')
-    await user.type(screen.getByLabelText('Nome'), 'Lia')
+    expect(screen.getByRole('status')).toHaveTextContent('same')
+    await user.type(screen.getByLabelText('Name'), 'Lia')
     await user.type(screen.getByLabelText('E-mail'), 'lia@')
-    await user.click(screen.getByRole('button', { name: /^Área/ }))
-    await user.click(screen.getByRole('option', { name: 'Operações' }))
-    await user.click(screen.getByRole('button', { name: 'Enviar' }))
-    expect(screen.getByText('E-mail inválido')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^Area/ }))
+    await user.click(screen.getByRole('option', { name: 'Operations' }))
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+    expect(screen.getByText('Invalid e-mail')).toBeInTheDocument()
     await user.type(screen.getByLabelText('E-mail'), 'rota.example')
-    expect(screen.getByRole('status')).toHaveTextContent('mudou')
-    await user.click(screen.getByRole('button', { name: 'Enviar' }))
+    expect(screen.getByRole('status')).toHaveTextContent('changed')
+    await user.click(screen.getByRole('button', { name: 'Send' }))
     expect(onSubmit).toHaveBeenCalledWith({ name: 'Lia', mail: 'lia@rota.example', area: 'ops' })
-    await user.click(screen.getByRole('button', { name: 'Limpar' }))
-    expect(screen.getByLabelText('Nome')).toHaveValue('')
+    await user.click(screen.getByRole('button', { name: 'Clear' }))
+    expect(screen.getByLabelText('Name')).toHaveValue('')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
 
-describe('Table com expand', () => {
-  it('abre e fecha os detalhes da linha sem disparar o clique da linha', async () => {
+describe('Table with expand', () => {
+  it('opens and closes the row details without firing the row click', async () => {
     const user = userEvent.setup()
     const row = vi.fn()
     render(
       <Table
-        columns={[{ id: 'n', header: 'Nome', cell: (r: { id: string; name: string }) => r.name }]}
+        columns={[{ id: 'n', header: 'Name', cell: (r: { id: string; name: string }) => r.name }]}
         rows={[
           { id: 'a', name: 'Lia' },
           { id: 'b', name: 'Nuno' },
         ]}
         rowKey={(r) => r.id}
         onRowClick={row}
-        expand={(r) => <p>Detalhes de {r.name}</p>}
+        expand={(r) => <p>Details of {r.name}</p>}
       />,
     )
-    expect(screen.queryByText('Detalhes de Nuno')).not.toBeInTheDocument()
-    await user.click(screen.getAllByRole('button', { name: 'Abrir detalhes' })[1])
-    expect(screen.getByText('Detalhes de Nuno')).toBeInTheDocument()
+    expect(screen.queryByText('Details of Nuno')).not.toBeInTheDocument()
+    await user.click(screen.getAllByRole('button', { name: 'Show details' })[1])
+    expect(screen.getByText('Details of Nuno')).toBeInTheDocument()
     expect(row).not.toHaveBeenCalled()
-    await user.click(screen.getByRole('button', { name: 'Fechar detalhes' }))
-    expect(screen.queryByText('Detalhes de Nuno')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Hide details' }))
+    expect(screen.queryByText('Details of Nuno')).not.toBeInTheDocument()
   })
 })
 
 describe('StackedBarChart', () => {
-  it('desenha uma parte por valor e mostra o total na dica', () => {
+  it('draws one part per value and shows the total in the tooltip', () => {
     const { container } = render(
       <StackedBarChart
-        series={[{ name: 'Site' }, { name: 'Aplicativo' }]}
+        series={[{ name: 'Site' }, { name: 'App' }]}
         data={[
-          { label: 'Out', values: [30, 10] },
+          { label: 'Oct', values: [30, 10] },
           { label: 'Nov', values: [40, 0] },
         ]}
       />,
@@ -110,8 +110,8 @@ describe('StackedBarChart', () => {
     svg.getBoundingClientRect = () => ({ left: 0, top: 0, right: 600, bottom: 220, width: 600, height: 220, x: 0, y: 0, toJSON: () => ({}) })
     fireEvent.pointerMove(svg, { clientX: 100 })
     const tip = screen.getByRole('status')
-    expect(tip).toHaveTextContent('Out')
-    expect(tip).toHaveTextContent('Aplicativo10')
+    expect(tip).toHaveTextContent('Oct')
+    expect(tip).toHaveTextContent('App10')
     expect(tip).toHaveTextContent('Total40')
   })
 })

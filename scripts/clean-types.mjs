@@ -1,4 +1,4 @@
-// Tira dos tipos os imports de CSS e da fonte, que não existem no pacote pronto.
+// Removes the CSS and font imports from the types, they do not exist in the final package.
 import { readFileSync, writeFileSync } from 'node:fs'
 
 const file = 'lib/types/index.d.ts'

@@ -5,9 +5,9 @@ import { Calendar, ModeSwitch, Spinner, ThemePicker, getLocale, getMode, getThem
 
 const html = document.documentElement
 
-describe('Temas e modo', () => {
-  it('setTheme grava no html e no navegador', () => {
-    // o padrão do kit é o oceano
+describe('Themes and mode', () => {
+  it('setTheme saves in the html and in the browser', () => {
+    // the kit default is oceano
     expect(getTheme()).toBe('oceano')
     setTheme('brisa')
     expect(html.dataset.bzTheme).toBe('brisa')
@@ -16,7 +16,7 @@ describe('Temas e modo', () => {
     setTheme('oceano')
   })
 
-  it('ThemePicker troca o tema e marca o cartão escolhido', async () => {
+  it('ThemePicker changes the theme and marks the chosen card', async () => {
     const user = userEvent.setup()
     render(<ThemePicker />)
     await user.click(screen.getByRole('radio', { name: /Vinho/ }))
@@ -26,29 +26,29 @@ describe('Temas e modo', () => {
     setTheme('oceano')
   })
 
-  it('setMode grava claro ou escuro, e o automático segue o sistema', () => {
+  it('setMode saves light or dark, and auto follows the system', () => {
     setMode('dark')
     expect(html.dataset.bzMode).toBe('dark')
     expect(localStorage.getItem('bz-mode')).toBe('dark')
     setMode('auto')
-    // o sistema de mentira do teste prefere claro
+    // the fake system of the test prefers light
     expect(html.dataset.bzMode).toBe('light')
     expect(getMode()).toBe('auto')
     setMode('light')
   })
 
-  it('ModeSwitch troca o modo', async () => {
+  it('ModeSwitch changes the mode', async () => {
     const user = userEvent.setup()
     render(<ModeSwitch />)
-    await user.click(screen.getByRole('button', { name: 'Escuro' }))
+    await user.click(screen.getByRole('button', { name: 'Dark' }))
     expect(html.dataset.bzMode).toBe('dark')
-    expect(screen.getByRole('button', { name: 'Escuro' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Dark' })).toHaveAttribute('aria-pressed', 'true')
     setMode('light')
   })
 })
 
-describe('Idioma', () => {
-  it('setLocale troca os textos e as datas dos componentes já na tela', async () => {
+describe('Language', () => {
+  it('setLocale changes the texts and the dates of the components already on the screen', async () => {
     render(
       <>
         <Spinner />
@@ -56,23 +56,29 @@ describe('Idioma', () => {
         <ModeSwitch />
       </>,
     )
-    expect(screen.getByRole('status', { name: 'Carregando' })).toBeInTheDocument()
-    expect(screen.getByText('Novembro de 2026')).toBeInTheDocument()
-    const { act } = await import('@testing-library/react')
-    act(() => setLocale('en'))
+    // the kit default is English
     expect(getLocale()).toBe('en')
     expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument()
     expect(screen.getByText('November 2026')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Previous month' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Dark' })).toBeInTheDocument()
+    const { act } = await import('@testing-library/react')
+    act(() => setLocale('pt-BR'))
+    expect(getLocale()).toBe('pt-BR')
+    expect(screen.getByRole('status', { name: 'Carregando' })).toBeInTheDocument()
+    expect(screen.getByText('Novembro de 2026')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Mês anterior' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Escuro' })).toBeInTheDocument()
   })
 
-  it('aceita textos próprios e completa o que falta', async () => {
+  it('takes your own texts and fills in what is missing', async () => {
     const { act } = await import('@testing-library/react')
     render(<Spinner />)
     act(() => setLocale('es', { loading: 'Cargando' }))
     expect(screen.getByRole('status', { name: 'Cargando' })).toBeInTheDocument()
     act(() => setLocale('en-GB'))
+    expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument()
+    act(() => setLocale('pt'))
+    expect(screen.getByRole('status', { name: 'Carregando' })).toBeInTheDocument()
+    act(() => setLocale('fr'))
     expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument()
   })
 })

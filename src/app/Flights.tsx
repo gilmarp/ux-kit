@@ -2,18 +2,19 @@ import { useState } from 'react'
 import { Hand, Plane } from 'lucide-react'
 import { Badge, Card, Globe, Legend, ProgressBar, Ring, SeatMap, Segmented, type Tone } from '../kit'
 import { AIRPORTS, DEPARTURES, LOAD, ROUTES, SEATS, type DepStatus } from './data'
+import { LOCALE, tr } from './lang'
 
 const STATUS: Record<DepStatus, { label: string; tone: Tone }> = {
-  embarque: { label: 'Embarque', tone: 'primary' },
-  pontual: { label: 'No horário', tone: 'primary' },
-  atrasado: { label: 'Atrasado', tone: 'coral' },
+  boarding: { label: tr('Boarding', 'Embarque'), tone: 'primary' },
+  ontime: { label: tr('On time', 'No horário'), tone: 'primary' },
+  late: { label: tr('Delayed', 'Atrasado'), tone: 'coral' },
 }
 
-type Filter = 'todos' | 'embarque' | 'atrasado'
+type Filter = 'all' | 'boarding' | 'late'
 
 export function Flights() {
-  const [filter, setFilter] = useState<Filter>('todos')
-  const list = DEPARTURES.filter((d) => filter === 'todos' || d.status === filter).slice(0, 3)
+  const [filter, setFilter] = useState<Filter>('all')
+  const list = DEPARTURES.filter((d) => filter === 'all' || d.status === filter).slice(0, 3)
   const count = (s: DepStatus) => DEPARTURES.filter((d) => d.status === s).length
 
   return (
@@ -23,24 +24,24 @@ export function Flights() {
 
         <header className="net__head">
           <div>
-            <h3 className="bz-card__title">Malha hoje</h3>
-            <p className="bz-card__sub">13 rotas saindo de São Paulo e Recife</p>
+            <h3 className="bz-card__title">{tr('Network today', 'Malha hoje')}</h3>
+            <p className="bz-card__sub">{tr('13 routes from São Paulo and Recife', '13 rotas saindo de São Paulo e Recife')}</p>
           </div>
           <div className="net__status bz-glass">
             <span>
-              <i style={{ background: 'var(--bz-coral)' }} /> 11 no ar
+              <i style={{ background: 'var(--bz-coral)' }} /> {tr('11 in the air', '11 no ar')}
             </span>
-            <span className="net__status-late">2 atrasados</span>
+            <span className="net__status-late">{tr('2 delayed', '2 atrasados')}</span>
           </div>
         </header>
 
         <div className="net__load bz-glass">
           <div className="net__row">
-            <b>Taxa de ocupação</b>
-            <Badge tone="glass">+{LOAD.delta.toLocaleString('pt-BR')} pt</Badge>
+            <b>{tr('Load factor', 'Taxa de ocupação')}</b>
+            <Badge tone="glass">+{LOAD.delta.toLocaleString(LOCALE)} pt</Badge>
           </div>
           <div className="net__load-body">
-            <Ring value={LOAD.total} label="malha" />
+            <Ring value={LOAD.total} label={tr('network', 'malha')} />
             <div className="net__cabins">
               {LOAD.cabins.map((c) => (
                 <div key={c.label}>
@@ -61,7 +62,7 @@ export function Flights() {
               <b className="net__code">RT 902</b> <small>B787-9</small>
             </span>
             <Badge tone="glass" dot>
-              No horário
+              {tr('On time', 'No horário')}
             </Badge>
           </div>
           <div className="net__leg">
@@ -77,52 +78,52 @@ export function Flights() {
             </div>
             <div style={{ textAlign: 'right' }}>
               <strong>LIS</strong>
-              <small>Lisboa, 21:35</small>
+              <small>{tr('Lisbon, 21:35', 'Lisboa, 21:35')}</small>
             </div>
           </div>
           <div className="net__facts">
             <div>
               <small>Altitude</small>
-              <b>40.980 ft</b>
+              <b>{tr('40,980 ft', '40.980 ft')}</b>
             </div>
             <div>
-              <small>Velocidade</small>
+              <small>{tr('Speed', 'Velocidade')}</small>
               <b>905 km/h</b>
             </div>
             <div>
-              <small>Posição</small>
-              <b>Sobre o Atlântico</b>
+              <small>{tr('Position', 'Posição')}</small>
+              <b>{tr('Over the Atlantic', 'Sobre o Atlântico')}</b>
             </div>
           </div>
         </div>
 
         <div className="net__foot">
           <span className="net__hint">
-            <Hand size={14} /> Arraste para girar
+            <Hand size={14} /> {tr('Drag to rotate', 'Arraste para girar')}
           </span>
           <div className="net__legend bz-glass">
             <span>
               <i className="net__dot net__dot--hub" /> Base
             </span>
             <span>
-              <i className="net__dot" /> Destino
+              <i className="net__dot" /> {tr('Destination', 'Destino')}
             </span>
             <span>
-              <i className="net__dot net__dot--late" /> Atraso
+              <i className="net__dot net__dot--late" /> {tr('Delay', 'Atraso')}
             </span>
           </div>
         </div>
       </Card>
 
       <div className="pg-stack">
-        <Card title="Partidas" subtitle="Hoje, São Paulo e Recife">
+        <Card title={tr('Departures', 'Partidas')} subtitle={tr('Today, São Paulo and Recife', 'Hoje, São Paulo e Recife')}>
           <Segmented<Filter>
             value={filter}
             onChange={setFilter}
             items={[
-              { id: 'todos', label: 'Todas', count: 13 },
-              { id: 'embarque', label: 'Embarque', count: count('embarque') },
-              { id: 'atrasado', label: 'Atrasadas', count: count('atrasado') },
+              { id: 'all', label: tr('All', 'Todas'), count: 13 },
+              { id: 'boarding', label: tr('Boarding', 'Embarque'), count: count('boarding') },
+              { id: 'late', label: tr('Delayed', 'Atrasadas'), count: count('late') },
             ]}
           />
           <ul className="deps">
@@ -136,7 +137,7 @@ export function Flights() {
                   <div className="dep__line">
                     <b>{d.from}</b>
                     <span className="dep__track">
-                      <i style={{ left: `${d.progress * 100}%`, background: d.status === 'atrasado' ? 'var(--bz-coral)' : 'var(--bz-primary-600)' }} />
+                      <i style={{ left: `${d.progress * 100}%`, background: d.status === 'late' ? 'var(--bz-coral)' : 'var(--bz-primary-600)' }} />
                     </span>
                     <b>{d.to}</b>
                   </div>
@@ -146,7 +147,7 @@ export function Flights() {
                   <Badge tone={STATUS[d.status].tone} dot>
                     {STATUS[d.status].label}
                   </Badge>
-                  <small style={d.status === 'atrasado' ? { color: 'var(--bz-danger)' } : undefined}>{d.note}</small>
+                  <small style={d.status === 'late' ? { color: 'var(--bz-danger)' } : undefined}>{d.note}</small>
                 </div>
               </li>
             ))}
@@ -154,26 +155,26 @@ export function Flights() {
         </Card>
 
         <Card
-          title="Próxima partida"
-          subtitle="RT 508 para Lisboa, portão B12"
+          title={tr('Next departure', 'Próxima partida')}
+          subtitle={tr('RT 508 to Lisbon, gate B12', 'RT 508 para Lisboa, portão B12')}
           action={
             <Badge tone="primary" dot>
-              Embarque
+              {tr('Boarding', 'Embarque')}
             </Badge>
           }
         >
           <SeatMap boarded={SEATS.boarded} checked={SEATS.checked} free={SEATS.free} />
           <div className="seat-legend">
             <span>
-              <Legend color="var(--bz-primary-700)" label="Embarcados" /> <b>{SEATS.boarded}</b>
+              <Legend color="var(--bz-primary-700)" label={tr('Boarded', 'Embarcados')} /> <b>{SEATS.boarded}</b>
             </span>
             <span>
               <Legend color="var(--bz-primary-300)" label="Check-in" /> <b>{SEATS.checked}</b>
             </span>
             <span>
-              <Legend color="var(--bz-line-strong)" label="Livres" /> <b>{SEATS.free}</b>
+              <Legend color="var(--bz-line-strong)" label={tr('Free', 'Livres')} /> <b>{SEATS.free}</b>
             </span>
-            <b className="seat-legend__full">{SEATS.full}% cheio</b>
+            <b className="seat-legend__full">{SEATS.full}{tr('% full', '% cheio')}</b>
           </div>
         </Card>
       </div>

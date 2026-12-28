@@ -25,17 +25,17 @@ npm run build    # checks the types and builds dist/
 
 | Route         | Screen   | What it shows                                                        |
 | ------------- | -------- | -------------------------------------------------------------------- |
-| `#/voos`      | Flights  | Animated globe with routes, load factor, departures, seat map        |
-| `#/reservas`  | Bookings | Trend chart, bookings table, boarding pass                           |
-| `#/hoteis`    | Hotels   | Hotel cards, occupancy heat map, reviews                             |
-| `#/receita`   | Revenue  | Revenue by month with forecast, extras gauge, bars by route          |
-| `#/equipe`    | Team     | Table with search, filter, sort and selection, details drawer, invite in a modal |
-| `#/tarefas`   | Tasks    | Drag board, shift steps, calendar, new task form                     |
-| `#/ajustes`   | Settings | Side menu with profile, notifications, security, appearance (color theme and dark mode), plan and usage, and help |
-| `#/entrar`    | Sign in  | Example login screen, with no server                                 |
+| `#/flights`   | Flights  | Animated globe with routes, load factor, departures, seat map        |
+| `#/bookings`  | Bookings | Trend chart, bookings table, boarding pass                           |
+| `#/hotels`    | Hotels   | Hotel cards, occupancy heat map, reviews                             |
+| `#/revenue`   | Revenue  | Revenue by month with forecast, extras gauge, bars by route          |
+| `#/team`      | Team     | Table with search, filter, sort and selection, details drawer, invite in a modal |
+| `#/tasks`     | Tasks    | Drag board, shift steps, calendar, new task form                     |
+| `#/settings`  | Settings | Side menu with profile, notifications, security, appearance (color theme and dark mode), plan and usage, and help |
+| `#/login`     | Sign in  | Example login screen, with no server                                 |
 | `#/kit`       | UX Kit   | Tokens and all the components, with the name of each one             |
 
-Settings and Sign in open from the avatar menu, at the top corner.
+Settings and Sign in open from the avatar menu, at the top corner. The app opens in English, and the same menu changes it to Portuguese.
 
 ## Structure
 
@@ -73,7 +73,7 @@ src/
     tzdata.ts         data of the time zone map, built by scripts/build-timezones.mjs
     floating.tsx      base of the popups (position, click outside, Esc)
     theme.tsx         color themes and light or dark mode
-    i18n.ts           texts that the kit writes by itself, in Portuguese and English
+    i18n.ts           texts that the kit writes by itself, in English and Portuguese
     forms.css, overlays.css, display.css   styles of the groups above
     index.ts          entry point, imports the font and the styles
   app/                the example app Rota
@@ -81,6 +81,7 @@ src/
     Flights.tsx, Bookings.tsx, Hotels.tsx, Revenue.tsx, KitPage.tsx
     Team.tsx, Tasks.tsx, Settings.tsx, Login.tsx
     Logo.tsx          the logo of the example app
+    lang.ts           language of the example app, English or Portuguese
     data.ts           example data of the dashboards
     people.ts         example data of team, tasks and settings
     scenes.tsx        drawings of the hotels
@@ -89,16 +90,18 @@ src/
 
 ## Language
 
-The texts that the kit writes by itself (close button, calendar months, "Nothing found") come in Portuguese and English. Dates and numbers follow the same language. The default is Portuguese.
+The texts that the kit writes by itself (close button, calendar months, "Nothing found") come in English and Portuguese. Dates and numbers follow the same language. The default is English.
 
 ```tsx
 import { setLocale } from './kit'
 
-setLocale('en')
+setLocale('pt-BR')
 setLocale('es', { close: 'Cerrar', search: 'Buscar', noResults: 'Sin resultados' })
 ```
 
-For a language that is not built in, pass the texts in the second argument. What is missing stays in Portuguese. The full list is in `src/kit/i18n.ts`. The choice is not saved, so call `setLocale` when the app opens.
+For a language that is not built in, pass the texts in the second argument. What is missing stays in English. The full list is in `src/kit/i18n.ts`. The choice is not saved, so call `setLocale` when the app opens.
+
+Up to version 0.6.2 the default was Portuguese. An app in Portuguese that updates the kit needs to call `setLocale('pt-BR')`.
 
 ## Themes and dark mode
 
@@ -369,7 +372,7 @@ A fix found in the other project is made here, in the kit, and gets there in the
 
 ## Use with an AI
 
-The package carries a skill, in `skills/ux-kit`, that teaches a coding assistant to install the kit, pick the right component and apply the kit to a screen that already exists. The skill text is in Portuguese. In Claude Code, copy the folder to the project:
+The package carries a skill, in `skills/ux-kit`, that teaches a coding assistant to install the kit, pick the right component and apply the kit to a screen that already exists. In Claude Code, copy the folder to the project:
 
 ```bash
 mkdir -p .claude/skills && cp -r node_modules/@gilmarp/ux-kit/skills/ux-kit .claude/skills/

@@ -15,7 +15,7 @@ import { cx } from './components'
 import { Floating } from './floating'
 import { useText } from './i18n'
 
-/* ---------- Moldura do campo: rótulo, ajuda e erro ---------- */
+/* ---------- Field frame: label, hint and error ---------- */
 type Shell = { label?: ReactNode; hint?: ReactNode; error?: ReactNode; optional?: boolean }
 
 export function FormField({ label, hint, error, optional, htmlFor, children }: Shell & { htmlFor?: string; children: ReactNode }) {
@@ -40,18 +40,18 @@ export function FormField({ label, hint, error, optional, htmlFor, children }: S
   )
 }
 
-/* ---------- Campo de texto ---------- */
+/* ---------- Text field ---------- */
 type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> &
   Shell & {
     icon?: ReactNode
     trailing?: ReactNode
-    /** sm tem 36px de altura, igual ao Select pequeno. */
+    /** sm is 36px high, the same as the small Select. */
     size?: 'md' | 'sm'
-    /** Letra de largura fixa, para código, chaves e ids. */
+    /** Fixed width font, for code, keys and ids. */
     mono?: boolean
   }
 
-/** Aceita `ref`, então funciona com bibliotecas de formulário como o react-hook-form. */
+/** Takes a `ref`, so it works with form libraries like react-hook-form. */
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ label, hint, error, optional, icon, trailing, size = 'md', mono, className, id, ...rest }, ref) {
   const auto = useId()
   const fid = id ?? auto
@@ -80,8 +80,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   )
 })
 
-/* ---------- Lista de escolha ---------- */
-/** Tira acentos e caixa para a busca achar "sao" em "São". */
+/* ---------- Select list ---------- */
+/** Takes out accents and case, so the search finds "São" with "sao". */
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 export type Option<T extends string> = { value: T; label: string; hint?: string; icon?: ReactNode }
@@ -105,7 +105,7 @@ export function Select<T extends string>({
   placeholder?: string
   disabled?: boolean
   size?: 'md' | 'sm'
-  /** Põe um campo de busca no topo da lista. Para escolher vários itens ou buscar digitando no próprio campo, use o Combobox. */
+  /** Puts a search field at the top of the list. To pick several items or to search by typing in the field itself, use Combobox. */
   searchable?: boolean
 }) {
   const { t } = useText()
@@ -116,7 +116,7 @@ export function Select<T extends string>({
   const [active, setActive] = useState(0)
   const [query, setQuery] = useState('')
   const search = useRef<HTMLInputElement>(null)
-  // O foco vai em um efeito porque a lista nasce invisível, e elemento invisível não aceita foco.
+  // The focus goes in an effect because the list starts invisible, and an invisible element does not take focus.
   useEffect(() => {
     if (open && searchable) search.current?.focus()
   }, [open, searchable])
@@ -213,7 +213,7 @@ export function Select<T extends string>({
   )
 }
 
-/* ---------- Caixa de marcar ---------- */
+/* ---------- Checkbox ---------- */
 export function Checkbox({
   label,
   hint,
@@ -249,7 +249,7 @@ export function Checkbox({
   )
 }
 
-/* ---------- Opção única ---------- */
+/* ---------- Single choice ---------- */
 export type RadioOption<T extends string> = { value: T; label: ReactNode; hint?: ReactNode; extra?: ReactNode }
 
 export function RadioGroup<T extends string>({
@@ -263,7 +263,7 @@ export function RadioGroup<T extends string>({
   options: RadioOption<T>[]
   value: T
   onChange: (value: T) => void
-  /** `cards` mostra cada opção em um cartão, bom para planos e modos. */
+  /** `cards` shows each option in a card, good for plans and modes. */
   variant?: 'list' | 'cards'
 }) {
   const name = useId()
@@ -284,7 +284,7 @@ export function RadioGroup<T extends string>({
   )
 }
 
-/* ---------- Chave liga e desliga ---------- */
+/* ---------- On and off switch ---------- */
 export function Switch({
   checked,
   onChange,
@@ -325,7 +325,7 @@ export function Switch({
   )
 }
 
-/* ---------- Controle deslizante ---------- */
+/* ---------- Slider ---------- */
 export function Slider({
   label,
   value,
@@ -368,7 +368,7 @@ export function Slider({
   )
 }
 
-/* ---------- Número com mais e menos ---------- */
+/* ---------- Number with plus and minus ---------- */
 export function NumberField({
   label,
   value,
@@ -437,7 +437,7 @@ export function Chip({
   )
 }
 
-/* ---------- Área de envio de arquivo ---------- */
+/* ---------- File drop area ---------- */
 export function FileDrop({
   title: titleProp,
   hint,
@@ -487,15 +487,15 @@ export function FileDrop({
   )
 }
 
-/* ---------- Calendário ---------- */
-/** Letras dos dias da semana no idioma pedido, começando no domingo. */
+/* ---------- Calendar ---------- */
+/** Letters of the week days in the given language, starting on Sunday. */
 const weekLetters = (locale: string) => {
   const f = new Intl.DateTimeFormat(locale, { weekday: 'narrow' })
   return Array.from({ length: 7 }, (_, i) => f.format(new Date(2023, 0, 1 + i)))
 }
 const sameDay = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
 
-/** Chave de um dia no formato aaaa-mm-dd, para usar em `marks`. */
+/** Key of a day in the format yyyy-mm-dd, to use in `marks`. */
 export const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 export function Calendar({
@@ -507,10 +507,10 @@ export function Calendar({
 }: {
   value: Date | null
   onChange: (date: Date) => void
-  /** Dias com bolinha embaixo. A chave é aaaa-mm-dd. */
+  /** Days with a dot under them. The key is yyyy-mm-dd. */
   marks?: Record<string, 'primary' | 'coral' | 'amber'>
   min?: Date
-  /** Pinta um período em vez de um dia só. Usado pelo DateRangePicker. */
+  /** Paints a range and not just one day. Used by DateRangePicker. */
   range?: { from: Date | null; to: Date | null }
 }) {
   const { t, locale } = useText()
@@ -578,7 +578,7 @@ export function Calendar({
   )
 }
 
-/* ---------- Campo de data ---------- */
+/* ---------- Date field ---------- */
 export function DatePicker({
   label,
   hint,

@@ -9,29 +9,29 @@ import { useText } from './i18n'
 type Props = {
   nodes: FlowNode[]
   links: FlowLink[]
-  /** Altura do desenho em px. A largura é a do elemento pai. */
+  /** Height of the drawing in px. The width is the one of the parent element. */
   height?: number
-  /** Com isto os nós viram clicáveis, com o mouse e com o teclado. */
+  /** With this the nodes can be clicked, with the mouse and with the keyboard. */
   onNodeClick?: (node: FlowNode) => void
   /**
-   * O conteúdo do painel de detalhes. Com isto, clicar num nó leva a câmera para perto dele e abre um
-   * painel de vidro à direita com o que esta função devolver. Fecha no X, com Esc ou clicando fora.
+   * The content of the details panel. With this, a click on a node takes the camera close to it and opens a
+   * glass panel at the right with what this function returns. It closes on the X, with Esc or on a click outside.
    */
   renderDetail?: (node: FlowNode) => ReactNode
   /**
-   * Largura do painel de detalhes, em px. O padrão é 296. Não passa de 60% da largura do diagrama, e
-   * abaixo de 700px o painel fica embaixo, na largura toda.
+   * Width of the details panel, in px. The default is 296. It never goes over 60% of the diagram width, and
+   * below 700px the panel goes to the bottom, at full width.
    */
   detailWidth?: number
-  /** Quanto a câmera olha de cima, em graus. Zero é de frente. O padrão é 14. */
+  /** How much the camera looks from above, in degrees. Zero is from the front. The default is 14. */
   tilt?: number
-  /** A câmera sobe e desce devagar, para o relevo aparecer. Ligado por padrão. */
+  /** The camera slowly goes up and down, to show the depth. On by default. */
   sway?: boolean
   'aria-label'?: string
   className?: string
 }
 
-// a folga em volta do painel de detalhes, e a largura mínima do diagrama para ele ficar ao lado
+// the room around the details panel, and the smallest diagram width that keeps it at the side
 const PANEL_GAP = 40
 const SIDE_FROM = 700
 
@@ -47,9 +47,9 @@ function useStill() {
   return still
 }
 
-// O three não entende var(), color-mix nem transparência. Cada cor é pintada num canvas de 1px por cima
-// do papel, e o que sai é a cor final. É lida de um elemento de dentro do diagrama, então um tema posto
-// só num trecho da página também vale.
+// three does not understand var(), color-mix or transparency. Each color is painted on a 1px canvas over
+// the paper color, and the result is the final color. It is read from an element inside the diagram, so a theme set
+// on just a part of the page also works.
 function readPalette(el: HTMLElement): Flow3DPalette {
   const probe = document.createElement('span')
   el.appendChild(probe)
@@ -57,7 +57,7 @@ function readPalette(el: HTMLElement): Flow3DPalette {
   try {
     ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
   } catch {
-    /* sem canvas fica a cor como veio */
+    /* without canvas the color stays as it came */
   }
   const css = (name: string, fallback: string) => {
     probe.style.color = ''
@@ -96,11 +96,11 @@ function readPalette(el: HTMLElement): Flow3DPalette {
 const nodeText = (n: FlowNode) => [n.title, n.text, n.value, n.caption, n.badge].filter(Boolean).join(', ')
 
 /**
- * O FlowDiagram em 3D: os mesmos `nodes` e `links`, com os nós em relevo, as ligações como canos e a
- * câmera vista de cima. Abre de frente e desce até a inclinação. Enquadra tudo sozinho, com uma margem pequena. Com `renderDetail`, o clique num
- * nó aproxima a câmera e abre um painel de detalhes.
- * O desenho usa three.js e WebGL, e só carrega quando o diagrama aparece. Sem WebGL fica só a lista
- * dos nós e das ligações, que é a mesma que o leitor de tela recebe.
+ * The FlowDiagram in 3D: the same `nodes` and `links`, with raised nodes, links as pipes and the
+ * camera looking from above. It opens from the front and goes down to the tilt. It frames everything by itself, with a small margin. With `renderDetail`, a click on a
+ * node moves the camera closer and opens a details panel.
+ * The drawing uses three.js and WebGL, and loads only when the diagram shows. Without WebGL only the list
+ * of nodes and links stays, the same one that screen readers get.
  */
 export function FlowDiagram3D({ nodes, links, height = 420, onNodeClick, renderDetail, detailWidth = 296, tilt = 14, sway = true, className, 'aria-label': ariaLabel }: Props) {
   const { t } = useText()
@@ -109,7 +109,7 @@ export function FlowDiagram3D({ nodes, links, height = 420, onNodeClick, renderD
   const flow = useRef<Flow3DHandle | null>(null)
   const still = useStill()
   const [ready, setReady] = useState(false)
-  // muda quando o tema, o modo ou a fonte mudam, para as cores serem lidas de novo
+  // changes when the theme, the mode or the font changes, so the colors are read again
   const [skin, setSkin] = useState(0)
   const [open, setOpen] = useState<string | null>(null)
   const live = useRef({ nodes, onNodeClick, renderDetail })
@@ -118,10 +118,10 @@ export function FlowDiagram3D({ nodes, links, height = 420, onNodeClick, renderD
   const pick = (id: string) => {
     const node = live.current.nodes.find((n) => n.id === id)
     if (!node) return
-    // um nó sem clique vale como clicar fora: fecha o painel
+    // a node with no click counts as a click outside: it closes the panel
     if (node.clickable === false) return setOpen(null)
     live.current.onNodeClick?.(node)
-    // clicar de novo no nó aberto fecha o painel
+    // a second click on the open node closes the panel
     if (live.current.renderDetail) setOpen((now) => (now === id ? null : id))
   }
 
@@ -134,7 +134,7 @@ export function FlowDiagram3D({ nodes, links, height = 420, onNodeClick, renderD
         setReady(true)
       })
       .catch(() => {
-        /* sem WebGL fica só a lista */
+        /* without WebGL only the list stays */
       })
     return () => {
       alive = false
@@ -148,13 +148,13 @@ export function FlowDiagram3D({ nodes, links, height = 420, onNodeClick, renderD
     const again = () => setSkin((n) => n + 1)
     const observer = new MutationObserver(again)
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-bz-theme', 'data-bz-mode'] })
-    // o texto é medido no desenho, então precisa ser refeito quando a fonte chega
+    // the text is measured in the drawing, so it has to be done again when the font arrives
     document.fonts?.ready.then(again).catch(() => {})
     return () => observer.disconnect()
   }, [])
 
   const clickable = !!onNodeClick || !!renderDetail
-  // o conteúdo dos dados, para não refazer o desenho quando só a lista é outra
+  // the content of the data, so the drawing is not done again when only the array is a new one
   const signature = JSON.stringify([nodes, links])
   useEffect(() => {
     if (!ready || !flow.current || !stage.current || width <= 0) return
@@ -163,7 +163,7 @@ export function FlowDiagram3D({ nodes, links, height = 420, onNodeClick, renderD
   }, [ready, signature, width, height, still, clickable, sway, tilt, skin])
 
   const detail = renderDetail ? nodes.find((n) => n.id === open) : undefined
-  // o painel some com animação, então o conteúdo do último nó fica até ela acabar
+  // the panel goes away with an animation, so the content of the last node stays until it ends
   const lastDetail = useRef(detail)
   if (detail) lastDetail.current = detail
   const shownDetail = detail ?? lastDetail.current
@@ -171,7 +171,7 @@ export function FlowDiagram3D({ nodes, links, height = 420, onNodeClick, renderD
   const panelWidth = Math.round(Math.max(200, Math.min(detailWidth, width * 0.6)))
 
   useEffect(() => {
-    // o nó aberto saiu dos dados
+    // the open node left the data
     if (open && !detail) setOpen(null)
     if (ready) flow.current?.setDetail(detail ? detail.id : null, width >= SIDE_FROM ? panelWidth + PANEL_GAP : 0)
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -3,8 +3,8 @@ import { Check } from 'lucide-react'
 import { Segmented, cx } from './components'
 import { useText, type KitText } from './i18n'
 
-/* ---------- Temas de cor ---------- */
-/* As paletas ficam em tokens.css. Aqui só escolhemos qual delas vale na página. */
+/* ---------- Color themes ---------- */
+/* The palettes are in tokens.css. Here we only choose which one the page uses. */
 export const THEMES = [
   { id: 'brisa', label: 'Brisa', hint: 'themeBrisa' },
   { id: 'oceano', label: 'Oceano', hint: 'themeOceano' },
@@ -36,14 +36,14 @@ export function getTheme(): ThemeId {
   return current
 }
 
-/** Troca o tema da página inteira e guarda a escolha no navegador. */
+/** Changes the theme of the whole page and saves the choice in the browser. */
 export function setTheme(id: ThemeId) {
   current = id
   document.documentElement.dataset.bzTheme = id
   try {
     localStorage.setItem(KEY, id)
   } catch {
-    /* sem armazenamento, o tema vale só até recarregar */
+    /* without storage, the theme lasts only until a reload */
   }
   listeners.forEach((fn) => fn())
 }
@@ -59,7 +59,7 @@ export function useTheme(): [ThemeId, (id: ThemeId) => void] {
   return [useSyncExternalStore(subscribe, getTheme, getTheme), setTheme]
 }
 
-/* ---------- Modo claro e escuro ---------- */
+/* ---------- Light and dark mode ---------- */
 export const MODES = [
   { id: 'light', label: 'modeLight' },
   { id: 'dark', label: 'modeDark' },
@@ -82,7 +82,7 @@ function savedMode(): ModeId {
 
 let mode: ModeId = typeof document === 'undefined' ? 'light' : savedMode()
 
-/** No automático, segue a preferência do sistema. */
+/** In auto, it follows the system preference. */
 function applyMode() {
   const dark = mode === 'dark' || (mode === 'auto' && !!prefersDark?.matches)
   document.documentElement.dataset.bzMode = dark ? 'dark' : 'light'
@@ -96,14 +96,14 @@ export function getMode(): ModeId {
   return mode
 }
 
-/** Troca entre claro, escuro e automático e guarda a escolha no navegador. */
+/** Changes between light, dark and auto and saves the choice in the browser. */
 export function setMode(id: ModeId) {
   mode = id
   applyMode()
   try {
     localStorage.setItem(MODE_KEY, id)
   } catch {
-    /* sem armazenamento, o modo vale só até recarregar */
+    /* without storage, the mode lasts only until a reload */
   }
   listeners.forEach((fn) => fn())
 }
@@ -112,14 +112,14 @@ export function useMode(): [ModeId, (id: ModeId) => void] {
   return [useSyncExternalStore(subscribe, getMode, getMode), setMode]
 }
 
-/** Botões para escolher claro, escuro ou automático. */
+/** Buttons to choose light, dark or auto. */
 export function ModeSwitch() {
   const { t } = useText()
   const [value, set] = useMode()
   return <Segmented<ModeId> items={MODES.map((m) => ({ id: m.id, label: t[m.label] }))} value={value} onChange={set} />
 }
 
-/** Cartões para escolher o tema. Cada cartão já se pinta com as cores do próprio tema. */
+/** Cards to choose the theme. Each card is already painted with the colors of its own theme. */
 export function ThemePicker({ label }: { label?: string }) {
   const { t } = useText()
   const [theme, set] = useTheme()

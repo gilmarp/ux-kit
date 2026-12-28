@@ -1,9 +1,9 @@
-/* Brisa UX Kit, formulários. */
+/* Brisa UX Kit, forms. */
 
-/* ---------- Moldura do campo ---------- */
+/* ---------- Field frame ---------- */
 .bz-ff {
   display: grid;
-  /* deixa o campo encolher dentro de uma caixa estreita */
+  /* lets the field shrink inside a narrow box */
   grid-template-columns: minmax(0, 1fr);
   gap: 7px;
   min-width: 0;
@@ -33,7 +33,7 @@
   font-weight: 600;
 }
 
-/* ---------- Campo de texto, área e lista ---------- */
+/* ---------- Text field, textarea and select ---------- */
 .bz-input {
   display: flex;
   align-items: center;
@@ -156,7 +156,7 @@
   transform: rotate(180deg);
 }
 
-/* ---------- Caixa de marcar e opção única ---------- */
+/* ---------- Checkbox and radio ---------- */
 .bz-check,
 .bz-radio {
   position: relative;
@@ -264,7 +264,7 @@
   white-space: nowrap;
 }
 
-/* ---------- Chave ---------- */
+/* ---------- Switch ---------- */
 .bz-switch {
   display: flex;
   align-items: center;
@@ -309,7 +309,7 @@
   cursor: not-allowed;
 }
 
-/* ---------- Controle deslizante ---------- */
+/* ---------- Slider ---------- */
 .bz-slider {
   display: grid;
   gap: 10px;
@@ -368,7 +368,7 @@
   box-shadow: var(--bz-focus);
 }
 
-/* ---------- Número ---------- */
+/* ---------- Number ---------- */
 .bz-number {
   display: inline-flex;
   align-items: center;
@@ -454,7 +454,7 @@ button.bz-chip__body {
   color: var(--bz-danger);
 }
 
-/* ---------- Envio de arquivo ---------- */
+/* ---------- File drop ---------- */
 .bz-drop {
   display: grid;
   justify-items: center;
@@ -492,7 +492,7 @@ button.bz-chip__body {
   box-shadow: 0 8px 16px -8px color-mix(in srgb, var(--bz-primary-700) 50%, transparent);
 }
 
-/* ---------- Calendário ---------- */
+/* ---------- Calendar ---------- */
 .bz-cal {
   width: 266px;
   max-width: 100%;
@@ -590,7 +590,7 @@ button.bz-chip__body {
   background: #fff;
 }
 
-/* ---------- Campo com busca ---------- */
+/* ---------- Field with search ---------- */
 .bz-combo {
   cursor: text;
 }
@@ -651,7 +651,7 @@ button.bz-chip__body {
   color: var(--bz-muted);
 }
 
-/* ---------- Período de datas ---------- */
+/* ---------- Date range ---------- */
 .bz-range {
   display: flex;
   gap: 14px;
@@ -700,7 +700,7 @@ button.bz-chip__body {
   }
 }
 
-/* ---------- Hora ---------- */
+/* ---------- Time ---------- */
 .bz-time {
   padding: 8px;
 }

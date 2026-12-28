@@ -4,11 +4,11 @@ import { cx } from './components'
 import { useText } from './i18n'
 import type { SideGroup, SideItem } from './navigation'
 
-/* ---------- Casca do app ---------- */
+/* ---------- App shell ---------- */
 /**
- * Moldura de um app: menu lateral que recolhe, barra de cima e área de conteúdo.
- * Em espaço estreito o menu vira uma barra embaixo, com os primeiros itens e um botão "Mais".
- * A casca ocupa toda a altura do elemento pai e se adapta à largura dele, não à da janela.
+ * Frame of an app: side menu that collapses, top bar and content area.
+ * In a narrow space the menu becomes a bar at the bottom, with the first items and a "More" button.
+ * The shell takes the full height of the parent element and adapts to its width, not to the one of the window.
  */
 export function AppShell<T extends string>({
   brand,
@@ -20,14 +20,14 @@ export function AppShell<T extends string>({
   defaultCollapsed = false,
   children,
 }: {
-  /** Logo e nome, no topo do menu. */
+  /** Logo and name, at the top of the menu. */
   brand?: ReactNode
   groups: SideGroup<T>[]
   value: T
   onChange: (id: T) => void
-  /** Conteúdo da barra de cima: busca, avisos, avatar. */
+  /** Content of the top bar: search, notifications, avatar. */
   topbar?: ReactNode
-  /** Rodapé do menu lateral. Some quando o menu está recolhido. */
+  /** Footer of the side menu. Hidden when the menu is collapsed. */
   footer?: ReactNode
   defaultCollapsed?: boolean
   children: ReactNode

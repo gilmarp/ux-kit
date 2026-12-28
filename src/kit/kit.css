@@ -1,4 +1,4 @@
-/* Brisa UX Kit, estilos dos componentes. Tudo usa o prefixo bz-. */
+/* Brisa UX Kit, styles of the components. Everything uses the bz- prefix. */
 *,
 *::before,
 *::after {
@@ -20,7 +20,7 @@ button {
   font-family: inherit;
 }
 
-/* ---------- Botão ---------- */
+/* ---------- Button ---------- */
 .bz-btn {
   display: inline-flex;
   align-items: center;
@@ -33,7 +33,7 @@ button {
   font: 700 14px/1 var(--bz-font);
   cursor: pointer;
   white-space: nowrap;
-  /* a classe também vai em links */
+  /* the class also goes on links */
   text-decoration: none;
   transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
 }
@@ -112,7 +112,7 @@ button {
   box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--bz-shade) 35%, transparent);
   transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
 }
-/* mesmo hover e clique do Button */
+/* same hover and press as Button */
 .bz-iconbtn:hover {
   transform: translateY(-1px);
   background: var(--bz-paper);
@@ -154,7 +154,7 @@ button {
   border: 2px solid var(--bz-paper);
 }
 
-/* ---------- Etiqueta ---------- */
+/* ---------- Badge ---------- */
 .bz-badge {
   display: inline-flex;
   align-items: center;
@@ -223,7 +223,7 @@ button {
   padding: 0;
 }
 
-/* ---------- Cartão ---------- */
+/* ---------- Card ---------- */
 .bz-card {
   position: relative;
   padding: 22px 24px;
@@ -266,7 +266,7 @@ button {
 .bz-card--dark .bz-card__sub {
   color: rgba(255, 255, 255, 0.65);
 }
-/* cartão que abre e fecha */
+/* card that opens and closes */
 .bz-fold__head {
   display: flex;
   align-items: center;
@@ -357,7 +357,7 @@ button {
   box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.5);
 }
 
-/* ---------- Navegação em pílulas ---------- */
+/* ---------- Pill navigation ---------- */
 .bz-tabs {
   display: inline-flex;
   gap: 4px;
@@ -392,7 +392,7 @@ button {
   box-shadow: var(--bz-shadow-pill);
 }
 
-/* ---------- Seletor segmentado ---------- */
+/* ---------- Segmented control ---------- */
 .bz-seg {
   display: inline-flex;
   gap: 2px;
@@ -425,7 +425,7 @@ button {
   font-size: 11.5px;
 }
 
-/* ---------- Contador de placas ---------- */
+/* ---------- Flip counter ---------- */
 .bz-flip__label {
   font-size: 13px;
   font-weight: 600;
@@ -486,7 +486,7 @@ button {
   }
 }
 
-/* ---------- Barra de busca ---------- */
+/* ---------- Search bar ---------- */
 .bz-search {
   display: flex;
   align-items: center;
@@ -573,7 +573,7 @@ button {
   box-shadow: 0 0 0 2px var(--bz-paper);
 }
 
-/* ---------- Progresso ---------- */
+/* ---------- Progress ---------- */
 .bz-bar {
   height: 6px;
   border-radius: 999px;
@@ -675,7 +675,7 @@ button {
   border-top-width: 2px;
 }
 
-/* ---------- Gráficos ---------- */
+/* ---------- Charts ---------- */
 .bz-chart {
   width: 100%;
   position: relative;
@@ -907,7 +907,7 @@ button {
   height: 100%;
 }
 
-/* ---------- Mapa de fusos ---------- */
+/* ---------- Time zone map ---------- */
 .bz-tzmap {
   position: relative;
   width: 100%;
@@ -940,7 +940,7 @@ button {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-/* a dica dos gráficos, mas presa à janela, porque mora no body */
+/* the chart tooltip, but fixed to the window, because it lives in the body */
 .bz-charttip.bz-tzmap__tip {
   position: fixed;
   z-index: var(--bz-z-toast);
@@ -967,7 +967,7 @@ button {
   }
 }
 
-/* ---------- Seletor de tema ---------- */
+/* ---------- Theme picker ---------- */
 .bz-themes {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
@@ -1062,7 +1062,7 @@ button {
   position: absolute;
   inset: 0;
 }
-/* a lista dos nós e das ligações, para o leitor de tela e o teclado */
+/* the list of nodes and links, for the screen reader and the keyboard */
 .bz-flow__list {
   position: absolute;
   width: 1px;
@@ -1106,13 +1106,13 @@ button {
 .bz-flow3d__stage {
   position: absolute;
   inset: 0;
-  /* o dedo rola a página; arrastar para inclinar é só com o mouse */
+  /* the finger scrolls the page; dragging to tilt is only for the mouse */
   touch-action: pan-y;
 }
-/* O painel de detalhes: vidro fosco por cima do desenho, que continua aparecendo por trás. */
+/* The details panel: frosted glass over the drawing, which still shows behind it. */
 .bz-flow3d__panel {
   position: absolute;
-  /* a folga em volta é maior que a sombra, senão a borda do diagrama corta a sombra */
+  /* the room around it is bigger than the shadow, if not the edge of the diagram cuts the shadow */
   top: 20px;
   right: 20px;
   bottom: 24px;
@@ -1159,7 +1159,7 @@ button {
   outline: 2px solid var(--bz-primary-500);
   outline-offset: 2px;
 }
-/* em tela estreita o painel fica embaixo, na largura toda */
+/* on a narrow screen the panel is at the bottom, at full width */
 @container (max-width: 699px) {
   .bz-flow3d__panel {
     top: auto;

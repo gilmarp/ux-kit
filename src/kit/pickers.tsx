@@ -7,16 +7,16 @@ import { useText } from './i18n'
 
 type Shell = { label?: ReactNode; hint?: ReactNode; error?: ReactNode; optional?: boolean }
 
-/** Tira acentos e caixa para a busca achar "sao" em "São". */
+/** Takes out accents and case, so the search finds "São" with "sao". */
 export const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
-/* ---------- Campo com busca ---------- */
+/* ---------- Field with search ---------- */
 type ComboBase<T extends string> = Shell & {
   options: Option<T>[]
   placeholder?: string
   icon?: ReactNode
   disabled?: boolean
-  /** Texto quando a busca não acha nada. */
+  /** Text shown when the search finds nothing. */
   emptyText?: string
 }
 
@@ -162,12 +162,12 @@ function ComboCore<T extends string>({
   )
 }
 
-/** Campo de escolha com busca. Para listas longas, onde o Select fica difícil de usar. */
+/** Choice field with search. For long lists, where Select is hard to use. */
 export function Combobox<T extends string>({ value, onChange, ...rest }: ComboBase<T> & { value: T | null; onChange: (value: T | null) => void }) {
   return <ComboCore {...rest} multiple={false} values={value ? [value] : []} onPick={onChange} onRemove={() => onChange(null)} onClear={() => onChange(null)} />
 }
 
-/** Igual ao Combobox, mas aceita vários itens, que viram etiquetas dentro do campo. */
+/** The same as Combobox, but it takes several items, which become tags inside the field. */
 export function MultiCombobox<T extends string>({ value, onChange, ...rest }: ComboBase<T> & { value: T[]; onChange: (value: T[]) => void }) {
   return (
     <ComboCore
@@ -181,7 +181,7 @@ export function MultiCombobox<T extends string>({ value, onChange, ...rest }: Co
   )
 }
 
-/* ---------- Período de datas ---------- */
+/* ---------- Date range ---------- */
 export type DateRange = { from: Date | null; to: Date | null }
 
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
@@ -202,14 +202,14 @@ export function DateRangePicker({
   onChange: (range: DateRange) => void
   placeholder?: string
   min?: Date
-  /** Mostra os atalhos "Hoje", "Últimos 7 dias" e outros. */
+  /** Shows the shortcuts "Today", "Last 7 days" and others. */
   presets?: boolean
 }) {
   const { t, locale } = useText()
   const id = useId()
   const anchor = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
-  // Enquanto a pessoa escolhe, o período fica aqui e só sai quando tem começo e fim.
+  // While the person is picking, the range stays here and only goes out when it has a start and an end.
   const [draft, setDraft] = useState<DateRange>(value)
 
   const fmt = (d: Date) => d.toLocaleDateString(locale, { day: 'numeric', month: 'short' })
@@ -278,7 +278,7 @@ export function DateRangePicker({
   )
 }
 
-/* ---------- Hora ---------- */
+/* ---------- Time ---------- */
 const two = (n: number) => String(n).padStart(2, '0')
 
 export function TimePicker({
@@ -291,11 +291,11 @@ export function TimePicker({
   placeholder,
   step = 5,
 }: Shell & {
-  /** Hora no formato HH:MM, de 00:00 a 23:59. */
+  /** Time in the format HH:MM, from 00:00 to 23:59. */
   value: string | null
   onChange: (value: string) => void
   placeholder?: string
-  /** De quantos em quantos minutos a lista anda. */
+  /** Minutes between one item of the list and the next. */
   step?: number
 }) {
   const { t } = useText()

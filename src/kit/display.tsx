@@ -5,7 +5,7 @@ import { Checkbox } from './forms'
 import { useText } from './i18n'
 import { TONE_ICON, type ToastTone } from './overlays'
 
-/* ---------- Aviso em linha ---------- */
+/* ---------- Inline alert ---------- */
 export function Alert({
   tone = 'info',
   title,
@@ -37,7 +37,7 @@ export function Alert({
   )
 }
 
-/* ---------- Carregando ---------- */
+/* ---------- Loading ---------- */
 export function Spinner({ size = 20, label }: { size?: number; label?: string }) {
   const { t } = useText()
   return <span className="bz-spinner" role="status" aria-label={label ?? t.loading} style={{ width: size, height: size }} />
@@ -59,7 +59,7 @@ export function Skeleton({
   return <span className="bz-skel" aria-hidden style={{ width: circle ? height : width, height, borderRadius: circle ? '50%' : radius, ...style }} />
 }
 
-/* ---------- Estado vazio ---------- */
+/* ---------- Empty state ---------- */
 export function EmptyState({ icon, title, text, action }: { icon?: ReactNode; title: string; text?: string; action?: ReactNode }) {
   return (
     <div className="bz-empty">
@@ -71,7 +71,7 @@ export function EmptyState({ icon, title, text, action }: { icon?: ReactNode; ti
   )
 }
 
-/* ---------- Pequenas peças ---------- */
+/* ---------- Small parts ---------- */
 export function Divider({ label }: { label?: string }) {
   return (
     <div className="bz-divider" role="separator">
@@ -100,7 +100,7 @@ export function AvatarGroup({ names, max = 4, size = 32 }: { names: string[]; ma
   )
 }
 
-/* ---------- Cartão de número ---------- */
+/* ---------- Number card ---------- */
 export function StatCard({
   label,
   value,
@@ -114,7 +114,7 @@ export function StatCard({
   delta?: number
   caption?: string
   icon?: ReactNode
-  /** Espaço livre à direita, por exemplo um Sparkline. */
+  /** Free space at the right, for example for a Sparkline. */
   children?: ReactNode
 }) {
   return (
@@ -137,7 +137,7 @@ export function StatCard({
   )
 }
 
-/* ---------- Lista ---------- */
+/* ---------- List ---------- */
 export function List({ children, divided = true }: { children: ReactNode; divided?: boolean }) {
   return <ul className={cx('bz-list', divided && 'bz-list--divided')}>{children}</ul>
 }
@@ -178,7 +178,7 @@ export function ListItem({
   )
 }
 
-/* ---------- Linha do tempo ---------- */
+/* ---------- Timeline ---------- */
 export type TimelineItem = { id: string; title: ReactNode; text?: ReactNode; time?: string; tone?: 'primary' | 'coral' | 'amber' | 'neutral'; icon?: ReactNode }
 
 export function Timeline({ items }: { items: TimelineItem[] }) {
@@ -200,12 +200,12 @@ export function Timeline({ items }: { items: TimelineItem[] }) {
   )
 }
 
-/* ---------- Tabela ---------- */
+/* ---------- Table ---------- */
 export type Column<R> = {
   id: string
   header: ReactNode
   cell: (row: R) => ReactNode
-  /** Passe uma função de comparação para a coluna ficar ordenável. */
+  /** Pass a compare function to make the column sortable. */
   sort?: (a: R, b: R) => number
   align?: 'left' | 'right' | 'center'
   width?: number | string
@@ -230,24 +230,24 @@ export function Table<R>({
   columns: Column<R>[]
   rows: R[]
   rowKey: (row: R) => string
-  /** Passe `selected` e `onSelectedChange` para ligar a coluna de seleção. */
+  /** Pass `selected` and `onSelectedChange` to turn on the selection column. */
   selected?: string[]
   onSelectedChange?: (keys: string[]) => void
   onRowClick?: (row: R) => void
   activeKey?: string | null
   empty?: ReactNode
   dense?: boolean
-  /** Com `page` e `pageSize` a tabela ordena tudo e mostra só a página pedida. */
+  /** With `page` and `pageSize` the table sorts everything and shows only the page you ask for. */
   page?: number
   pageSize?: number
   /**
-   * Prende o cabeçalho no topo da janela enquanto a página rola. Em tela larga a tabela deixa de
-   * rolar de lado; em tela estreita a rolagem lateral volta e o cabeçalho rola junto.
+   * Keeps the header at the top of the window while the page scrolls. On a wide screen the table no longer
+   * scrolls sideways; on a narrow screen the side scroll is back and the header scrolls with the table.
    */
   stickyHeader?: boolean
-  /** Com `expand` cada linha ganha uma seta que abre os detalhes embaixo dela. */
+  /** With `expand` each row gets an arrow that opens the details under it. */
   expand?: (row: R) => ReactNode
-  /** Distância extra do topo, em px. O espaço da StickyBar já é descontado sozinho. */
+  /** Extra distance from the top, in px. The space of the StickyBar is already taken into account. */
   stickyTop?: number
 }) {
   const { t } = useText()

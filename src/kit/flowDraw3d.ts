@@ -1,4 +1,4 @@
-// O desenho do FlowDiagram3D, com three.js. Este arquivo e o three só carregam quando o diagrama aparece.
+// The drawing of the FlowDiagram3D, with three.js. This file and three load only when the diagram shows.
 import {
   AmbientLight, BoxGeometry, CanvasTexture, Color, CubicBezierCurve3, CylinderGeometry, DataTexture, DirectionalLight, DoubleSide,
   ExtrudeGeometry, Group, LinearFilter, Mesh, MeshBasicMaterial, MeshLambertMaterial, NearestFilter, PerspectiveCamera, PlaneGeometry,
@@ -7,7 +7,7 @@ import {
 } from 'three'
 import { dotCount, flowLayout, laneShifts, linkCurve, type FlowBox, type FlowLink, type FlowLinkTone, type FlowNode } from './flowLayout'
 
-/** As cores do tema, já lidas dos tokens e sem transparência. O three não entende var() nem color-mix. */
+/** The theme colors, already read from the tokens and with no transparency. three does not understand var() or color-mix. */
 export type Flow3DPalette = Record<'paper' | 'ink' | 'ink2' | 'muted' | 'line' | 'lineStrong' | 'primary' | 'coral' | 'amber' | 'danger' | 'warning', string> & { font: string }
 
 export type Flow3DInput = {
@@ -16,27 +16,27 @@ export type Flow3DInput = {
   width: number
   height: number
   palette: Flow3DPalette
-  /** Sem animação: nada anda, nada pulsa, a câmera não balança e tudo troca de lugar de uma vez. */
+  /** No animation: nothing moves, nothing pulses, the camera does not sway and everything changes place at once. */
   still: boolean
   clickable: boolean
-  /** A câmera sobe e desce devagar, para o relevo aparecer. */
+  /** The camera slowly goes up and down, to show the depth. */
   sway: boolean
-  /** Quanto a câmera olha de cima, em radianos. Zero é de frente. */
+  /** How much the camera looks from above, in radians. Zero is from the front. */
   tilt: number
 }
 
 export type Flow3DHandle = {
   update(input: Flow3DInput): void
-  /** Destaca um nó, como o mouse faz. Serve para o foco do teclado. */
+  /** Highlights a node, like the mouse does. It is for the keyboard focus. */
   setFocus(id: string | null): void
-  /** Leva a câmera para perto de um nó, de lado. `inset` é a faixa da direita, em px, coberta pelo painel de detalhes. */
+  /** Takes the camera close to a node, from the side. `inset` is the strip at the right, in px, covered by the details panel. */
   setDetail(id: string | null, inset: number): void
   destroy(): void
 }
 
 const DEPTH = 10
 const MARGIN = 28
-// quanto a fileira da frente de uma grade fica suspensa
+// how high the front row of a grid floats
 const RAISE = 20
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 const col = (c: string) => new Color(c)
@@ -70,9 +70,9 @@ export function createFlow3D(el: HTMLDivElement, on: { click: (id: string) => vo
   let area = { w: 1, h: 1 }
   const toneColor = (tone: FlowLinkTone | undefined) => (tone === 'coral' ? palette.coral : tone === 'amber' ? palette.amber : tone === 'neutral' ? palette.muted : palette.primary)
 
-  /* ---------- peças ---------- */
+  /* ---------- parts ---------- */
 
-  /** Um plano com texto, desenhado num canvas 2D. O desenho usa px, com o zero no canto de cima. */
+  /** A plane with text, drawn in a 2D canvas. The drawing uses px, with zero at the top corner. */
   function face(w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => void): Mesh {
     const k = 3
     const canvas = document.createElement('canvas')
@@ -130,8 +130,8 @@ export function createFlow3D(el: HTMLDivElement, on: { click: (id: string) => vo
   }
 
   /**
-   * Uma etiqueta com relevo: uma plaquinha deitada no plano do desenho, com sombra, como os cartões.
-   * O centro dela é a origem. `fill` pinta a placa inteira; sem ele, a placa é da cor do papel com a borda em `edge`.
+   * A raised tag: a small plate lying on the plane of the drawing, with a shadow, like the cards.
+   * Its center is the origin. `fill` paints the whole plate; without it, the plate has the paper color and the border is `edge`.
    */
   function tag(text: string, o: { fill?: string; edge?: string; ink: string; size?: number; max?: number }): Group {
     const size = o.size ?? 11
@@ -156,8 +156,8 @@ export function createFlow3D(el: HTMLDivElement, on: { click: (id: string) => vo
   const soft = (color: string, t = 0.8) => '#' + col(color).lerp(col(palette.paper), t).getHexString()
 
   /**
-   * A etiqueta de uma ligação: uma plaquinha com um ponto da cor da ligação, o nome em cima e o detalhe
-   * embaixo. O texto "Urgente, 2/s reservados" vira "Urgente" e "2/s reservados", e a placa fica curta.
+   * The tag of a link: a small plate with a dot in the color of the link, the name on top and the detail
+   * under it. The text "Urgent, 2/s reserved" becomes "Urgent" and "2/s reserved", and the plate stays short.
    */
   function linkTag(text: string, tone: string): Group {
     const cut = text.indexOf(', ')
@@ -187,7 +187,7 @@ export function createFlow3D(el: HTMLDivElement, on: { click: (id: string) => vo
     return g
   }
 
-  /** A borda da caixa, desenhada na face. */
+  /** The border of the box, drawn on the face. */
   function border(ctx: CanvasRenderingContext2D, w: number, h: number, r: number, color: string, width = 1.5) {
     ctx.strokeStyle = color
     ctx.lineWidth = width
@@ -245,7 +245,7 @@ export function createFlow3D(el: HTMLDivElement, on: { click: (id: string) => vo
       const cy = -6
       const ring = (arc: number, tube: number, color: string, z: number) => {
         const m = new Mesh(new TorusGeometry(R, tube, 14, 96, arc), new MeshLambertMaterial({ color: col(color), side: DoubleSide }))
-        // começa em cima e anda no sentido do relógio
+        // starts at the top and goes clockwise
         m.scale.x = -1
         m.rotation.z = -Math.PI / 2
         m.position.set(w / 2, cy, z)
@@ -269,7 +269,7 @@ export function createFlow3D(el: HTMLDivElement, on: { click: (id: string) => vo
         if (n.caption) write(ctx, n.caption, w / 2, h - 18, { size: 11, align: 'center', max: w - 24 })
       }))
     } else {
-      // na grade o cartão é mais baixo: abaixo de 50px perde espaço entre as linhas, e abaixo de 34px fica com uma linha só
+      // in the grid the card is lower: below 50px it loses space between the lines, and below 34px it has just one line
       const one = h < 34
       const r = Math.min(14, h / 2)
       const pad = one ? 10 : 14
@@ -313,7 +313,7 @@ export function createFlow3D(el: HTMLDivElement, on: { click: (id: string) => vo
     return { group: g, sig: '', pulse }
   }
 
-  /* ---------- estado do desenho ---------- */
+  /* ---------- state of the drawing ---------- */
 
   type Spot = { x: number; cy: number; scale: number; opacity: number; lift: number; z: number }
   type Link = { link: FlowLink; shift: number; tube: Mesh; dots: Mesh[]; label?: Group; curve?: CubicBezierCurve3 }
@@ -325,7 +325,7 @@ export function createFlow3D(el: HTMLDivElement, on: { click: (id: string) => vo
   let links: Link[] = []
   let hot: string | null = null
   let focus: string | null = null
-  // o nó aberto no painel de detalhes, e a largura do painel
+  // the node open in the details panel, and the width of the panel
   let detail: string | null = null
   let inset = 0
   let layoutZoom = 1
@@ -370,7 +370,7 @@ export function createFlow3D(el: HTMLDivElement, on: { click: (id: string) => vo
       }
       const goal: Spot = { x: box.x, cy: box.cy, scale: box.scale, opacity: n.idle ? 0.5 : 1, lift: isHot(n.id) ? 12 : 0, z: (box.level ?? 0) * RAISE }
       target.set(n.id, goal)
-      // quem entra começa pequeno e apagado, no lugar certo
+      // a node that comes in starts small and faded, in the right place
       if (!shown.has(n.id)) shown.set(n.id, input.still ? { ...goal } : { ...goal, scale: goal.scale * 0.6, opacity: 0 })
     }
     for (const id of built.keys()) if (!boxes.has(id)) target.set(id, { ...shown.get(id)!, opacity: 0, scale: shown.get(id)!.scale * 0.6 })
@@ -390,7 +390,7 @@ export function createFlow3D(el: HTMLDivElement, on: { click: (id: string) => vo
       const tube = new Mesh(undefined, mat)
       tube.castShadow = true
       root.add(tube)
-      // os pontos são contas um pouco mais grossas que o cano
+      // the dots are beads a bit thicker than the pipe
       const dots = Array.from({ length: dotCount(link, maxRate) }, () => {
         const tone = col(toneColor(link.tone))
         const d = new Mesh(new SphereGeometry(Math.max(3.2, weight / 2 + 1.8), 16, 12), new MeshLambertMaterial({ color: tone, emissive: tone, emissiveIntensity: 0.35 }))
@@ -420,7 +420,7 @@ export function createFlow3D(el: HTMLDivElement, on: { click: (id: string) => vo
       const c = linkCurve(a, sa, b, sb, l.shift)
       const y = (v: number) => area.h / 2 - v
       const x = (v: number) => v - area.w / 2
-      // cada ponta sai da altura do nó dela
+      // each end leaves from the height of its own node
       const za = sa.z + DEPTH / 2 + 1
       const zb = sb.z + DEPTH / 2 + 1
       l.curve = new CubicBezierCurve3(new Vector3(x(c.a.x), y(c.a.y), za), new Vector3(x(c.c1.x), y(c.c1.y), za), new Vector3(x(c.c2.x), y(c.c2.y), zb), new Vector3(x(c.b.x), y(c.b.y), zb))
@@ -430,7 +430,7 @@ export function createFlow3D(el: HTMLDivElement, on: { click: (id: string) => vo
       const mat = l.tube.material as MeshLambertMaterial
       if (mat.alphaMap) mat.alphaMap.repeat.set(l.curve.getLength() / Math.max(12, weight * 3), 1)
       if (l.label) {
-        // ao lado do cano, sem cobrir: a de cima fica acima, a de baixo fica abaixo
+        // next to the pipe, without covering it: the top one goes above, the bottom one goes below
         const mid = l.curve.getPoint(0.5)
         const out = l.shift > 0 ? -1 : 1
         l.label.position.set(mid.x, mid.y + out * (weight / 2 + l.label.userData.h / 2 + 5), Math.max(sa.z, sb.z) + DEPTH + 4)
@@ -438,18 +438,18 @@ export function createFlow3D(el: HTMLDivElement, on: { click: (id: string) => vo
     }
   }
 
-  /* ---------- câmera ---------- */
+  /* ---------- camera ---------- */
 
-  // A câmera olha para um alvo, de uma distância. Com zoom 1, uma unidade da cena no alvo é 1px da tela.
+  // The camera looks at a target, from a distance. With zoom 1, one unit of the scene at the target is 1px of the screen.
   const pose = { tilt: 0, turn: 0, zoom: 1, tx: 0, ty: 0, tz: 0 }
   const goal = { ...pose }
-  // o ângulo da vista geral: vem de `tilt` e muda quando a pessoa arrasta
+  // the angle of the general view: it comes from `tilt` and changes when the person drags
   const view = { tilt: 0 }
   const probe = new PerspectiveCamera()
 
   /**
-   * A distância e o centro em que todos os nós cabem na tela, com uma margem pequena, vistos deste ângulo.
-   * `right` é a faixa da direita, em px, que fica de fora.
+   * The distance and the center where all the nodes fit on the screen, with a small margin, seen from this angle.
+   * `right` is the strip at the right, in px, that is left out.
    */
   function fit(tilt: number, turn: number, right = 0) {
     const pts: Vector3[] = []
@@ -469,12 +469,12 @@ export function createFlow3D(el: HTMLDivElement, on: { click: (id: string) => vo
     probe.updateProjectionMatrix()
     const tan = Math.tan((camera.fov * Math.PI) / 360)
     const dir = new Vector3(Math.sin(turn) * Math.cos(tilt), -Math.sin(tilt), Math.cos(turn) * Math.cos(tilt))
-    // a parte livre da tela, em coordenadas de -1 a 1
+    // the free part of the screen, in coordinates from -1 to 1
     const lo = -1 + (2 * MARGIN) / size.w
     const hi = 1 - (2 * (MARGIN + right)) / size.w
     const limY = 1 - (2 * MARGIN) / size.h
     const v = new Vector3()
-    // a perspectiva não é uma conta direta: acerta o centro e a distância em poucas voltas
+    // perspective has no direct formula here: it gets the center and the distance right in a few rounds
     for (let i = 0; i < 5; i++) {
       const d = (size.h / 2 / tan) * zoom
       probe.position.copy(c).addScaledVector(dir, d)
@@ -498,12 +498,12 @@ export function createFlow3D(el: HTMLDivElement, on: { click: (id: string) => vo
     return { zoom, tx: c.x, ty: c.y, tz: c.z }
   }
 
-  /** Para onde a câmera vai: a vista geral, com tudo na tela, ou perto do nó aberto, de lado. */
+  /** Where the camera goes: the general view, with everything on the screen, or close to the open node, from the side. */
   function setView() {
     const box = detail ? boxes.get(detail) : undefined
     if (!box) return Object.assign(goal, { tilt: view.tilt, turn: 0, ...fit(view.tilt, 0) })
-    // A câmera vai para a esquerda e olha quase de frente: o lado do painel fica mais ao fundo. O nó
-    // escolhido vai para o meio da parte livre, e o resto do diagrama pode sair da tela.
+    // The camera goes to the left and looks almost from the front: the side of the panel is further back. The chosen
+    // node goes to the middle of the free part, and the rest of the diagram can leave the screen.
     const tilt = 0.1
     const turn = -0.65
     const all = fit(tilt, turn, inset)
@@ -514,12 +514,12 @@ export function createFlow3D(el: HTMLDivElement, on: { click: (id: string) => vo
       ty: (area.h / 2 - box.cy) * layoutZoom,
       tz: (target.get(box.id)?.z ?? 0) * layoutZoom - Math.sin(turn) * side,
     }
-    // puxa um pouco para o centro do diagrama, para sobrar contexto em volta
+    // pulls a bit to the center of the diagram, to keep some context around
     const mix = (a: number, b: number) => a + (b - a) * 0.2
     Object.assign(goal, { tilt, turn, zoom, tx: mix(near.tx, all.tx), ty: mix(near.ty, all.ty), tz: mix(near.tz, all.tz) })
   }
 
-  // A abertura: o diagrama aparece de frente, fica um instante assim e a câmera desce devagar até a inclinação.
+  // The opening: the diagram shows from the front, stays like that for a moment and the camera slowly goes down to the tilt.
   const INTRO_HOLD = 500
   const INTRO_MOVE = 2200
   let introAt = -1
@@ -528,14 +528,14 @@ export function createFlow3D(el: HTMLDivElement, on: { click: (id: string) => vo
   function placeCamera(now: number, dt: number) {
     const on = input?.sway && !input.still && !drag && now > introAt + INTRO_HOLD + INTRO_MOVE ? (detail ? 0.5 : 1) : 0
     sway += (on - sway) * (1 - Math.exp(-dt / 500))
-    // o balanço só sobe e desce: se girasse para os lados, o desenho ficaria torto
+    // the sway only goes up and down: if it turned to the sides, the drawing would look crooked
     const tilt = pose.tilt + Math.sin(now / 5900) * 0.09 * sway
     const d = (size.h / 2 / Math.tan((camera.fov * Math.PI) / 360)) * pose.zoom
     camera.position.set(pose.tx + Math.sin(pose.turn) * Math.cos(tilt) * d, pose.ty - Math.sin(tilt) * d, pose.tz + Math.cos(pose.turn) * Math.cos(tilt) * d)
     camera.lookAt(pose.tx, pose.ty, pose.tz)
   }
 
-  /* ---------- quadro a quadro ---------- */
+  /* ---------- frame by frame ---------- */
 
   let raf = 0
   let last = performance.now()
@@ -547,7 +547,7 @@ export function createFlow3D(el: HTMLDivElement, on: { click: (id: string) => vo
     raf = requestAnimationFrame(frame)
     const dt = Math.min(64, now - last)
     last = now
-    // fora da tela não desenha
+    // off the screen it does not draw
     if (!input || !visible) return
     const still = input.still
     const k = still ? 1 : 1 - Math.exp(-dt / 110)
@@ -595,7 +595,7 @@ export function createFlow3D(el: HTMLDivElement, on: { click: (id: string) => vo
     }
     if (introAt < 0) introAt = now
     const since = now - introAt
-    // parada no começo, depois mais lenta que o normal enquanto a abertura dura
+    // stopped at the start, then slower than normal while the opening lasts
     const ease = still ? 1 : since < INTRO_HOLD && !detail ? 0 : 1 - Math.exp(-dt / (since < INTRO_HOLD + INTRO_MOVE ? 520 : 160))
     for (const key of ['tilt', 'turn', 'zoom', 'tx', 'ty', 'tz'] as const) pose[key] += (goal[key] - pose[key]) * ease
     placeCamera(now, dt)
@@ -612,8 +612,8 @@ export function createFlow3D(el: HTMLDivElement, on: { click: (id: string) => vo
     const r = el.getBoundingClientRect()
     mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
     ray.setFromCamera(mouse, camera)
-    // Testa o retângulo de cada nó na altura de repouso. Se testasse o desenho, o nó que sobe ao passar o
-    // mouse sairia de baixo do cursor e ficaria piscando.
+    // Tests the rectangle of each node at its rest height. If it tested the drawing, the node that goes up when the
+    // mouse is over it would leave the cursor and keep flickering.
     const { origin, direction } = ray.ray
     let best: string | null = null
     let nearest = Infinity
@@ -640,12 +640,12 @@ export function createFlow3D(el: HTMLDivElement, on: { click: (id: string) => vo
 
   const onDown = (e: PointerEvent) => {
     drag = { x: e.clientX, y: e.clientY, far: false }
-    // o arrasto com o mouse continua valendo fora do desenho; no toque, o dedo fica livre para rolar a página
+    // a mouse drag still works outside the drawing; on touch, the finger is free to scroll the page
     if (e.pointerType === 'mouse') {
       try {
         el.setPointerCapture(e.pointerId)
       } catch {
-        /* ponteiro que não dá para prender */
+        /* a pointer that cannot be captured */
       }
     }
   }
@@ -653,7 +653,7 @@ export function createFlow3D(el: HTMLDivElement, on: { click: (id: string) => vo
     if (!drag) return setHot(pick(e))
     const dy = e.clientY - drag.y
     if (Math.abs(e.clientX - drag.x) + Math.abs(dy) > 4) drag.far = true
-    // arrastar para cima e para baixo inclina a vista geral
+    // dragging up and down tilts the general view
     if (drag.far && e.pointerType === 'mouse' && !detail) {
       view.tilt = clamp(view.tilt + dy * 0.005, 0, 1.2)
       drag.x = e.clientX
@@ -699,10 +699,10 @@ export function createFlow3D(el: HTMLDivElement, on: { click: (id: string) => vo
       }
       input = next
       palette = next.palette
-      // no modo escuro a sombra precisa ser mais forte para aparecer
+      // in dark mode the shadow has to be stronger to be seen
       ;(floor.material as ShadowMaterial).opacity = col(palette.paper).getHSL({ h: 0, s: 0, l: 0 }).l < 0.4 ? 0.4 : 0.16
       sync()
-      // no começo a câmera nasce de frente, com tudo enquadrado; sem animação, já nasce inclinada
+      // at the start the camera is at the front, with everything in the frame; with no animation, it is already tilted
       if (first) Object.assign(pose, next.still ? goal : { tilt: 0, turn: 0, ...fit(0, 0) })
     },
     setFocus(id) {

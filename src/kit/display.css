@@ -1,6 +1,6 @@
-/* Brisa UX Kit, navegação, avisos e exibição de dados. */
+/* Brisa UX Kit, navigation, alerts and data display. */
 
-/* ---------- Menu lateral ---------- */
+/* ---------- Side menu ---------- */
 .bz-side {
   display: grid;
   gap: 18px;
@@ -88,7 +88,7 @@
   border-top: 1px solid var(--bz-line);
 }
 
-/* ---------- Caminho e cabeçalho de página ---------- */
+/* ---------- Breadcrumbs and page header ---------- */
 .bz-crumbs {
   display: flex;
   flex-wrap: wrap;
@@ -140,13 +140,13 @@
   flex: none;
 }
 
-/* ---------- Abas com linha ---------- */
+/* ---------- Line tabs ---------- */
 .bz-ltabs {
   display: flex;
   gap: 24px;
   border-bottom: 1px solid var(--bz-line);
   overflow-x: auto;
-  /* a linha da aba passa 1px da borda, sem isto aparecia uma barra de rolagem vertical */
+  /* the tab line goes 1px over the border, without this a vertical scroll bar was showing */
   overflow-y: hidden;
   scrollbar-width: none;
 }
@@ -187,7 +187,7 @@
   color: var(--bz-primary-text);
 }
 
-/* ---------- Paginação ---------- */
+/* ---------- Pagination ---------- */
 .bz-pages {
   display: inline-flex;
   align-items: center;
@@ -226,7 +226,7 @@
   color: var(--bz-muted);
 }
 
-/* ---------- Sanfona ---------- */
+/* ---------- Accordion ---------- */
 .bz-acc__item + .bz-acc__item {
   border-top: 1px solid var(--bz-line);
 }
@@ -262,7 +262,7 @@
   animation: bz-fade 0.25s ease-out;
 }
 
-/* ---------- Passos ---------- */
+/* ---------- Steps ---------- */
 .bz-steps {
   display: flex;
   align-items: center;
@@ -326,7 +326,7 @@
   color: var(--bz-ink);
 }
 
-/* ---------- Aviso em linha ---------- */
+/* ---------- Inline alert ---------- */
 .bz-alert {
   display: flex;
   align-items: flex-start;
@@ -390,7 +390,7 @@
   background: color-mix(in srgb, var(--bz-ink) 8%, transparent);
 }
 
-/* ---------- Carregando ---------- */
+/* ---------- Loading ---------- */
 .bz-spinner {
   display: inline-block;
   flex: none;
@@ -423,7 +423,7 @@
   }
 }
 
-/* ---------- Estado vazio ---------- */
+/* ---------- Empty state ---------- */
 .bz-empty {
   display: grid;
   justify-items: center;
@@ -449,7 +449,7 @@
   color: var(--bz-muted);
 }
 
-/* ---------- Pequenas peças ---------- */
+/* ---------- Small parts ---------- */
 .bz-divider {
   display: flex;
   align-items: center;
@@ -496,7 +496,7 @@
   box-shadow: 0 0 0 2px var(--bz-paper);
 }
 
-/* ---------- Cartão de número ---------- */
+/* ---------- Number card ---------- */
 .bz-stat {
   padding: 18px 20px;
 }
@@ -539,7 +539,7 @@
   min-height: 22px;
 }
 
-/* ---------- Lista ---------- */
+/* ---------- List ---------- */
 .bz-list {
   margin: 0;
   padding: 0;
@@ -597,7 +597,7 @@ button.bz-list__main:hover b {
   gap: 8px;
 }
 
-/* ---------- Linha do tempo ---------- */
+/* ---------- Timeline ---------- */
 .bz-timeline {
   margin: 0;
   padding: 0;
@@ -669,7 +669,7 @@ button.bz-list__main:hover b {
   color: var(--bz-ink-2);
 }
 
-/* ---------- Tabela ---------- */
+/* ---------- Table ---------- */
 .bz-table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -744,7 +744,7 @@ button.bz-list__main:hover b {
   color: var(--bz-ink);
 }
 
-/* ---------- Gráficos novos ---------- */
+/* ---------- New charts ---------- */
 .bz-chart__bar {
   animation: bz-rise-bar 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -873,7 +873,7 @@ button.bz-list__main:hover b {
   }
 }
 
-/* ---------- Dica dos gráficos ---------- */
+/* ---------- Chart tooltip ---------- */
 .bz-chart svg {
   touch-action: pan-y;
 }
@@ -925,7 +925,7 @@ button.bz-list__main:hover b {
   padding-left: 0;
 }
 
-/* ---------- Casca do app ---------- */
+/* ---------- App shell ---------- */
 .bz-shell {
   container-type: inline-size;
   position: relative;
@@ -1141,7 +1141,7 @@ button.bz-list__main:hover b {
   }
 }
 
-/* ---------- Barra presa no topo ---------- */
+/* ---------- Bar fixed at the top ---------- */
 .bz-sticky {
   position: fixed;
   top: 0;
@@ -1153,7 +1153,7 @@ button.bz-list__main:hover b {
   color: var(--bz-ink);
   transform: translateY(-110%);
   opacity: 0;
-  /* hidden também tira a barra da ordem do teclado enquanto ela está fora */
+  /* hidden also takes the bar out of the keyboard order while it is off the screen */
   visibility: hidden;
   transition: transform 0.22s ease-out, opacity 0.18s ease-out, visibility 0s 0.22s;
   pointer-events: none;
@@ -1169,7 +1169,7 @@ button.bz-list__main:hover b {
   display: flex;
   align-items: center;
   gap: 18px;
-  /* mude --bz-sticky-max para a largura do conteúdo da sua página */
+  /* change --bz-sticky-max to the content width of your page */
   max-width: var(--bz-sticky-max, 1412px);
   height: 56px;
   margin: 0 auto;
@@ -1218,7 +1218,7 @@ button.bz-list__main:hover b {
   justify-content: center;
   min-width: 0;
 }
-/* abas dentro da barra: sem a linha de baixo e com a altura inteira da barra */
+/* tabs inside the bar: without the bottom line and with the full height of the bar */
 .bz-sticky__mid .bz-ltabs {
   margin: 0;
   border-bottom: 0;
@@ -1259,7 +1259,7 @@ button.bz-list__main:hover b {
   }
 }
 
-/* pedaço que uma parte da página põe na barra, com StickyBarExtra */
+/* piece that a part of the page puts in the bar, with StickyBarExtra */
 .bz-sticky__extra {
   display: flex;
   align-items: center;
@@ -1279,8 +1279,8 @@ button.bz-list__main:hover b {
   color: var(--bz-muted);
 }
 
-/* ---------- Tabela com cabeçalho preso ---------- */
-/* A rolagem lateral do contêiner quebraria o sticky, então em tela larga ela sai. */
+/* ---------- Table with fixed header ---------- */
+/* The side scroll of the container would break sticky, so on a wide screen it is removed. */
 .bz-table-wrap--sticky {
   overflow-x: clip;
 }
@@ -1308,7 +1308,7 @@ button.bz-list__main:hover b {
   }
 }
 
-/* ---------- Linha da tabela que abre ---------- */
+/* ---------- Table row that opens ---------- */
 .bz-table__toggle {
   display: grid;
   place-items: center;
@@ -1343,9 +1343,9 @@ button.bz-list__main:hover b {
   background: none;
 }
 
-/* ---------- Balão de "tem mais embaixo" (ScrollHint) ---------- */
-/* A ponta fica apoiada na base da janela. Ele sobe com a página e some ao rolar:
-   --bz-scrollhint-rise e --bz-scrollhint-fade vêm do componente. */
+/* ---------- "There is more below" balloon (ScrollHint) ---------- */
+/* The tip rests on the bottom of the window. It goes up with the page and fades on scroll:
+   --bz-scrollhint-rise and --bz-scrollhint-fade come from the component. */
 .bz-scrollhint {
   position: fixed;
   right: 28px;
@@ -1372,11 +1372,11 @@ button.bz-list__main:hover b {
   background: var(--bz-surface-solid);
   color: var(--bz-primary-icon);
   box-shadow: 0 6px 22px color-mix(in srgb, var(--bz-shade) 22%, transparent), 0 0 0 1px var(--bz-line);
-  /* tudo gira em volta da ponta: o balão enche a partir dela e balança nela */
+  /* everything turns around the tip: the balloon fills from it and sways on it */
   transform-origin: 50% calc(100% + 8px);
   animation: bz-scrollhint-blow 1.9s linear both, bz-scrollhint-sway 3.6s ease-in-out 1.9s infinite;
 }
-/* a ponta, na base */
+/* the tip, at the bottom */
 .bz-scrollhint__body::after {
   content: '';
   position: absolute;
@@ -1412,7 +1412,7 @@ button.bz-list__main:hover b {
 [data-bz-mode='dark'] .bz-scrollhint:focus-visible .bz-scrollhint__body {
   box-shadow: 0 8px 26px rgba(0, 0, 0, 0.62), 0 0 0 1px var(--bz-line-strong);
 }
-/* Enche a partir da ponta: passa do tamanho, fino e alto primeiro, volta largo e baixo, e balança para os lados até parar */
+/* Fills from the tip: goes over its size, thin and tall first, then wide and low, and sways to the sides until it stops */
 @keyframes bz-scrollhint-blow {
   0% { opacity: 0; transform: scale(0.05, 0.05); animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
   8% { opacity: 1; }
@@ -1425,7 +1425,7 @@ button.bz-list__main:hover b {
   91% { transform: scale(1) rotate(1deg); animation-timing-function: ease-in-out; }
   100% { opacity: 1; transform: scale(1) rotate(0deg); }
 }
-/* depois só balança um pouco, como um balão preso num fio */
+/* after that it only sways a bit, like a balloon on a string */
 @keyframes bz-scrollhint-sway {
   0%, 100% { transform: rotate(0deg); }
   30% { transform: rotate(2.2deg) translateY(-2px); }

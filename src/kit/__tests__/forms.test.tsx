@@ -7,7 +7,7 @@ import { Calendar, Checkbox, Chip, DatePicker, Input, NumberField, Select, Switc
 const CITIES = [
   { value: 'gru', label: 'São Paulo', hint: 'GRU' },
   { value: 'rec', label: 'Recife', hint: 'REC' },
-  { value: 'lis', label: 'Lisboa', hint: 'LIS' },
+  { value: 'lis', label: 'Lisbon', hint: 'LIS' },
 ]
 
 function SelectDemo({ searchable, onChange }: { searchable?: boolean; onChange?: (v: string) => void }) {
@@ -26,27 +26,27 @@ function SelectDemo({ searchable, onChange }: { searchable?: boolean; onChange?:
   )
 }
 
-describe('Input e Textarea', () => {
-  it('liga o rótulo ao campo e mostra o erro', () => {
-    render(<Input label="E-mail" error="E-mail inválido" />)
+describe('Input and Textarea', () => {
+  it('links the label to the field and shows the error', () => {
+    render(<Input label="E-mail" error="Invalid e-mail" />)
     const field = screen.getByLabelText('E-mail')
     expect(field).toHaveAttribute('aria-invalid', 'true')
-    expect(screen.getByRole('alert')).toHaveTextContent('E-mail inválido')
+    expect(screen.getByRole('alert')).toHaveTextContent('Invalid e-mail')
   })
 
-  it('mostra a ajuda quando não tem erro', () => {
-    render(<Input label="E-mail" hint="Usado para entrar" optional />)
-    expect(screen.getByText('Usado para entrar')).toBeInTheDocument()
-    expect(screen.getByText('opcional')).toBeInTheDocument()
+  it('shows the hint when there is no error', () => {
+    render(<Input label="E-mail" hint="Used to sign in" optional />)
+    expect(screen.getByText('Used to sign in')).toBeInTheDocument()
+    expect(screen.getByText('optional')).toBeInTheDocument()
   })
 
-  it('repassa o ref para o elemento nativo', () => {
+  it('passes the ref to the native element', () => {
     const input = createRef<HTMLInputElement>()
     const area = createRef<HTMLTextAreaElement>()
     render(
       <>
-        <Input ref={input} label="Nome" />
-        <Textarea ref={area} label="Nota" />
+        <Input ref={input} label="Name" />
+        <Textarea ref={area} label="Note" />
       </>,
     )
     expect(input.current).toBeInstanceOf(HTMLInputElement)
@@ -55,119 +55,119 @@ describe('Input e Textarea', () => {
 })
 
 describe('Select', () => {
-  it('abre, escolhe com o mouse e fecha', async () => {
+  it('opens, picks with the mouse and closes', async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
     render(<SelectDemo onChange={onChange} />)
-    await user.click(screen.getByRole('button', { name: 'Base: Escolha' }))
+    await user.click(screen.getByRole('button', { name: 'Base: Choose' }))
     await user.click(screen.getByRole('option', { name: /Recife/ }))
     expect(onChange).toHaveBeenCalledWith('rec')
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Base: Recife' })).toHaveFocus()
   })
 
-  it('funciona pelo teclado', async () => {
+  it('works with the keyboard', async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
     render(<SelectDemo onChange={onChange} />)
-    screen.getByRole('button', { name: 'Base: Escolha' }).focus()
+    screen.getByRole('button', { name: 'Base: Choose' }).focus()
     await user.keyboard('{ArrowDown}{ArrowDown}{Enter}')
     expect(onChange).toHaveBeenCalledWith('rec')
   })
 
-  it('fecha com Esc sem escolher', async () => {
+  it('closes with Esc without picking', async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
     render(<SelectDemo onChange={onChange} />)
-    await user.click(screen.getByRole('button', { name: 'Base: Escolha' }))
+    await user.click(screen.getByRole('button', { name: 'Base: Choose' }))
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
     expect(onChange).not.toHaveBeenCalled()
   })
 
-  it('com searchable, foca a busca, filtra sem acento e avisa quando não acha', async () => {
+  it('with searchable, focuses the search, filters without accents and tells when nothing is found', async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
     render(<SelectDemo searchable onChange={onChange} />)
-    await user.click(screen.getByRole('button', { name: 'Base: Escolha' }))
-    const search = screen.getByRole('textbox', { name: 'Buscar' })
+    await user.click(screen.getByRole('button', { name: 'Base: Choose' }))
+    const search = screen.getByRole('textbox', { name: 'Search' })
     expect(search).toHaveFocus()
     await user.keyboard('sao')
     expect(screen.getAllByRole('option')).toHaveLength(1)
     await user.keyboard('zz')
-    expect(screen.getByText('Nada encontrado')).toBeInTheDocument()
+    expect(screen.getByText('Nothing found')).toBeInTheDocument()
     await user.keyboard('{Backspace}{Backspace}{Enter}')
     expect(onChange).toHaveBeenCalledWith('gru')
   })
 })
 
-describe('Checkbox, Switch, NumberField e Chip', () => {
-  it('Checkbox e Switch avisam a mudança', async () => {
+describe('Checkbox, Switch, NumberField and Chip', () => {
+  it('Checkbox and Switch tell about the change', async () => {
     const user = userEvent.setup()
     const check = vi.fn()
     const sw = vi.fn()
     render(
       <>
-        <Checkbox label="Bagagem" checked={false} onChange={check} />
-        <Switch label="Avisar" checked={false} onChange={sw} />
+        <Checkbox label="Baggage" checked={false} onChange={check} />
+        <Switch label="Notify" checked={false} onChange={sw} />
       </>,
     )
-    await user.click(screen.getByRole('checkbox', { name: /Bagagem/ }))
-    await user.click(screen.getByRole('switch', { name: /Avisar/ }))
+    await user.click(screen.getByRole('checkbox', { name: /Baggage/ }))
+    await user.click(screen.getByRole('switch', { name: /Notify/ }))
     expect(check).toHaveBeenCalledWith(true)
     expect(sw).toHaveBeenCalledWith(true)
   })
 
-  it('NumberField respeita o mínimo e o máximo', async () => {
+  it('NumberField respects the minimum and the maximum', async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    const { rerender } = render(<NumberField label="Pessoas" value={1} min={1} max={2} onChange={onChange} />)
-    expect(screen.getByRole('button', { name: 'Diminuir' })).toBeDisabled()
-    await user.click(screen.getByRole('button', { name: 'Aumentar' }))
+    const { rerender } = render(<NumberField label="People" value={1} min={1} max={2} onChange={onChange} />)
+    expect(screen.getByRole('button', { name: 'Decrease' })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: 'Increase' }))
     expect(onChange).toHaveBeenCalledWith(2)
-    rerender(<NumberField label="Pessoas" value={2} min={1} max={2} onChange={onChange} />)
-    expect(screen.getByRole('button', { name: 'Aumentar' })).toBeDisabled()
+    rerender(<NumberField label="People" value={2} min={1} max={2} onChange={onChange} />)
+    expect(screen.getByRole('button', { name: 'Increase' })).toBeDisabled()
   })
 
-  it('Chip chama onRemove sem chamar onClick', async () => {
+  it('Chip calls onRemove without calling onClick', async () => {
     const user = userEvent.setup()
     const onClick = vi.fn()
     const onRemove = vi.fn()
     render(
       <Chip onClick={onClick} onRemove={onRemove}>
-        Praia
+        Beach
       </Chip>,
     )
-    await user.click(screen.getByRole('button', { name: 'Remover' }))
+    await user.click(screen.getByRole('button', { name: 'Remove' }))
     expect(onRemove).toHaveBeenCalledTimes(1)
     expect(onClick).not.toHaveBeenCalled()
   })
 })
 
-describe('Calendar e DatePicker', () => {
-  it('escolhe um dia e troca de mês', async () => {
+describe('Calendar and DatePicker', () => {
+  it('picks a day and changes the month', async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
     render(<Calendar value={new Date(2026, 10, 10)} onChange={onChange} />)
-    expect(screen.getByText('Novembro de 2026')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: '15 de novembro de 2026' }))
+    expect(screen.getByText('November 2026')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'November 15, 2026' }))
     expect(onChange.mock.calls[0][0].getDate()).toBe(15)
-    await user.click(screen.getByRole('button', { name: 'Próximo mês' }))
-    expect(screen.getByText('Dezembro de 2026')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Next month' }))
+    expect(screen.getByText('December 2026')).toBeInTheDocument()
   })
 
-  it('trava os dias antes do mínimo', () => {
+  it('blocks the days before the minimum', () => {
     render(<Calendar value={new Date(2026, 10, 10)} min={new Date(2026, 10, 8)} onChange={() => {}} />)
-    expect(screen.getByRole('button', { name: '7 de novembro de 2026' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: '8 de novembro de 2026' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'November 7, 2026' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'November 8, 2026' })).toBeEnabled()
   })
 
-  it('DatePicker fecha depois de escolher', async () => {
+  it('DatePicker closes after a pick', async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<DatePicker label="Data" value={new Date(2026, 10, 10)} onChange={onChange} />)
-    await user.click(screen.getByRole('button', { name: /^Data:/ }))
-    await user.click(screen.getByRole('button', { name: '12 de novembro de 2026' }))
+    render(<DatePicker label="Date" value={new Date(2026, 10, 10)} onChange={onChange} />)
+    await user.click(screen.getByRole('button', { name: /^Date:/ }))
+    await user.click(screen.getByRole('button', { name: 'November 12, 2026' }))
     expect(onChange).toHaveBeenCalledTimes(1)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
