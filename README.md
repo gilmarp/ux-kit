@@ -13,6 +13,30 @@ All the data is made up. There is no real API, flight or booking.
 
 ![Charts section of the kit page](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/kit-charts.png)
 
+## Some components
+
+Live scenes that move with the data, with `LiveScene`. The first is a mail sorting hall with belts and cars, the second is water in tanks:
+
+![Mail sorting hall in 3D, with belts, letters and cars](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/scene-hall-light.jpg)
+
+![Water in tanks and pipes in 3D, in dark mode](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/scene-water-dark.jpg)
+
+The live flow between systems, in 2D with `FlowDiagram` and in 3D with `FlowDiagram3D`:
+
+![FlowDiagram with five sources, a queue and an email service](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/kit-flow.png)
+
+![The same diagram in FlowDiagram3D](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/kit-flow-3d.png)
+
+Forms:
+
+![Checkbox, radio, switch, slider, file drop, form and combobox](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/kit-forms.png)
+
+Data:
+
+![Stat cards, list, timeline and calendar](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/kit-data.png)
+
+Run the example app and open `#/kit` to see all of them.
+
 ## Run
 
 ```bash
@@ -337,6 +361,10 @@ export function mountScene(canvas: HTMLCanvasElement, options: SceneBase & MyOpt
 
 The example app has two scenes with the same data, email from 8 apps that goes to one provider: a mail sorting hall with belts and cars, and water in tanks. Both work in light and dark mode. The code is in `src/app/live` and the meshes are in `public/models`. They are only in this repository, not in the npm package.
 
+![The same hall in dark mode](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/scene-hall-dark.jpg)
+
+![The same water in light mode](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/scene-water-light.jpg)
+
 To make a scene for your app with an AI, see the `scene-component` skill in "Use with an AI".
 
 ## Tip that stays in the window
@@ -413,7 +441,14 @@ A fix found in the other project is made here, in the kit, and gets there in the
 
 ## Use with an AI
 
-The package carries a skill, in `skills/ux-kit`, that teaches a coding assistant to install the kit, pick the right component and apply the kit to a screen that already exists. In Claude Code, copy the folder to the project:
+The package carries a skill, in `skills/ux-kit`, that teaches a coding assistant to install the kit, pick the right component and apply the kit to a screen that already exists. In Claude Code, this repository is also a marketplace, so the skills can be installed from there:
+
+```
+/plugin marketplace add gilmarp/ux-kit
+/plugin install ux-kit@gilmarp
+```
+
+This brings the two skills, for all your projects, and this gets the new version of them, in the terminal: `claude plugin marketplace update gilmarp && claude plugin update ux-kit@gilmarp`. To have a skill in only one project, with the same version of the installed package, copy the folder:
 
 ```bash
 mkdir -p .claude/skills && cp -r node_modules/@gilmarp/ux-kit/skills/ux-kit .claude/skills/
@@ -421,7 +456,7 @@ mkdir -p .claude/skills && cp -r node_modules/@gilmarp/ux-kit/skills/ux-kit .cla
 
 Then just ask, for example "redo the clients screen with the ux-kit". Copy it again when you update the package. In another assistant, point it to `node_modules/@gilmarp/ux-kit/skills/ux-kit/SKILL.md`.
 
-There is a second skill, `skills/scene-component`, to make a live scene: from the data to the idea, the drawing and the `LiveScene` in the app. It also reads a project and suggests what would make a good scene. Copy the folder in the same way. The objects can be made in code, with no cost. The pictures and meshes from fal.ai are optional and paid, they need your own `FAL_KEY` in the environment, and the scripts show the price and send nothing without `--go`.
+There is a second skill, `skills/scene-component`, to make a live scene: from the data to the idea, the drawing and the `LiveScene` in the app. It also reads a project and suggests what would make a good scene. It comes with the plugin too, or copy the folder in the same way. The objects can be made in code, with no cost. The pictures and meshes from fal.ai are optional and paid, they need your own `FAL_KEY` in the environment, and the scripts show the price and send nothing without `--go`.
 
 ## Release a version
 

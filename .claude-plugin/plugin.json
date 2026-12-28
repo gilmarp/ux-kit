@@ -1,0 +1,9 @@
+{
+  "name": "ux-kit",
+  "description": "Skills for the Brisa UX Kit (@gilmarp/ux-kit): ux-kit installs the kit and applies it to the screens of a React app, scene-component makes a live drawing of a feature, in 3D or 2D, that moves with the data of the app.",
+  "author": { "name": "Gilmar Purin" },
+  "homepage": "https://github.com/gilmarp/ux-kit",
+  "repository": "https://github.com/gilmarp/ux-kit",
+  "license": "MIT",
+  "keywords": ["react", "ui", "components", "three.js"]
+}

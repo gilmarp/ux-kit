@@ -1,0 +1,12 @@
+{
+  "name": "gilmarp",
+  "description": "Skills for the Brisa UX Kit, a UI kit in React and TypeScript.",
+  "owner": { "name": "Gilmar Purin" },
+  "plugins": [
+    {
+      "name": "ux-kit",
+      "source": "./",
+      "description": "Install the Brisa UX Kit in a React app, apply it to the screens, and make live scenes of the features of the app."
+    }
+  ]
+}

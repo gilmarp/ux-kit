@@ -13,6 +13,30 @@ Todos os dados são inventados. Não tem API, voo ou reserva real.
 
 ![Seção de gráficos da página do kit](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/kit-charts.png)
 
+## Alguns componentes
+
+Cenas ao vivo que se mexem com os dados, com o `LiveScene`. A primeira é um galpão de correio com esteiras e carros, a segunda é água em tanques:
+
+![Galpão de correio em 3D, com esteiras, cartas e carros](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/scene-hall-light.jpg)
+
+![Água em tanques e canos em 3D, no modo escuro](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/scene-water-dark.jpg)
+
+O fluxo ao vivo entre sistemas, em 2D com o `FlowDiagram` e em 3D com o `FlowDiagram3D`:
+
+![FlowDiagram com cinco origens, uma fila e um serviço de e-mail](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/kit-flow.png)
+
+![O mesmo diagrama no FlowDiagram3D](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/kit-flow-3d.png)
+
+Formulários:
+
+![Checkbox, radio, switch, slider, envio de arquivo, formulário e combobox](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/kit-forms.png)
+
+Dados:
+
+![Cards de número, lista, linha do tempo e calendário](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/kit-data.png)
+
+Rode o app de exemplo e abra `#/kit` para ver todos.
+
 ## Rodar
 
 ```bash
@@ -337,6 +361,10 @@ O `LiveScene` cuida do resto:
 
 O app de exemplo tem duas cenas com os mesmos dados, o e-mail de 8 apps que vai para um provedor: um galpão de correio com esteiras e carros, e água em tanques. As duas funcionam no modo claro e no escuro. O código está em `src/app/live` e as malhas em `public/models`. Ficam só neste repositório, não vão no pacote do npm.
 
+![O mesmo galpão no modo escuro](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/scene-hall-dark.jpg)
+
+![A mesma água no modo claro](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/scene-water-light.jpg)
+
 Para fazer uma cena para o seu app com uma IA, veja a skill `scene-component` em "Usar com uma IA".
 
 ## Dica que não sai da janela
@@ -413,7 +441,14 @@ Correção achada no outro projeto é feita aqui, no kit, e chega lá na versão
 
 ## Usar com uma IA
 
-O pacote leva uma skill, em `skills/ux-kit`, que ensina um assistente de código a instalar o kit, escolher o componente certo e aplicar o kit numa tela que já existe. O texto da skill é em inglês. No Claude Code, copie a pasta para o projeto:
+O pacote leva uma skill, em `skills/ux-kit`, que ensina um assistente de código a instalar o kit, escolher o componente certo e aplicar o kit numa tela que já existe. O texto da skill é em inglês. No Claude Code, este repositório também é um marketplace, então dá para instalar as skills por ele:
+
+```
+/plugin marketplace add gilmarp/ux-kit
+/plugin install ux-kit@gilmarp
+```
+
+Isso traz as duas skills, para todos os seus projetos, e isto busca a versão nova delas, no terminal: `claude plugin marketplace update gilmarp && claude plugin update ux-kit@gilmarp`. Para ter uma skill em um projeto só, na mesma versão do pacote instalado, copie a pasta:
 
 ```bash
 mkdir -p .claude/skills && cp -r node_modules/@gilmarp/ux-kit/skills/ux-kit .claude/skills/
@@ -421,7 +456,7 @@ mkdir -p .claude/skills && cp -r node_modules/@gilmarp/ux-kit/skills/ux-kit .cla
 
 Depois é só pedir, por exemplo "refaz a tela de clientes com o ux-kit". Copie de novo quando atualizar o pacote. Em outro assistente, aponte ele para `node_modules/@gilmarp/ux-kit/skills/ux-kit/SKILL.md`.
 
-Há uma segunda skill, `skills/scene-component`, para fazer uma cena ao vivo: dos dados até a ideia, o desenho e o `LiveScene` no app. Ela também lê um projeto e sugere o que daria uma boa cena. Copie a pasta do mesmo jeito. Os objetos podem ser feitos em código, sem custo. As imagens e malhas do fal.ai são opcionais e pagas, pedem uma `FAL_KEY` sua no ambiente, e os scripts mostram o preço e não enviam nada sem `--go`.
+Há uma segunda skill, `skills/scene-component`, para fazer uma cena ao vivo: dos dados até a ideia, o desenho e o `LiveScene` no app. Ela também lê um projeto e sugere o que daria uma boa cena. Ela também vem no plugin, ou copie a pasta do mesmo jeito. Os objetos podem ser feitos em código, sem custo. As imagens e malhas do fal.ai são opcionais e pagas, pedem uma `FAL_KEY` sua no ambiente, e os scripts mostram o preço e não enviam nada sem `--go`.
 
 ## Lançar uma versão
 

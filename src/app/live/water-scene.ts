@@ -1098,12 +1098,15 @@ export function mountWater(canvas: HTMLCanvasElement, opts: WaterOptions): Water
     lensCam.position.set(Math.sin(CAZ) * Math.cos(CEL), Math.sin(CEL), Math.cos(CAZ) * Math.cos(CEL)).multiplyScalar(LENS_R / Math.tan((14 * Math.PI) / 180)).add(LENS_AT);
     lensCam.lookAt(LENS_AT);
     camera.updateMatrixWorld();
-    const fs = Math.max(10, Math.min(14, w / 92)), R = Math.round(Math.max(56, Math.min(150, h * 0.18)));
-    const x = w - R - fs * 1.5, y = h - R - fs * 1.5;
+    const fs = Math.max(10, Math.min(14, w / 92)), narrow = w < 620;
+    // on a phone the words of the lens take the whole width at the bottom, and a smaller lens goes over them
+    Object.assign(lensText.style, narrow ? { whiteSpace: "normal", boxSizing: "border-box", width: `${Math.round(w - 2 * fs)}px` } : { whiteSpace: "nowrap", boxSizing: "", width: "" });
+    const tw = lensText.offsetWidth, th = lensText.offsetHeight, R = Math.round(narrow ? w * 0.18 : Math.max(56, Math.min(150, h * 0.18)));
+    const x = w - R - fs * 1.5, y = h - R - fs * 1.5 - (narrow ? th + fs * 0.5 : 0);
     Object.assign(lens, { x, y, r: R });
     lensEl.style.width = lensEl.style.height = `${2 * R}px`;
     lensEl.style.transform = `translate(${x - R}px, ${y - R}px)`;
-    const tw = lensText.offsetWidth, th = lensText.offsetHeight, tx = x - R - fs * 0.9 - tw, ty = Math.min(h - th - fs, y - th / 2);
+    const tx = narrow ? fs : x - R - fs * 0.9 - tw, ty = narrow ? h - th - fs : Math.min(h - th - fs, y - th / 2);
     lensText.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px)`;
     lens.rects = [{ x, y, w: 2 * R + 8, h: 2 * R + 8 }, { x: tx + tw / 2, y: ty + th / 2, w: tw + 8, h: th + 8 }];
     // the small ring around the place, as big as what the lens shows, and the line from it to the lens

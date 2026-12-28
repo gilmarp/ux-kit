@@ -1557,6 +1557,8 @@ export function mountSorting(canvas: HTMLCanvasElement, opts: SortingOptions): S
   for (const e of [lensRing, lensLine]) { e.setAttribute("fill", "none"); e.style.stroke = C.ink; e.setAttribute("stroke-opacity", ".5"); e.setAttribute("stroke-width", "1.2"); e.style.display = "none"; ties.append(e); }
   lensRing.setAttribute("stroke-dasharray", "4 4");
   const lens = { on: false, x: 0, y: 0, r: 0, html: "" };
+  // under this width, in pixels, the words are placed as on a phone
+  const PHONE = 620;
   const placeLens = () => {
     const w = size[0], h = size[1], fs = parseFloat(labelsEl?.style.fontSize || "13");
     lens.on = !!lensHtml && !focus && focusK < 0.03 && !mini && miniK < 0.03 && h > 260;
@@ -1564,7 +1566,11 @@ export function mountSorting(canvas: HTMLCanvasElement, opts: SortingOptions): S
     lensRing.style.display = lensLine.style.display = lens.on ? "" : "none";
     if (!lens.on) return;
     if (lens.html !== lensHtml) { lens.html = lensHtml; lensText.innerHTML = lensHtml; }
-    const R = Math.round(h * 0.135), x = Math.round(w - R - 1.2 * fs), y = Math.round(h - R - 1.2 * fs);
+    // on a phone the words of the lens take the whole width at the bottom, and a smaller lens goes over them
+    const narrow = w < PHONE;
+    Object.assign(lensText.style, narrow ? { whiteSpace: "normal", boxSizing: "border-box", width: `${Math.round(w - 2 * fs)}px` } : { whiteSpace: "nowrap", boxSizing: "", width: "" });
+    const tw = lensText.offsetWidth, th = lensText.offsetHeight;
+    const R = Math.round(Math.min(h * 0.135, narrow ? w * 0.19 : 1e9)), x = Math.round(w - R - 1.2 * fs), y = Math.round(h - R - 1.2 * fs - (narrow ? th + 0.8 * fs : 0));
     Object.assign(lens, { x, y, r: R });
     lensCam.position.copy(LENS_AT).addScaledVector(DIR, LENS_R / Math.tan((13 * Math.PI) / 180));
     lensCam.lookAt(LENS_AT);
@@ -1574,8 +1580,7 @@ export function mountSorting(canvas: HTMLCanvasElement, opts: SortingOptions): S
     lensCam.updateMatrixWorld();
     lensEl.style.width = lensEl.style.height = `${2 * R}px`;
     lensEl.style.transform = `translate(${x - R}px, ${y - R}px)`;
-    const tw = lensText.offsetWidth, th = lensText.offsetHeight;
-    lensText.style.transform = `translate(${(x - R - 0.8 * fs - tw).toFixed(1)}px, ${(h - th - 1.2 * fs).toFixed(1)}px)`;
+    lensText.style.transform = `translate(${(narrow ? fs : x - R - 0.8 * fs - tw).toFixed(1)}px, ${(h - th - 1.2 * fs).toFixed(1)}px)`;
     // the ring around the place, as big as what the lens shows, and the line from it to the lens
     tmp.copy(LENS_AT).project(camera);
     const cx = (tmp.x * 0.5 + 0.5) * w, cy = (-tmp.y * 0.5 + 0.5) * h;
@@ -1595,6 +1600,8 @@ export function mountSorting(canvas: HTMLCanvasElement, opts: SortingOptions): S
     renderer.setScissorTest(true);
     renderer.clearDepth();
     renderer.render(maskScene, maskCam);
+    // the edge of the square is left out: with a pixel ratio like 1.5 its last line showed under the lens
+    renderer.setScissor(x0 + 1, y0 + 1, d - 2, d - 2);
     // a color as background would clear the square again, so the scene is drawn without it here
     const bg = scene.background;
     scene.background = null;
@@ -1827,8 +1834,9 @@ export function mountSorting(canvas: HTMLCanvasElement, opts: SortingOptions): S
     tmp.copy(l.p).project(camera);
     const x = (tmp.x * 0.5 + 0.5) * size[0], y = (-tmp.y * 0.5 + 0.5) * size[1];
     l.el.style.opacity = "1";
+    const half = size[0] < PHONE ? l.el.offsetWidth / 2 : 0; // on a phone the whole chip stays in the frame
     const fs = parseFloat(labelsEl?.style.fontSize || "13"), cy = l.up ? chipTop - (l.up - 1) * 2.45 * fs : l.lift ? y - l.lift * fs : y;
-    l.el.style.transform = `translate(${Math.round(Math.max(6, Math.min(size[0] - 6, x)))}px, ${Math.round(cy)}px) translate(-50%, ${l.vy === "bottom" ? "-100%" : "0"})`;
+    l.el.style.transform = `translate(${Math.round(Math.max(half + 6, Math.min(size[0] - half - 6, x)))}px, ${Math.round(cy)}px) translate(-50%, ${l.vy === "bottom" ? "-100%" : "0"})`;
     if (l.up || l.lift) {
       if (!l.line) { l.line = document.createElementNS(SVGNS, "g"); l.line.innerHTML = `<line style="stroke:${C.ink}" stroke-opacity=".45" stroke-width="1"/><circle r="2.6" style="fill:${C.ink}"/>`; ties.append(l.line); }
       const [ln, dot]: Iterable<NumberAttrs> = l.line.children;
@@ -2123,7 +2131,7 @@ export function mountSorting(canvas: HTMLCanvasElement, opts: SortingOptions): S
       c.on = whole3d && gov.g.visible && !armLens.on;
       if (!c.on) continue;
       c.p.set(gov.x, Y.wallBack + 0.06 + 1.3, Z.hallBack - 0.3);
-      c.lift = 1.4;
+      c.lift = size[0] < PHONE ? 5 : 1.4; // on a phone it goes over the chip of the provider
       const rate = mine.filter((r) => r.b.inBatchSplit).reduce((t, r) => t + r.b.batchRatePerSecond, 0);
       setHtml(c, `${govName(gov.at!)}&nbsp; <span style="font-weight:500;opacity:.82">${state.dailyHold ? say("batch held", "lote parado") : `${say("batch", "lote")} ${perSecondShort(rate)}`} · ${mine.length} ${mine.length === 1 ? "app" : "apps"}</span>`);
     }
