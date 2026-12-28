@@ -99,6 +99,7 @@ Validation: `useForm`, `required`, `minLength`, `email`, `rules` (`form.d.ts`).
 | Seat map, barcode | `SeatMap`, `Barcode` |
 | Live flow between systems, queues or steps | `FlowDiagram` (`flowLayout.d.ts` has the types of node and link) |
 | The same flow in 3D, on a feature screen, with a details panel on click | `FlowDiagram3D` (`FlowDiagram3D.d.ts`; same `nodes` and `links`) |
+| A live scene made for the app, in 3D or 2D, that moves with the data | `LiveScene` (`LiveScene.d.ts`; `load`, `state`, `label`, `options`, `mini`) |
 | Globe with routes | `Globe` (`Globe.d.ts`) |
 | World map of time zones, only the map | `TimeZoneMap`, `zoneCoords`, `zoneAt` (`TimeZoneMap.d.ts`) |
 

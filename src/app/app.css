@@ -1706,3 +1706,20 @@ code {
   gap: 14px;
   margin-bottom: 10px;
 }
+
+/* the live scenes of the kit page */
+.live {
+  display: grid;
+  gap: 16px;
+}
+.live__bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+.live__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 16px;
+}

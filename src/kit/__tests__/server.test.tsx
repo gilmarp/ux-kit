@@ -36,6 +36,7 @@ describe('Server rendering', () => {
             <kit.AreaChart labels={['a', 'b']} max={10} series={[{ id: 's', data: [1, 2] }]} />
             <kit.SkylineChart now={1} data={[{ value: 1 }, { value: 2 }]} />
             <kit.Globe points={[]} routes={[]} />
+            <kit.LiveScene load={async () => () => ({ update() {}, stop() {} })} state={1} label="Scene" />
             <kit.TimeZoneMap value="America/Toronto" markers={[{ id: 'a', zone: 'America/Toronto', label: 'A' }]} />
             <kit.AppShell groups={[{ items: [{ id: 'a', label: 'A' }] }]} value="a" onChange={() => {}}>
               content

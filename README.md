@@ -68,6 +68,7 @@ src/
     flowDraw.ts       drawing of the diagram in canvas, with Konva; loads only when the diagram shows
     FlowDiagram3D.tsx the same diagram in 3D, with a details panel
     flowDraw3d.ts     drawing in 3D, with three.js; loads only when the 3D diagram shows
+    LiveScene.tsx     puts on the page a live scene made by you, in 3D or 2D
     TimeZonePicker.tsx full time zone picker: map, shortcuts, search and named places
     timezones.ts      math of the time zone map: offsets, bands, aliases of the IANA names
     tzdata.ts         data of the time zone map, built by scripts/build-timezones.mjs
@@ -80,6 +81,7 @@ src/
     App.tsx           top bar, hero, search and screen switch
     Flights.tsx, Bookings.tsx, Hotels.tsx, Revenue.tsx, KitPage.tsx
     Team.tsx, Tasks.tsx, Settings.tsx, Login.tsx
+    live/             the two example live scenes, the sorting hall and the water, with made up data
     Logo.tsx          the logo of the example app
     lang.ts           language of the example app, English or Portuguese
     data.ts           example data of the dashboards
@@ -298,6 +300,45 @@ The drawing uses three.js and WebGL. three is loaded only when a `FlowDiagram3D`
 
 Use `FlowDiagram` for dashboards that are read at a glance and on small screens: the text is sharper and the cost is lower. `FlowDiagram3D` works better on a feature screen, with space.
 
+## Live scene
+
+A chart shows numbers. A live scene shows a feature as a small place that moves with its data: a queue is a pile of letters, a rate is the speed of a belt, a limit is a line on a tank. `LiveScene` puts a scene like this on the page:
+
+```tsx
+const load = () => import('./queue-scene').then((m) => m.mountScene)
+
+<LiveScene
+  height={560}
+  load={load}
+  state={state}
+  label="5 apps sending, 28,560 of 75,000 emails today"
+  options={{ models, detail }}
+/>
+```
+
+The scene is yours. It is a function with no React inside, in three.js, in canvas or in SVG:
+
+```ts
+export function mountScene(canvas: HTMLCanvasElement, options: SceneBase & MyOptions): SceneHandle<MyState> {
+  // draws on the canvas, puts the words in options.labels
+  return { update(state) {}, night(on) {}, stop() {} }
+}
+```
+
+`LiveScene` takes care of the rest:
+
+- Loads the scene only when its place comes near the screen, with a skeleton while it loads.
+- Calls `update` when `state` changes. Keep the same object while the data is the same.
+- Calls `night` when the dark mode changes, and `stop` when the component leaves the page.
+- When the scene does not start, for example with no WebGL, it shows a message, or your `fallback`.
+- `mini` is the small scene for a card: the scene draws no words and a click calls `onOpen`.
+- `label` says the state in one sentence, for the screen reader.
+- `notes` shows something over the top left corner, and goes away while a detail is open.
+
+The example app has two scenes with the same data, email from 8 apps that goes to one provider: a mail sorting hall with belts and cars, and water in tanks. Both work in light and dark mode. The code is in `src/app/live` and the meshes are in `public/models`. They are only in this repository, not in the npm package.
+
+To make a scene for your app with an AI, see the `scene-component` skill in "Use with an AI".
+
 ## Tip that stays in the window
 
 The tip of the kit charts already stays inside the window. For the tip of another library, use the same hook:
@@ -379,6 +420,8 @@ mkdir -p .claude/skills && cp -r node_modules/@gilmarp/ux-kit/skills/ux-kit .cla
 ```
 
 Then just ask, for example "redo the clients screen with the ux-kit". Copy it again when you update the package. In another assistant, point it to `node_modules/@gilmarp/ux-kit/skills/ux-kit/SKILL.md`.
+
+There is a second skill, `skills/scene-component`, to make a live scene: from the data to the idea, the drawing and the `LiveScene` in the app. It also reads a project and suggests what would make a good scene. Copy the folder in the same way. The objects can be made in code, with no cost. The pictures and meshes from fal.ai are optional and paid, they need your own `FAL_KEY` in the environment, and the scripts show the price and send nothing without `--go`.
 
 ## Release a version
 

@@ -102,6 +102,7 @@ import {
 } from '../kit'
 import { ACCESS_LABEL, ACTIVITY, AREA_LABEL, BOARDING, BOARDING_TICKS, FAQ, MEMBERS, STORAGE, USAGE, type Member } from './people'
 import { Logo } from './Logo'
+import { LiveSceneDemo } from './live/LiveScenes'
 import * as kit from '../kit'
 import { version } from '../../package.json'
 import { LANG, LOCALE, changeLang, fig, tr } from './lang'
@@ -689,6 +690,9 @@ export function KitPage() {
         </Demo>
         <Demo name="FlowDiagram3D" code="<FlowDiagram3D nodes links renderDetail />" wide col>
           <FlowDemo three />
+        </Demo>
+        <Demo name="LiveScene" code="<LiveScene load state label options />" wide col>
+          <LiveSceneDemo />
         </Demo>
       </div>
 

@@ -91,6 +91,7 @@ const columns: Column<Person>[] = [
 - `NavTabs` is the main navigation in pills, `LineTabs` are tabs inside the page, `Segmented` changes the view of a block.
 - The charts (`AreaChart`, `BarChart`, `StackedBarChart`, `SkylineChart`, `Donut`, `Gauge`, `Sparkline`, `HeatGrid`) are from the kit. Do not install another chart library for what they already do. `AreaChart` needs `max`.
 - A diagram of nodes joined by lines is `FlowDiagram`. Do not install React Flow or write SVG by hand for this. The 3D version is `FlowDiagram3D`, with the same data: use it only when someone asks for 3D or on a feature screen with space, because it loads three.js and the text is less sharp.
+- `LiveScene` puts on the page a live scene made for the app, in 3D or 2D. It takes care of the loading, the dark mode and the stop, and the scene itself is code of the app. To make the scene, use the `scene-component` skill, in the same `skills` folder of the package. Use it only when someone asks for a drawing of a feature, not in place of a chart.
 
 ## Recipe: live flow
 

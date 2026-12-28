@@ -68,6 +68,7 @@ src/
     flowDraw.ts       desenho do diagrama em canvas, com Konva; só carrega quando o diagrama aparece
     FlowDiagram3D.tsx o mesmo diagrama em 3D, com painel de detalhes
     flowDraw3d.ts     desenho em 3D, com three.js; só carrega quando o diagrama 3D aparece
+    LiveScene.tsx     põe na página uma cena ao vivo feita por você, em 3D ou 2D
     TimeZonePicker.tsx escolha de fuso completa: mapa, atalhos, busca e lugares com nome
     timezones.ts      contas do mapa de fusos: offsets, faixas, apelidos dos nomes IANA
     tzdata.ts         dados do mapa de fusos, gerados por scripts/build-timezones.mjs
@@ -80,6 +81,7 @@ src/
     App.tsx           topo, destaque, busca e troca de tela
     Flights.tsx, Bookings.tsx, Hotels.tsx, Revenue.tsx, KitPage.tsx
     Team.tsx, Tasks.tsx, Settings.tsx, Login.tsx
+    live/             as duas cenas ao vivo de exemplo, o galpão e a água, com dados inventados
     Logo.tsx          o logo do app de exemplo
     lang.ts           idioma do app de exemplo, inglês ou português
     data.ts           dados de exemplo dos painéis
@@ -298,6 +300,45 @@ O desenho usa three.js e WebGL. O three é carregado só quando um `FlowDiagram3
 
 Use o `FlowDiagram` para painéis que se leem de relance e em telas pequenas: o texto fica mais nítido e o custo é menor. O `FlowDiagram3D` serve melhor numa tela de destaque, com espaço.
 
+## Cena ao vivo
+
+Um gráfico mostra números. Uma cena ao vivo mostra uma função do sistema como um pequeno lugar que se mexe com os dados: a fila é uma pilha de cartas, o ritmo é a velocidade de uma esteira, o limite é uma linha num tanque. O `LiveScene` põe uma cena dessas na página:
+
+```tsx
+const load = () => import('./queue-scene').then((m) => m.mountScene)
+
+<LiveScene
+  height={560}
+  load={load}
+  state={state}
+  label="5 apps enviando, 28.560 de 75.000 e-mails hoje"
+  options={{ models, detail }}
+/>
+```
+
+A cena é sua. É uma função sem React dentro, em three.js, em canvas ou em SVG:
+
+```ts
+export function mountScene(canvas: HTMLCanvasElement, options: SceneBase & MyOptions): SceneHandle<MyState> {
+  // desenha no canvas e põe os textos em options.labels
+  return { update(state) {}, night(on) {}, stop() {} }
+}
+```
+
+O `LiveScene` cuida do resto:
+
+- Carrega a cena só quando o lugar dela chega perto da tela, com um skeleton enquanto carrega.
+- Chama `update` quando o `state` muda. Mantenha o mesmo objeto enquanto os dados forem os mesmos.
+- Chama `night` quando o modo escuro muda, e `stop` quando o componente sai da página.
+- Quando a cena não inicia, por exemplo sem WebGL, mostra um aviso, ou o seu `fallback`.
+- `mini` é a cena pequena para um card: a cena não escreve textos e um clique chama `onOpen`.
+- `label` diz o estado em uma frase, para o leitor de tela.
+- `notes` mostra algo sobre o canto de cima, à esquerda, e some enquanto um detalhe está aberto.
+
+O app de exemplo tem duas cenas com os mesmos dados, o e-mail de 8 apps que vai para um provedor: um galpão de correio com esteiras e carros, e água em tanques. As duas funcionam no modo claro e no escuro. O código está em `src/app/live` e as malhas em `public/models`. Ficam só neste repositório, não vão no pacote do npm.
+
+Para fazer uma cena para o seu app com uma IA, veja a skill `scene-component` em "Usar com uma IA".
+
 ## Dica que não sai da janela
 
 A dica dos gráficos do kit já fica dentro da janela. Para a dica de outra biblioteca, use o mesmo hook:
@@ -379,6 +420,8 @@ mkdir -p .claude/skills && cp -r node_modules/@gilmarp/ux-kit/skills/ux-kit .cla
 ```
 
 Depois é só pedir, por exemplo "refaz a tela de clientes com o ux-kit". Copie de novo quando atualizar o pacote. Em outro assistente, aponte ele para `node_modules/@gilmarp/ux-kit/skills/ux-kit/SKILL.md`.
+
+Há uma segunda skill, `skills/scene-component`, para fazer uma cena ao vivo: dos dados até a ideia, o desenho e o `LiveScene` no app. Ela também lê um projeto e sugere o que daria uma boa cena. Copie a pasta do mesmo jeito. Os objetos podem ser feitos em código, sem custo. As imagens e malhas do fal.ai são opcionais e pagas, pedem uma `FAL_KEY` sua no ambiente, e os scripts mostram o preço e não enviam nada sem `--go`.
 
 ## Lançar uma versão
 

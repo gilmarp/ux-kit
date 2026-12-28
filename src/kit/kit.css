@@ -1175,3 +1175,37 @@ button {
     transform: none;
   }
 }
+
+/* ---------- LiveScene ---------- */
+.bz-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  font-family: var(--bz-font);
+  color: var(--bz-ink);
+}
+.bz-scene__host,
+.bz-scene__labels,
+.bz-scene__wait {
+  position: absolute;
+  inset: 0;
+}
+.bz-scene__host {
+  overflow: hidden;
+}
+.bz-scene__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bz-scene__labels,
+.bz-scene__wait {
+  pointer-events: none;
+}
+.bz-scene__notes {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 3;
+  max-width: 60%;
+}
