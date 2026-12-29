@@ -1596,7 +1596,10 @@ code {
   height: 420px;
   border-radius: var(--bz-r-lg);
   border: 1px solid var(--bz-line-strong);
-  background: color-mix(in srgb, var(--bz-paper) 55%, transparent);
+  /* the same background of the page, that an app shows behind the shell */
+  background: radial-gradient(75% 105% at 0% 0%, var(--bz-glow) 0%, transparent 70%),
+    radial-gradient(68% 105% at 100% 0%, var(--bz-glow-warm) 0%, transparent 70%),
+    radial-gradient(58% 120% at 100% 100%, color-mix(in srgb, var(--bz-glow-warm) 55%, transparent) 0%, transparent 70%), var(--bz-bg);
   overflow: hidden;
 }
 .kit-shell__frame--phone {
