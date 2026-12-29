@@ -157,11 +157,13 @@ export function LiveScene<State, Options extends object = object>({ load, state,
   }, [label])
 
   const failed = status === 'failed'
+  // a scene far from the screen is not loading yet, and the page around it must not count as loading (ScrollHint waits for that)
+  const waiting = near && status === 'loading'
   if (failed && mini) return null
   return (
-    <div className={cx('bz-scene', mini && 'bz-scene--mini', className)} style={{ height }} aria-busy={status === 'loading' || undefined}>
+    <div className={cx('bz-scene', mini && 'bz-scene--mini', className)} style={{ height }} aria-busy={waiting || undefined}>
       <div ref={host} className="bz-scene__host" hidden={failed} />
-      {status === 'loading' && !mini && (
+      {waiting && !mini && (
         <div className="bz-scene__wait">
           <Skeleton height="100%" radius={22} />
         </div>

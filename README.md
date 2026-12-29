@@ -13,29 +13,113 @@ All the data is made up. There is no real API, flight or booking.
 
 ![Charts section of the kit page](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/kit-charts.png)
 
-## Some components
+## Components in pictures
+
+Each picture is cut from the example app, in the Oceano theme. Run the app and open `#/kit` to use all of them.
+
+### Buttons, cards and tabs
+
+<table>
+<tr><td valign="top"><b>Button</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/button.png" width="370" alt="Button"></td><td valign="top"><b>IconButton</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/icon-button.png" width="68" alt="IconButton"></td></tr>
+<tr><td valign="top"><b>Badge</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/badge.png" width="370" alt="Badge"></td><td valign="top"><b>Delta</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/delta.png" width="132" alt="Delta"></td></tr>
+<tr><td valign="top"><b>NavTabs</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/nav-tabs.png" width="365" alt="NavTabs"></td><td valign="top"><b>Segmented</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/segmented.png" width="269" alt="Segmented"></td></tr>
+<tr><td valign="top"><b>FlipCounter</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/flip-counter.png" width="341" alt="FlipCounter"></td><td valign="top"><b>Avatar</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/avatar.png" width="192" alt="Avatar"></td></tr>
+<tr><td valign="top"><b>ProgressBar</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/progress-bar.png" width="370" alt="ProgressBar"></td><td valign="top"><b>SegmentBar</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/segment-bar.png" width="370" alt="SegmentBar"></td></tr>
+<tr><td valign="top"><b>Ring</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/ring.png" width="112" alt="Ring"></td><td valign="top"><b>Stars</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/stars.png" width="112" alt="Stars"></td></tr>
+<tr><td valign="top"><b>Legend</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/legend.png" width="188" alt="Legend"></td><td valign="top"><b>Field</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/field.png" width="370" alt="Field"></td></tr>
+<tr><td colspan="2"><b>SearchBar</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/search-bar.png" width="780" alt="SearchBar"></td></tr>
+<tr><td colspan="2"><b>Card</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/card.png" width="780" alt="Card"></td></tr>
+</table>
+
+### Forms
+
+<table>
+<tr><td valign="top"><b>FormField</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/form-field.png" width="370" alt="FormField"></td><td valign="top"><b>Input</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/input.png" width="370" alt="Input"></td></tr>
+<tr><td valign="top"><b>Textarea</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/textarea.png" width="370" alt="Textarea"></td><td valign="top"><b>Select</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/select.png" width="370" alt="Select"></td></tr>
+<tr><td valign="top"><b>Checkbox</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/checkbox.png" width="370" alt="Checkbox"></td><td valign="top"><b>RadioGroup</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/radio-group.png" width="370" alt="RadioGroup"></td></tr>
+<tr><td valign="top"><b>Switch</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/switch.png" width="370" alt="Switch"></td><td valign="top"><b>Slider</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/slider.png" width="370" alt="Slider"></td></tr>
+<tr><td valign="top"><b>NumberField</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/number-field.png" width="150" alt="NumberField"></td><td valign="top"><b>Chip</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/chip.png" width="304" alt="Chip"></td></tr>
+<tr><td valign="top"><b>FileDrop</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/file-drop.png" width="370" alt="FileDrop"></td><td valign="top"><b>Calendar</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/calendar.png" width="294" alt="Calendar"></td></tr>
+<tr><td valign="top"><b>DatePicker</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/date-picker.png" width="370" alt="DatePicker"></td><td valign="top"><b>DateRangePicker</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/date-range-picker.png" width="370" alt="DateRangePicker"></td></tr>
+<tr><td valign="top"><b>TimePicker</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/time-picker.png" width="370" alt="TimePicker"></td><td valign="top"><b>Combobox</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/combobox.png" width="370" alt="Combobox"></td></tr>
+<tr><td valign="top"><b>MultiCombobox</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/multi-combobox.png" width="370" alt="MultiCombobox"></td><td valign="top"><b>useForm</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/use-form.png" width="370" alt="useForm"></td></tr>
+</table>
+
+### Windows, menus and notices
+
+<table>
+<tr><td valign="top"><b>Modal</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/modal.png" width="370" alt="Modal"></td><td valign="top"><b>Drawer</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/drawer.png" width="370" alt="Drawer"></td></tr>
+<tr><td valign="top"><b>Menu</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/menu.png" width="234" alt="Menu"></td><td valign="top"><b>Popover</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/popover.png" width="332" alt="Popover"></td></tr>
+<tr><td valign="top"><b>Tooltip</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/tooltip.png" width="196" alt="Tooltip"></td><td valign="top"><b>useToast</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/toast.png" width="370" alt="useToast"></td></tr>
+<tr><td valign="top"><b>useConfirm</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/confirm.png" width="370" alt="useConfirm"></td><td valign="top"><b>CommandPalette</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/command-palette.png" width="370" alt="CommandPalette"></td></tr>
+<tr><td valign="top"><b>Alert</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/alert.png" width="370" alt="Alert"></td><td valign="top"><b>EmptyState</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/empty-state.png" width="370" alt="EmptyState"></td></tr>
+<tr><td valign="top"><b>Spinner</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/spinner.png" width="98" alt="Spinner"></td><td valign="top"><b>Skeleton</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/skeleton.png" width="370" alt="Skeleton"></td></tr>
+</table>
+
+### Page structure
+
+<table>
+<tr><td valign="top"><b>Sidebar</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/sidebar.png" width="288" alt="Sidebar"></td><td valign="top"><b>LineTabs</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/line-tabs.png" width="370" alt="LineTabs"></td></tr>
+<tr><td valign="top"><b>Pagination</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/pagination.png" width="342" alt="Pagination"></td><td valign="top"><b>Steps</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/steps.png" width="370" alt="Steps"></td></tr>
+<tr><td valign="top"><b>Breadcrumbs</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/breadcrumbs.png" width="289" alt="Breadcrumbs"></td><td valign="top"><b>ScrollHint</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/scroll-hint.png" width="96" alt="ScrollHint"></td></tr>
+<tr><td valign="top"><b>StickyBarExtra</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/sticky-bar-extra.png" width="132" alt="StickyBarExtra"></td><td valign="top"><b>Divider</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/divider.png" width="370" alt="Divider"></td></tr>
+<tr><td colspan="2"><b>PageHeader</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/page-header.png" width="780" alt="PageHeader"></td></tr>
+<tr><td colspan="2"><b>AppShell</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/app-shell.png" width="780" alt="AppShell"></td></tr>
+<tr><td colspan="2"><b>StickyBar</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/sticky-bar.png" width="780" alt="StickyBar"></td></tr>
+<tr><td colspan="2"><b>Accordion</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/accordion.png" width="780" alt="Accordion"></td></tr>
+</table>
+
+### Screen help
+
+<table>
+<tr><td valign="top"><b>HelpDrawer</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/help-drawer.png" width="370" alt="HelpDrawer"></td><td valign="top"><b>HelpTerms</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/help-terms.png" width="370" alt="HelpTerms"></td></tr>
+<tr><td valign="top"><b>HelpTopics</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/help-topics.png" width="370" alt="HelpTopics"></td><td valign="top"><b>HelpExample</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/help-example.png" width="370" alt="HelpExample"></td></tr>
+</table>
+
+### Data
+
+<table>
+<tr><td valign="top"><b>StatCard</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/stat-card.png" width="370" alt="StatCard"></td><td valign="top"><b>List</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/list.png" width="370" alt="List"></td></tr>
+<tr><td valign="top"><b>Timeline</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/timeline.png" width="370" alt="Timeline"></td><td valign="top"><b>AvatarGroup</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/avatar-group.png" width="156" alt="AvatarGroup"></td></tr>
+<tr><td valign="top"><b>Kbd</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/kbd.png" width="59" alt="Kbd"></td><td></td></tr>
+<tr><td colspan="2"><b>Table</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/table.png" width="780" alt="Table"></td></tr>
+</table>
+
+### Charts
+
+<table>
+<tr><td valign="top"><b>BarChart</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/bar-chart.png" width="370" alt="BarChart"></td><td valign="top"><b>StackedBarChart</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/stacked-bar-chart.png" width="370" alt="StackedBarChart"></td></tr>
+<tr><td valign="top"><b>Donut</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/donut.png" width="320" alt="Donut"></td><td valign="top"><b>Gauge</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/gauge.png" width="308" alt="Gauge"></td></tr>
+<tr><td valign="top"><b>Sparkline</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/sparkline.png" width="324" alt="Sparkline"></td><td valign="top"><b>SeatMap</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/seat-map.png" width="370" alt="SeatMap"></td></tr>
+<tr><td valign="top"><b>Barcode</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/barcode.png" width="370" alt="Barcode"></td><td></td></tr>
+<tr><td colspan="2"><b>AreaChart</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/area-chart.png" width="780" alt="AreaChart"></td></tr>
+<tr><td colspan="2"><b>SkylineChart</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/skyline-chart.png" width="780" alt="SkylineChart"></td></tr>
+<tr><td colspan="2"><b>RouteBars</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/route-bars.png" width="780" alt="RouteBars"></td></tr>
+<tr><td colspan="2"><b>HeatGrid</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/heat-grid.png" width="780" alt="HeatGrid"></td></tr>
+</table>
+
+### Globe, maps and diagrams
+
+<table>
+<tr><td valign="top"><b>Globe</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/globe.png" width="370" alt="Globe"></td><td valign="top"><b>Globe, horizon</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/globe-horizon.png" width="370" alt="Globe, horizon"></td></tr>
+<tr><td valign="top"><b>TimeZoneMap</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/time-zone-map.png" width="370" alt="TimeZoneMap"></td><td valign="top"><b>TimeZonePicker</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/time-zone-picker.png" width="370" alt="TimeZonePicker"></td></tr>
+<tr><td colspan="2"><b>FlowDiagram</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/flow-diagram.png" width="780" alt="FlowDiagram"></td></tr>
+<tr><td colspan="2"><b>FlowDiagram3D</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/flow-diagram-3d.png" width="780" alt="FlowDiagram3D"></td></tr>
+</table>
+
+### Themes
+
+<table>
+<tr><td valign="top"><b>ModeSwitch</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/mode-switch.png" width="206" alt="ModeSwitch"></td><td valign="top"><b>ThemePicker</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/theme-picker.png" width="370" alt="ThemePicker"></td></tr>
+</table>
+
+### Live scenes
 
 Live scenes that move with the data, with `LiveScene`. The first is a mail sorting hall with belts and cars, the second is water in tanks:
 
 ![Mail sorting hall in 3D, with belts, letters and cars](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/scene-hall-light.jpg)
 
 ![Water in tanks and pipes in 3D, in dark mode](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/scene-water-dark.jpg)
-
-The live flow between systems, in 2D with `FlowDiagram` and in 3D with `FlowDiagram3D`:
-
-![FlowDiagram with five sources, a queue and an email service](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/kit-flow.png)
-
-![The same diagram in FlowDiagram3D](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/kit-flow-3d.png)
-
-Forms:
-
-![Checkbox, radio, switch, slider, file drop, form and combobox](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/kit-forms.png)
-
-Data:
-
-![Stat cards, list, timeline and calendar](https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/kit-data.png)
-
-Run the example app and open `#/kit` to see all of them.
 
 ## Run
 
@@ -44,6 +128,8 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build    # checks the types and builds dist/
 ```
+
+<img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/help-drawer.png" width="560" alt="HelpDrawer">
 
 ## Screens of the example app
 
@@ -138,6 +224,10 @@ setTheme('vinho')    // oceano (the default), brisa, ardosia, petroleo, vinho, g
 setMode('auto')      // light (the default), dark, auto
 ```
 
+<img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/theme-picker.png" width="560" alt="ThemePicker">
+
+<img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/mode-switch.png" width="206" alt="ModeSwitch">
+
 There are six color themes and a light, dark or auto mode, and they apply to all the components. Oceano is blue, Brisa is sage green on a neutral background with terracotta, Ardósia is blue gray, Petróleo is petrol blue, Vinho is burgundy and Grafite is gray. The theme and the mode are saved in the browser and apply to the whole page (`data-bz-theme` and `data-bz-mode` on the `<html>`). In auto, the mode follows the system. `useTheme()` and `useMode()` return the value and the function to change it. `ThemePicker` and `ModeSwitch` are the ready controls for a settings screen.
 
 A part of the page can have another theme with the attribute `data-bz-theme="vinho"` on the element. The palettes are in `src/kit/tokens.css`.
@@ -155,6 +245,10 @@ const [open, setOpen] = useState(false)
 useHotkey('mod+k', () => setOpen(true))
 <CommandPalette open={open} onClose={() => setOpen(false)} commands={[{ id: 'flights', label: 'Flights', group: 'Screens', onSelect: goToFlights }]} />
 ```
+
+<img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/confirm.png" width="428" alt="useConfirm">
+
+<img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/command-palette.png" width="560" alt="CommandPalette">
 
 The charts `AreaChart`, `BarChart` and `SkylineChart` show a tip with the value on mouse over. In `AreaChart` only the series that have a `name` go in the tip.
 
@@ -177,6 +271,8 @@ const form = useForm({
 </form>
 ```
 
+<img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/use-form.png" width="560" alt="useForm">
+
 `field` is for `Input` and `Textarea`; `bind` is for the components with `value` and `onChange` (`Select`, `Combobox`, `DatePicker`). The error of a field shows only after the person leaves it or tries to submit. A rule is a function that gets the value and returns the error message, so you can write your own.
 
 In `Table`, the prop `expand={(row) => ...}` puts an arrow in each row that opens the details under it.
@@ -188,6 +284,8 @@ In `Table`, the prop `expand={(row) => ...}` puts an arrow in each row that open
   <AccountsTable />
 </Card>
 ```
+
+<img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/card.png" width="780" alt="Card">
 
 With `collapsible`, the whole header becomes the button to open and close. Closed, the card shows the title and the `summary`; open, it shows the `subtitle` and the content. The content is mounted only the first time it opens and then stays mounted, so filters inside are not lost when it closes. Use `defaultOpen` to start open, or `open` with `onOpenChange` to control it from outside. The `action` stays on the right, outside the button.
 
@@ -217,6 +315,8 @@ The text of the button tip comes from the kit language (`helpScreen`) or from th
 <Globe view="horizon" fade points={points} routes={routes} center={{ lat: 16, lon: -94 }} land={LAND_POINTS} />
 ```
 
+<img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/globe-horizon.png" width="560" alt="Globe">
+
 With `view="horizon"` the planet is bigger than the area and only the top cap shows, with the curve of the horizon. It works on light and dark background, and the colors follow the theme. The point with `kind: 'hub'` is bigger and in amber; `label` and `labelSide` control the text of each point. The routes are dotted, with a light that runs from `from` to `to`. The points need to be north of the `center` to show (about 20 to 40 degrees, depending on the shape of the area). `land` gets the land points of the app in latitude, longitude pairs; without it the kit uses a simple outline. `fade` fades the sides and the base. In this view you can not drag, and `anchor` and the `status` of the routes do not apply.
 
 ## Time zone map
@@ -224,6 +324,8 @@ With `view="horizon"` the planet is bigger than the area and only the top cap sh
 ```tsx
 <TimeZoneMap value={zone} onChange={setZone} markers={clients} onMarkerClick={(m) => setZone(m.zone)} />
 ```
+
+<img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/time-zone-map.png" width="560" alt="TimeZoneMap">
 
 A flat map of the world, dotted like the `Globe`, to pick the time zone. Each dot knows the IANA zone of the place (`America/Toronto`), and the band of a dot is the offset that this zone has now, calculated with `Intl`. So the bands follow daylight saving time: in July Toronto is in the −4 band, in December in the −5. At sea the nautical zones `Etc/GMT±N` apply. The half hour and 45 minute bands (India, Nepal, Chatham) also show and can be picked.
 
@@ -255,6 +357,8 @@ Sources: the zone borders are from [timezone-boundary-builder](https://github.co
 />
 ```
 
+<img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/time-zone-picker.png" width="560" alt="TimeZonePicker">
+
 This is the full time zone picker: the `TimeZoneMap`, the OpenStreetMap credit line, the shortcuts "This computer" and "UTC" with the time of each one, and a search by city or zone name. The value is always the IANA zone.
 
 `places` are the places that the person knows by name: offices, clients, servers. They show as pins on the map and in the search, and up to four become shortcut buttons. Who picks "Manaus office" does not need to know its time zone: `onChange` gets `America/Manaus`, and the picked place comes in the second argument. The places have the same shape as the `markers` of the map.
@@ -282,6 +386,8 @@ This is the full time zone picker: the `TimeZoneMap`, the OpenStreetMap credit l
 />
 ```
 
+<img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/flow-diagram.png" width="780" alt="FlowDiagram">
+
 It shows where something comes from and where it goes, now: orders, messages, emails, data between systems. The nodes stay in columns by the number in `column`, and the kit calculates the place of each one and the curves.
 
 - Node types, in `kind`: `card` (the default, a box with title, text, value and caption), `hub` (a circle, for what controls or splits the flow), `meter` (a box with a usage ring and a mark at `markAt`), `queue` (a box with blocks that fill up) and `dot` (a dot with a label).
@@ -306,6 +412,8 @@ The drawing is in canvas, with [Konva](https://konvajs.org). It comes with the i
   renderDetail={(node) => <SourceDetails id={node.id} />}
 />
 ```
+
+<img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/flow-diagram-3d.png" width="780" alt="FlowDiagram3D">
 
 It is the same diagram as `FlowDiagram`, with the same `nodes` and `links`, seen from above and with depth: the nodes are blocks with shadow, the links are pipes with moving beads, the ring of the `meter` stands up and the full blocks of the `queue` rise. You can swap one for the other with no change in the data.
 
@@ -393,6 +501,8 @@ const { ref, past } = useScrolledPast()
 </StickyBar>
 ```
 
+<img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/sticky-bar.png" width="780" alt="StickyBar">
+
 A part of the page can put a piece in the bar, right after the `lead`, with `<StickyBarExtra>...</StickyBarExtra>`. It is good to show the item that is open inside a tab.
 
 For long lists, `<Table stickyHeader />` sticks the table header at the top of the window. When the `StickyBar` is visible, the header stays right under it by itself; `stickyTop` adds an extra distance in px. On screens under 900px the table scrolls sideways again and the header scrolls with it.
@@ -413,6 +523,8 @@ const charts = useRef<HTMLElement>(null)
 <section ref={charts}>...</section>
 <ScrollHint target={charts} label="Charts below" icon={<ChartLine size={22} />} />
 ```
+
+<img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/scroll-hint.png" width="96" alt="ScrollHint">
 
 `side="left"` puts the balloon at the left corner. When what scrolls is not the window, pass the ref of that element in `container`. The `label` is not shown as text, it is the tip and the screen reader text.
 

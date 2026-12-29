@@ -54,6 +54,7 @@ describe('LiveScene', () => {
     render(<LiveScene load={loading} state={{ n: 1 }} label="One" options={options} />)
     await act(async () => {})
     expect(loading).not.toHaveBeenCalled()
+    expect(document.querySelector('.bz-skel, [aria-busy="true"]')).toBeNull()
     await act(async () => arrive.forEach((go) => go()))
     await waitFor(() => expect(mount).toHaveBeenCalledTimes(1))
   })
