@@ -1,8 +1,25 @@
 /* Layout of the example app Rota. The components come from the kit, here is only the layout of the screens. */
-.app {
-  max-width: 1480px;
-  margin: 0 auto;
-  padding: 22px 34px 40px;
+:root {
+  --bz-shell-gutter: 34px;
+}
+/* the screens have their own space at the top */
+.bz-shell--page > .bz-shell__main > .bz-shell__bar > .bz-shell__top {
+  padding-top: 22px;
+  padding-bottom: 0;
+}
+.bz-shell--page > .bz-shell__main > .bz-shell__body {
+  padding-top: 0;
+}
+/* the account button is wide, so the menu goes to the second line earlier than in the kit */
+@container (max-width: 1272px) {
+  .bz-shell--page > .bz-shell__main > .bz-shell__bar > .bz-shell__top {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .bz-shell--page > .bz-shell__main > .bz-shell__bar .bz-shell__tabs {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
 }
 small {
   font-size: 12px;
@@ -19,12 +36,6 @@ code {
 }
 
 /* ---------- top bar ---------- */
-.app-top {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 16px;
-}
 .app-brand {
   display: inline-flex;
   align-items: center;
@@ -1424,18 +1435,6 @@ code {
     display: none;
   }
 }
-@media (max-width: 1340px) {
-  .app-top {
-    grid-template-columns: 1fr auto;
-  }
-  .app-top .bz-tabs {
-    grid-row: 2;
-    grid-column: 1 / -1;
-    justify-self: center;
-    max-width: 100%;
-    overflow-x: auto;
-  }
-}
 @media (max-width: 1180px) {
   .stats,
   .settings__two {
@@ -1493,14 +1492,6 @@ code {
 
 /* ---------- smaller screens ---------- */
 @media (max-width: 1180px) {
-  .app-top {
-    grid-template-columns: 1fr auto;
-  }
-  .app-top .bz-tabs {
-    grid-row: 2;
-    grid-column: 1 / -1;
-    justify-self: center;
-  }
   .app-hero {
     flex-direction: column;
     align-items: flex-start;
@@ -1532,8 +1523,11 @@ code {
   }
 }
 @media (max-width: 720px) {
-  .app {
-    padding: 16px;
+  :root {
+    --bz-shell-gutter: 16px;
+  }
+  .bz-shell--page > .bz-shell__main > .bz-shell__bar > .bz-shell__top {
+    padding-top: 16px;
   }
   .app-clock,
   .app-user__text {
@@ -1591,7 +1585,13 @@ code {
   width: 100%;
   justify-items: start;
 }
+.kit-shell__opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
 .kit-shell__frame {
+  --bz-shell-gutter: 18px;
   width: 100%;
   height: 420px;
   border-radius: var(--bz-r-lg);
@@ -1630,20 +1630,12 @@ code {
 
 /* ---------- phone: top bar and network card ---------- */
 @media (max-width: 720px) {
-  .app-top {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 12px;
-  }
   .app-left {
     gap: 10px;
     min-width: 0;
   }
   .app-user {
     gap: 8px;
-  }
-  .app-top .bz-tabs {
-    justify-self: stretch;
-    scrollbar-width: none;
   }
   /* the network panels leave the globe and go one under the other */
   .net {

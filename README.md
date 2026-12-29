@@ -65,6 +65,7 @@ Each picture is cut from the example app, in the Oceano theme. Run the app and o
 <tr><td valign="top"><b>StickyBarExtra</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/sticky-bar-extra.png" width="132" alt="StickyBarExtra"></td><td valign="top"><b>Divider</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/divider.png" width="370" alt="Divider"></td></tr>
 <tr><td colspan="2"><b>PageHeader</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/page-header.png" width="780" alt="PageHeader"></td></tr>
 <tr><td colspan="2"><b>AppShell</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/app-shell.png" width="780" alt="AppShell"></td></tr>
+<tr><td colspan="2"><b>AppShell, side menu</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/app-shell-side.png" width="780" alt="AppShell, side menu"></td></tr>
 <tr><td colspan="2"><b>StickyBar</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/sticky-bar.png" width="780" alt="StickyBar"></td></tr>
 <tr><td colspan="2"><b>Accordion</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/accordion.png" width="780" alt="Accordion"></td></tr>
 </table>
@@ -162,7 +163,7 @@ src/
     pickers.tsx       Combobox, MultiCombobox, DateRangePicker, TimePicker
     overlays.tsx      Modal, Drawer, Menu, Popover, Tooltip, ToastProvider and useToast,
                       ConfirmProvider and useConfirm, CommandPalette, useHotkey
-    shell.tsx         AppShell, the app frame with side menu and top bar
+    shell.tsx         AppShell, the app frame with the menu at the top or at the side
     navigation.tsx    Sidebar, Breadcrumbs, PageHeader, LineTabs, Pagination, Accordion, Steps,
                       StickyBar, StickyBarExtra, useScrolledPast and ScrollHint
     display.tsx       Table, StatCard, List, Timeline, Alert, Spinner, Skeleton,
@@ -214,6 +215,28 @@ setLocale('es', { close: 'Cerrar', search: 'Buscar', noResults: 'Sin resultados'
 For a language that is not built in, pass the texts in the second argument. What is missing stays in English. The full list is in `src/kit/i18n.ts`. The choice is not saved, so call `setLocale` when the app opens.
 
 Up to version 0.6.2 the default was Portuguese. An app in Portuguese that updates the kit needs to call `setLocale('pt-BR')`.
+
+## App frame
+
+`AppShell` is the frame of the app: brand, menu, actions and content. The menu is a row of buttons at the top, like in the example app. For an app with many screens, use `nav="side"`, a side menu that collapses. On a narrow screen both change to a bar at the bottom, with the first four items and a "More" button.
+
+```tsx
+<AppShell
+  brand={<b>My app</b>}
+  groups={[{ items: [{ id: 'home', label: 'Home', icon: <Home size={16} /> }, { id: 'team', label: 'Team', icon: <Users size={16} /> }] }]}
+  value={screen}
+  onChange={setScreen}
+  topbar={<Avatar name="Lia Monteiro" size={34} />}
+>
+  ...
+</AppShell>
+
+<AppShell nav="side" ... />
+```
+
+The shell takes the height of the parent element, and only the content scrolls. With `scroll="page"` the whole page scrolls, together with the bar at the top. The content width and the side space change with `--bz-shell-max` and `--bz-shell-gutter`.
+
+Until version 0.8 the side menu was the only one. If your app already uses `AppShell` and you want to keep it, add `nav="side"`.
 
 ## Themes and dark mode
 

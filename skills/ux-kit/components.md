@@ -6,7 +6,7 @@ Everything comes from `import { ... } from '@gilmarp/ux-kit'`. The file in paren
 
 | I need | Use |
 | --- | --- |
-| App frame with a side menu that collapses and a top bar | `AppShell` |
+| App frame with the menu as buttons at the top (default), or as a side menu that collapses (`nav="side"`) | `AppShell` |
 | Only the side menu | `Sidebar` |
 | Page title with breadcrumbs and buttons | `PageHeader` |
 | Breadcrumbs | `Breadcrumbs` (pass `onNavigate` for the app router) |

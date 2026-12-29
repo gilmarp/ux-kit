@@ -79,7 +79,8 @@
   font-size: 11.5px;
   font-weight: 800;
 }
-.bz-side__item[aria-current='page'] .bz-side__badge {
+.bz-side__item[aria-current='page'] .bz-side__badge,
+.bz-tab[aria-current='page'] .bz-side__badge {
   background: rgba(255, 255, 255, 0.22);
   color: #fff;
 }
@@ -1062,6 +1063,77 @@ button.bz-list__main:hover b {
 .bz-shell__sheet {
   display: none;
 }
+.bz-shell__dock {
+  flex: none;
+}
+
+/* the menu at the top: brand, buttons in the middle, actions */
+.bz-shell__bar {
+  flex: none;
+  container-type: inline-size;
+}
+.bz-shell--top > .bz-shell__main > .bz-shell__bar > .bz-shell__top {
+  display: grid;
+  /* the middle one shrinks first, and then it scrolls */
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+  gap: 12px 16px;
+  box-sizing: border-box;
+  /* change these two to the content width and the side space of your page */
+  max-width: var(--bz-shell-max, 1480px);
+  margin: 0 auto;
+  padding: 16px var(--bz-shell-gutter, 24px);
+  border-bottom: 0;
+}
+.bz-shell--top > .bz-shell__main > .bz-shell__bar .bz-shell__brand {
+  padding: 0;
+  overflow: visible;
+}
+.bz-shell__tabs {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.bz-shell__tabs .bz-tab {
+  flex: none;
+  white-space: nowrap;
+}
+.bz-shell__set {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+.bz-shell__set + .bz-shell__set {
+  margin-left: 4px;
+  padding-left: 8px;
+  border-left: 1px solid var(--bz-line-strong);
+}
+.bz-shell--top > .bz-shell__main > .bz-shell__body {
+  padding: 8px max(var(--bz-shell-gutter, 24px), calc((100% - var(--bz-shell-max, 1480px)) / 2 + var(--bz-shell-gutter, 24px))) 40px;
+}
+/* the page scrolls, not the content area. The bars measure their own width, so what is fixed or sticky in the content still follows the window */
+.bz-shell--page {
+  container-type: normal;
+  display: block;
+  height: auto;
+  overflow: visible;
+}
+.bz-shell--page > .bz-shell__main {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.bz-shell--page > .bz-shell__main > .bz-shell__body {
+  min-width: 0;
+  overflow: visible;
+}
+.bz-shell--page > .bz-shell__main > .bz-shell__dock {
+  container-type: inline-size;
+  position: sticky;
+  bottom: 0;
+  z-index: var(--bz-z-sticky);
+  background: color-mix(in srgb, var(--bz-paper-2) 92%, transparent);
+  backdrop-filter: blur(16px);
+}
 .bz-shell__tab {
   flex: 1;
   display: grid;
@@ -1090,8 +1162,19 @@ button.bz-list__main:hover b {
   color: var(--bz-primary-text);
   font-weight: 800;
 }
+@container (max-width: 1000px) {
+  .bz-shell--top > .bz-shell__main > .bz-shell__bar > .bz-shell__top {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .bz-shell__tabs {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+}
 @container (max-width: 720px) {
   .bz-shell__side,
+  .bz-shell__tabs,
   .bz-shell__toggle {
     display: none;
   }
@@ -1110,30 +1193,38 @@ button.bz-list__main:hover b {
     background: var(--bz-surface);
   }
   .bz-shell__sheet {
-    position: absolute;
-    inset: 0;
-    z-index: 5;
     display: flex;
-    align-items: flex-end;
-    background: var(--bz-scrim);
-    animation: bz-fade 0.2s ease-out;
   }
-  .bz-shell__sheet > div {
-    position: relative;
-    display: grid;
-    gap: 4px;
-    width: 100%;
-    max-height: 80%;
-    overflow-y: auto;
-    padding: 18px 14px 14px;
-    border-radius: var(--bz-r-xl) var(--bz-r-xl) 0 0;
-    background: var(--bz-paper-2);
-  }
-  .bz-shell__sheet .bz-win__x {
-    position: absolute;
-    top: 10px;
-    right: 12px;
-  }
+}
+.bz-shell__sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  align-items: flex-end;
+  background: var(--bz-scrim);
+  animation: bz-fade 0.2s ease-out;
+}
+.bz-shell--page > .bz-shell__sheet {
+  position: fixed;
+  z-index: var(--bz-z-overlay);
+  display: flex;
+}
+.bz-shell__sheet > div {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  max-height: 80%;
+  overflow-y: auto;
+  padding: 18px 14px 14px;
+  border-radius: var(--bz-r-xl) var(--bz-r-xl) 0 0;
+  background: var(--bz-paper-2);
+}
+.bz-shell__sheet .bz-win__x {
+  position: absolute;
+  top: 10px;
+  right: 12px;
 }
 @media (prefers-reduced-motion: reduce) {
   .bz-shell__side {

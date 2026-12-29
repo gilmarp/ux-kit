@@ -74,7 +74,7 @@ const columns: Column<Person>[] = [
 </AppShell>
 ```
 
-`AppShell` takes the height of the parent element, so the parent needs a height (for example `height: 100vh`).
+`AppShell` takes the height of the parent element, so the parent needs a height (for example `height: 100vh`). With `scroll="page"` the whole page scrolls and the parent needs no height. The menu is at the top by default. Use `nav="side"` for an app with many screens or many groups.
 
 ## Rules of use
 

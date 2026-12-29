@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Armchair, Bell, CalendarDays, ChevronDown, Hotel, KanbanSquare, Languages, LayoutGrid, LogOut, Moon, Palette, Plane, PlaneLanding, PlaneTakeoff, Search, Settings as Gear, Ticket, Sun, TrendingUp, Users } from 'lucide-react'
 import {
+  AppShell,
   Avatar,
   Button,
   CommandPalette,
@@ -9,7 +10,6 @@ import {
   FlipCounter,
   IconButton,
   Menu,
-  NavTabs,
   Popover,
   SearchBar,
   SwapButton,
@@ -42,13 +42,13 @@ type Route = PageId | 'team' | 'tasks' | 'settings' | 'login' | 'kit'
 const PAGES: Route[] = ['flights', 'bookings', 'hotels', 'revenue', 'team', 'tasks', 'settings', 'login', 'kit']
 const isPanel = (r: Route): r is PageId => r in HERO
 
-const TABS = [
-  { id: 'flights' as const, label: tr('Flights', 'Voos'), icon: <Plane size={16} /> },
-  { id: 'bookings' as const, label: tr('Bookings', 'Reservas'), icon: <Ticket size={16} /> },
-  { id: 'hotels' as const, label: tr('Hotels', 'Hotéis'), icon: <Hotel size={16} /> },
-  { id: 'revenue' as const, label: tr('Revenue', 'Receita'), icon: <TrendingUp size={16} /> },
-  { id: 'team' as const, label: tr('Team', 'Equipe'), icon: <Users size={16} /> },
-  { id: 'tasks' as const, label: tr('Tasks', 'Tarefas'), icon: <KanbanSquare size={16} /> },
+const TABS: { id: Route; label: string; icon: ReactNode }[] = [
+  { id: 'flights', label: tr('Flights', 'Voos'), icon: <Plane size={16} /> },
+  { id: 'bookings', label: tr('Bookings', 'Reservas'), icon: <Ticket size={16} /> },
+  { id: 'hotels', label: tr('Hotels', 'Hotéis'), icon: <Hotel size={16} /> },
+  { id: 'revenue', label: tr('Revenue', 'Receita'), icon: <TrendingUp size={16} /> },
+  { id: 'team', label: tr('Team', 'Equipe'), icon: <Users size={16} /> },
+  { id: 'tasks', label: tr('Tasks', 'Tarefas'), icon: <KanbanSquare size={16} /> },
 ]
 
 function readHash(): Route {
@@ -116,9 +116,9 @@ function Shell() {
   if (route === 'login') return <Login />
 
   return (
-    <div className="app">
-      <CommandPalette open={palette} onClose={() => setPalette(false)} commands={commands} />
-      <header className="app-top">
+    <AppShell
+      scroll="page"
+      brand={
         <div className="app-left">
           <a className="app-brand" href="#/flights">
             <Logo />
@@ -128,7 +128,11 @@ function Shell() {
             UX Kit
           </Button>
         </div>
-        <NavTabs items={TABS} value={route as (typeof TABS)[number]['id']} onChange={go} />
+      }
+      groups={[{ items: TABS }]}
+      value={route}
+      onChange={go}
+      topbar={
         <div className="app-user">
           <Clock />
           <Tooltip label={tr('Search, Ctrl K', 'Buscar, Ctrl K')} placement="bottom">
@@ -191,8 +195,9 @@ function Shell() {
             ]}
           />
         </div>
-      </header>
-
+      }
+    >
+      <CommandPalette open={palette} onClose={() => setPalette(false)} commands={commands} />
       {hero ? (
         <>
           <section className="app-hero" key={route}>
@@ -221,22 +226,22 @@ function Shell() {
             <Field icon={<Armchair size={19} />} label={tr('Cabin', 'Cabine')} value={tr('All cabins', 'Todas as cabines')} />
           </SearchBar>
 
-          <main className="app-main" key={`m-${route}`}>
+          <div className="app-main" key={`m-${route}`}>
             {route === 'flights' && <Flights />}
             {route === 'bookings' && <Bookings />}
             {route === 'hotels' && <Hotels />}
             {route === 'revenue' && <Revenue />}
-          </main>
+          </div>
         </>
       ) : route === 'kit' ? (
         <KitPage />
       ) : (
-        <main className="app-main app-main--page" key={route}>
+        <div className="app-main app-main--page" key={route}>
           {route === 'team' && <Team />}
           {route === 'tasks' && <Tasks />}
           {route === 'settings' && <Settings />}
-        </main>
+        </div>
       )}
-    </div>
+    </AppShell>
   )
 }

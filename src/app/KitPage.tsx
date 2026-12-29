@@ -444,9 +444,10 @@ export function KitPage() {
   const [cmd, setCmd] = useState(false)
   const [shell, setShell] = useState<'home' | 'flights' | 'bookings' | 'team' | 'inbox' | 'settings'>('home')
   const [phone, setPhone] = useState<'pc' | 'phone'>('pc')
+  const [shellNav, setShellNav] = useState<'top' | 'side'>('top')
 
   return (
-    <main className="kit">
+    <div className="kit">
       <section className="app-hero">
         <div>
           <p className="app-hero__date">{tr('Brisa UX Kit, version', 'Brisa UX Kit, versão')} {version}</p>
@@ -958,18 +959,29 @@ export function KitPage() {
             </Button>
           </div>
         </Demo>
-        <Demo name="AppShell" code="<AppShell brand groups value onChange topbar />" wide>
+        <Demo name="AppShell" code="<AppShell nav brand groups value onChange topbar />" wide>
           <div className="kit-shell">
-            <Segmented
-              items={[
-                { id: 'pc', label: tr('Wide screen', 'Tela larga') },
-                { id: 'phone', label: tr('Phone', 'Celular') },
-              ]}
-              value={phone}
-              onChange={setPhone}
-            />
+            <div className="kit-shell__opts">
+              <Segmented
+                items={[
+                  { id: 'top', label: tr('Menu at the top', 'Menu em cima') },
+                  { id: 'side', label: tr('Side menu', 'Menu lateral') },
+                ]}
+                value={shellNav}
+                onChange={setShellNav}
+              />
+              <Segmented
+                items={[
+                  { id: 'pc', label: tr('Wide screen', 'Tela larga') },
+                  { id: 'phone', label: tr('Phone', 'Celular') },
+                ]}
+                value={phone}
+                onChange={setPhone}
+              />
+            </div>
             <div className={phone === 'phone' ? 'kit-shell__frame kit-shell__frame--phone' : 'kit-shell__frame'}>
               <AppShell
+                nav={shellNav}
                 brand={
                   <>
                     <span className="kit-shell__logo">
@@ -1231,6 +1243,6 @@ export function KitPage() {
         </Demo>
         </div>
       </div>
-    </main>
+    </div>
   )
 }

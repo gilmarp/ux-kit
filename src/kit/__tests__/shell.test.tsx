@@ -70,11 +70,47 @@ describe('AppShell', () => {
     },
   ]
 
-  it('marks the current screen, changes the screen and collapses the menu', async () => {
+  it('puts the menu at the top by default, with no side menu', async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
     const { container } = render(
-      <AppShell groups={groups} value="flights" onChange={onChange}>
+      <AppShell brand={<b>Rota</b>} groups={groups} value="flights" onChange={onChange} topbar={<i>me</i>} defaultCollapsed>
+        content
+      </AppShell>,
+    )
+    const top = container.querySelector('.bz-shell__top')!
+    expect(container.querySelector('.bz-shell__side')).toBeNull()
+    expect(container.querySelector('.bz-shell')).not.toHaveClass('is-collapsed')
+    expect(screen.queryByRole('button', { name: 'Expand menu' })).toBeNull()
+    expect(top).toHaveTextContent('Rota')
+    expect(top).toHaveTextContent('me')
+    expect(top.querySelectorAll('nav button')).toHaveLength(5)
+    expect(top.querySelector('[aria-current="page"]')).toHaveTextContent('Flights')
+    await user.click(top.querySelectorAll('nav button')[2])
+    expect(onChange).toHaveBeenCalledWith('bookings')
+  })
+
+  it('scrolls with the page only when asked, and only with the menu at the top', () => {
+    const shell = (props: object) => {
+      const { container, unmount } = render(
+        <AppShell groups={groups} value="home" onChange={() => {}} {...props}>
+          content
+        </AppShell>,
+      )
+      const page = container.querySelector('.bz-shell--page') != null
+      unmount()
+      return page
+    }
+    expect(shell({})).toBe(false)
+    expect(shell({ scroll: 'page' })).toBe(true)
+    expect(shell({ scroll: 'page', nav: 'side' })).toBe(false)
+  })
+
+  it('with nav side, marks the current screen, changes the screen and collapses the menu', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    const { container } = render(
+      <AppShell nav="side" groups={groups} value="flights" onChange={onChange}>
         content
       </AppShell>,
     )

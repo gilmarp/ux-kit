@@ -385,7 +385,8 @@ button {
 .bz-tab:hover {
   color: var(--bz-ink);
 }
-.bz-tab[aria-selected='true'] {
+.bz-tab[aria-selected='true'],
+.bz-tab[aria-current='page'] {
   background: var(--bz-grad-primary);
   color: #fff;
   font-weight: 700;
