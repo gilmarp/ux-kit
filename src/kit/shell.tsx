@@ -284,10 +284,16 @@ function useNotch<E extends HTMLElement>(on: boolean, spot: number, kind: NotchK
       const n = (v: number) => v.toFixed(2)
       // written with the notch in the top edge, y turns it upside down for the other one
       const y = (v: number) => n(kind.flip ? h - v : v)
+      // With no notch the edge is a straight line. The notch may be at a place outside of the bar,
+      // when no screen was picked yet, and its ends would draw a line out of the bar.
+      const cut =
+        open < 0.001
+          ? ''
+          : `L${n(xs)} ${y(0)}` +
+            `C${n(xs + half * 0.42)} ${y(0)} ${n(c - flat - half * 0.66)} ${y(d)} ${n(c - flat)} ${y(d)}L${n(c + flat)} ${y(d)}` +
+            `C${n(c + flat + half * 0.66)} ${y(d)} ${n(xe - half * 0.42)} ${y(0)} ${n(xe)} ${y(0)}`
       const shape =
-        `M0 ${y(rl)}Q0 ${y(0)} ${n(rl)} ${y(0)}L${n(xs)} ${y(0)}` +
-        `C${n(xs + half * 0.42)} ${y(0)} ${n(c - flat - half * 0.66)} ${y(d)} ${n(c - flat)} ${y(d)}L${n(c + flat)} ${y(d)}` +
-        `C${n(c + flat + half * 0.66)} ${y(d)} ${n(xe - half * 0.42)} ${y(0)} ${n(xe)} ${y(0)}` +
+        `M0 ${y(rl)}Q0 ${y(0)} ${n(rl)} ${y(0)}${cut}` +
         `L${n(w - rr)} ${y(0)}Q${w} ${y(0)} ${w} ${y(rr)}L${w} ${y(h - r)}Q${w} ${y(h)} ${w - r} ${y(h)}L${r} ${y(h)}Q0 ${y(h)} 0 ${y(h - r)}Z`
       for (const path of paths) path.setAttribute('d', shape)
       if (kind.pill) fab.style.width = `${n(s.wide)}px`
