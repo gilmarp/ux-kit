@@ -123,6 +123,75 @@ describe('AppShell', () => {
     expect(screen.getByRole('button', { name: 'Expand menu' })).toHaveAttribute('aria-expanded', 'false')
   })
 
+  it('with notch, the bar at the bottom has the notch and the round button on the current screen', () => {
+    const shell = (value: string, props: object = { notch: true }) =>
+      render(
+        <AppShell groups={groups} value={value} onChange={() => {}} {...props}>
+          content
+        </AppShell>,
+      ).container.querySelector('.bz-shell__bottom')!
+    const on = (bar: Element) => [...bar.querySelectorAll('.bz-shell__tab')].findIndex((tab) => tab.classList.contains('is-on'))
+
+    // the plain bar has none of it
+    const plain = shell('flights', {})
+    expect(plain).not.toHaveClass('bz-shell__bottom--notch')
+    expect(plain.querySelector('.bz-notch__fab')).toBeNull()
+    expect(on(plain)).toBe(-1)
+
+    const bar = shell('flights')
+    expect(bar).toHaveClass('bz-shell__bottom--notch')
+    expect(bar.querySelector('.bz-notch path')).not.toBeNull()
+    // the drawing is only for the eyes, the tabs are still the five buttons
+    expect(bar.querySelector('.bz-notch__fab')).toHaveAttribute('aria-hidden', 'true')
+    expect(bar.querySelectorAll('button')).toHaveLength(5)
+    expect(bar.querySelectorAll('.bz-notch__fab > span')).toHaveLength(5)
+    expect(on(bar)).toBe(1)
+    expect(bar.querySelectorAll('.bz-notch__fab > span')[1]).toHaveClass('is-on')
+    // a screen that is inside More puts the button on More
+    expect(on(shell('settings'))).toBe(4)
+    // a screen that is not in the menu has no button
+    expect(on(shell('other'))).toBe(-1)
+  })
+
+  it('with notch, the menu at the top has the button with the icon and the name of the current screen', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    const { container, rerender } = render(
+      <AppShell notch groups={groups} value="bookings" onChange={onChange}>
+        content
+      </AppShell>,
+    )
+    const tabs = container.querySelector('.bz-shell__tabs')!
+    expect(tabs).toHaveClass('bz-shell__tabs--notch')
+    expect(tabs.querySelector('.bz-notch path')).not.toBeNull()
+    // the menu is still the same five buttons
+    expect(tabs.querySelectorAll('button')).toHaveLength(5)
+    expect(tabs.querySelector('[aria-current="page"]')).toHaveTextContent('Bookings')
+    const fab = tabs.querySelector('.bz-notch__fab')!
+    expect(fab).toHaveAttribute('aria-hidden', 'true')
+    expect(fab.querySelectorAll(':scope > span')).toHaveLength(5)
+    expect(fab.querySelector('.is-on')).toHaveTextContent('Bookings12')
+    await user.click(tabs.querySelectorAll('button')[0])
+    expect(onChange).toHaveBeenCalledWith('home')
+    // jsdom has no layout, so the button goes straight to the new screen
+    rerender(
+      <AppShell notch groups={groups} value="home" onChange={onChange}>
+        content
+      </AppShell>,
+    )
+    expect(fab.querySelector('.is-on')).toHaveTextContent('Home')
+  })
+
+  it('the notch is not for the side menu, only for its bar at the bottom', () => {
+    const { container } = render(
+      <AppShell notch nav="side" groups={groups} value="home" onChange={() => {}}>
+        content
+      </AppShell>,
+    )
+    expect(container.querySelector('.bz-shell__side .bz-notch')).toBeNull()
+    expect(container.querySelector('.bz-shell__bottom')).toHaveClass('bz-shell__bottom--notch')
+  })
+
   it('the bottom bar shows four items and the rest goes in More', async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()

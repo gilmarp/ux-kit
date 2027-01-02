@@ -66,6 +66,7 @@ Each picture is cut from the example app, in the Oceano theme. Run the app and o
 <tr><td colspan="2"><b>PageHeader</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/page-header.png" width="780" alt="PageHeader"></td></tr>
 <tr><td colspan="2"><b>AppShell</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/app-shell.png" width="780" alt="AppShell"></td></tr>
 <tr><td colspan="2"><b>AppShell, side menu</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/app-shell-side.png" width="780" alt="AppShell, side menu"></td></tr>
+<tr><td colspan="2"><b>AppShell, notch</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/app-shell-notch.png" width="780" alt="AppShell, notch"></td></tr>
 <tr><td colspan="2"><b>StickyBar</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/sticky-bar.png" width="780" alt="StickyBar"></td></tr>
 <tr><td colspan="2"><b>Accordion</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/accordion.png" width="780" alt="Accordion"></td></tr>
 </table>
@@ -235,6 +236,14 @@ Up to version 0.6.2 the default was Portuguese. An app in Portuguese that update
 ```
 
 The shell takes the height of the parent element, and only the content scrolls. With `scroll="page"` the whole page scrolls, together with the bar at the top. The content width and the side space change with `--bz-shell-max` and `--bz-shell-gutter`.
+
+With `notch` the current screen is a button that sits in a notch of the bar. When the screen changes, the button hops to the new one and the notch goes with it. In the menu at the top the button hangs under the bar, with the icon and the name. On a narrow screen the bar at the bottom floats over the page and the button is a circle with the icon, and it stays on "More" when the current screen is inside it. The side menu does not change, only its bar at the bottom.
+
+```tsx
+<AppShell notch ... />
+```
+
+<img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/app-shell-notch-phone.png" width="300" alt="AppShell with notch on a phone">
 
 Until version 0.8 the side menu was the only one. If your app already uses `AppShell` and you want to keep it, add `nav="side"`.
 

@@ -118,6 +118,7 @@ function Shell() {
   return (
     <AppShell
       scroll="page"
+      notch
       brand={
         <div className="app-left">
           <a className="app-brand" href="#/flights">

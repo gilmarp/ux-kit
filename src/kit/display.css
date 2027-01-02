@@ -1196,6 +1196,217 @@ button.bz-list__main:hover b {
     display: flex;
   }
 }
+/* the bars with the notch (notch): the current screen is a button that sits in a notch of the bar and hops to the new one */
+/* The bar is one SVG path, so the notch can move and change its depth. */
+.bz-notch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.bz-notch path:last-child {
+  fill: var(--bz-surface-solid);
+  stroke: var(--bz-line);
+  stroke-width: 1;
+}
+/* the shadow, made of copies of the bar. See NotchShape */
+.bz-notch__sh {
+  fill: var(--bz-shade);
+  stroke: var(--bz-shade);
+  stroke-linejoin: round;
+  opacity: 0.01;
+  transform: translateY(6px);
+}
+[data-bz-mode='dark'] .bz-notch__sh {
+  opacity: 0.04;
+}
+/* the button that hops, moved by the script */
+.bz-notch__fab {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  background: var(--bz-grad-primary);
+  color: #fff;
+  box-shadow: var(--bz-shadow-pill);
+  pointer-events: none;
+  transform: scale(0);
+  will-change: transform;
+}
+.bz-notch__fab > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  transform: scale(0.7);
+  transition:
+    opacity 0.1s,
+    transform 0.16s;
+}
+.bz-notch__fab > span.is-on {
+  opacity: 1;
+  transform: none;
+}
+/* the menu at the top: the notch is in the bottom edge and the button hangs under it, with the icon and the name */
+.bz-shell__bar:has(.bz-shell__tabs--notch) {
+  position: relative;
+  z-index: 2;
+}
+/* The space around is for the shadow and for the button, so they are not cut when the menu scrolls to the side. */
+.bz-shell__tabs--notch {
+  max-width: calc(100% + 32px);
+  /* at the bottom: the button at the lowest point of the hop, and its shadow */
+  margin: -16px -16px -100px;
+  padding: 16px 16px 100px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+.bz-shell__rail {
+  position: relative;
+  flex: none;
+  display: flex;
+  box-sizing: border-box;
+  height: 48px;
+  padding: 0 24px;
+  pointer-events: auto;
+  /* the drawing of the bar goes behind the buttons */
+  isolation: isolate;
+}
+.bz-shell__rail > .bz-notch {
+  z-index: -1;
+}
+.bz-shell__tabs--notch .bz-tab,
+.bz-shell__tabs--notch .bz-tab[aria-current='page'] {
+  height: 48px;
+  background: none;
+  box-shadow: none;
+  font-weight: 600;
+}
+.bz-shell__tabs--notch .bz-tab[aria-current='page'] {
+  color: var(--bz-ink-2);
+}
+.bz-shell__tabs--notch .bz-tab:focus-visible {
+  outline-offset: -6px;
+}
+.bz-shell__tabs--notch .bz-tab > * {
+  transition:
+    opacity 0.14s,
+    transform 0.2s;
+}
+/* the icon and the name of the current screen drop out of the bar, they are inside the button */
+.bz-shell__tabs--notch .bz-tab[aria-current='page'] > * {
+  opacity: 0;
+  transform: translateY(8px) scale(0.9);
+}
+/* the line between the groups is shorter than the bar */
+.bz-shell__tabs--notch .bz-shell__set + .bz-shell__set {
+  border-left: 0;
+  background: linear-gradient(var(--bz-line-strong), var(--bz-line-strong)) left center / 1px 22px no-repeat;
+}
+.bz-shell__tabs--notch .bz-notch__fab {
+  height: 38px;
+  overflow: hidden;
+  border-radius: 19px;
+  font: 700 14px/1 var(--bz-font);
+  white-space: nowrap;
+}
+.bz-shell__tabs--notch .bz-notch__fab .bz-side__badge {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+/* the bar at the bottom: it floats, the notch is in the top edge and the button is a circle with the icon */
+.bz-shell__dock:has(> .bz-shell__bottom--notch) {
+  position: relative;
+  z-index: 1;
+}
+.bz-shell--page > .bz-shell__main > .bz-shell__dock:has(> .bz-shell__bottom--notch) {
+  z-index: var(--bz-z-sticky);
+  background: none;
+  backdrop-filter: none;
+}
+.bz-shell__bottom--notch {
+  position: relative;
+  box-sizing: border-box;
+  height: 64px;
+  margin: 0 12px 12px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.bz-shell__bottom--notch .bz-shell__tab {
+  position: relative;
+  place-items: center;
+  gap: 0;
+  padding: 0;
+  background: none;
+  font-weight: 800;
+}
+.bz-shell__bottom--notch .bz-shell__tab:focus-visible {
+  outline-offset: -4px;
+}
+/* the gray circle of the press */
+.bz-shell__bottom--notch .bz-shell__tab::before {
+  content: '';
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--bz-ink);
+  opacity: 0;
+  transform: scale(0.7);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+.bz-shell__bottom--notch .bz-shell__tab:not(.is-on):active::before {
+  opacity: 0.1;
+  transform: none;
+  transition-duration: 0.05s;
+}
+.bz-shell__bottom--notch .bz-shell__tab > svg {
+  grid-area: 1 / 1;
+  transition:
+    opacity 0.14s,
+    transform 0.2s;
+}
+.bz-shell__bottom--notch .bz-shell__tab > span {
+  grid-area: 1 / 1;
+  align-self: end;
+  box-sizing: border-box;
+  padding: 0 2px 12px;
+  color: var(--bz-primary-text);
+  opacity: 0;
+  transform: translateY(5px);
+  transition:
+    opacity 0.12s,
+    transform 0.12s;
+}
+/* the icon of the current tab leaves the bar, it is inside the round button */
+.bz-shell__bottom--notch .bz-shell__tab.is-on > svg {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.8);
+}
+/* the name comes only after the button lands */
+.bz-shell__bottom--notch .bz-shell__tab.is-on > span {
+  opacity: 1;
+  transform: none;
+  transition-duration: 0.22s;
+  transition-delay: 0.34s;
+}
+.bz-shell__bottom--notch .bz-notch__fab {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
 .bz-shell__sheet {
   position: absolute;
   inset: 0;
@@ -1228,6 +1439,13 @@ button.bz-list__main:hover b {
 }
 @media (prefers-reduced-motion: reduce) {
   .bz-shell__side {
+    transition: none;
+  }
+  .bz-shell__bottom--notch .bz-shell__tab > svg,
+  .bz-shell__bottom--notch .bz-shell__tab > span,
+  .bz-shell__bottom--notch .bz-shell__tab.is-on > span,
+  .bz-shell__tabs--notch .bz-tab > *,
+  .bz-notch__fab > span {
     transition: none;
   }
 }

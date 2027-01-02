@@ -445,6 +445,7 @@ export function KitPage() {
   const [shell, setShell] = useState<'home' | 'flights' | 'bookings' | 'team' | 'inbox' | 'settings'>('home')
   const [phone, setPhone] = useState<'pc' | 'phone'>('pc')
   const [shellNav, setShellNav] = useState<'top' | 'side'>('top')
+  const [shellNotch, setShellNotch] = useState<'plain' | 'notch'>('plain')
 
   return (
     <div className="kit">
@@ -959,7 +960,7 @@ export function KitPage() {
             </Button>
           </div>
         </Demo>
-        <Demo name="AppShell" code="<AppShell nav brand groups value onChange topbar />" wide>
+        <Demo name="AppShell" code="<AppShell nav notch brand groups value onChange topbar />" wide>
           <div className="kit-shell">
             <div className="kit-shell__opts">
               <Segmented
@@ -978,10 +979,19 @@ export function KitPage() {
                 value={phone}
                 onChange={setPhone}
               />
+              <Segmented
+                items={[
+                  { id: 'plain', label: tr('Plain', 'Simples') },
+                  { id: 'notch', label: tr('With notch', 'Com recorte') },
+                ]}
+                value={shellNotch}
+                onChange={setShellNotch}
+              />
             </div>
             <div className={phone === 'phone' ? 'kit-shell__frame kit-shell__frame--phone' : 'kit-shell__frame'}>
               <AppShell
                 nav={shellNav}
+                notch={shellNotch === 'notch'}
                 brand={
                   <>
                     <span className="kit-shell__logo">

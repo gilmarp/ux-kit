@@ -6,7 +6,7 @@ Everything comes from `import { ... } from '@gilmarp/ux-kit'`. The file in paren
 
 | I need | Use |
 | --- | --- |
-| App frame with the menu as buttons at the top (default), or as a side menu that collapses (`nav="side"`) | `AppShell` |
+| App frame with the menu as buttons at the top (default), or as a side menu that collapses (`nav="side"`). With `notch` the current screen is a button in a notch of the bar, that hops when the screen changes | `AppShell` |
 | Only the side menu | `Sidebar` |
 | Page title with breadcrumbs and buttons | `PageHeader` |
 | Breadcrumbs | `Breadcrumbs` (pass `onNavigate` for the app router) |

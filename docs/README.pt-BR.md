@@ -66,6 +66,7 @@ Cada imagem é um recorte do app de exemplo, no tema Oceano. Rode o app e abra `
 <tr><td colspan="2"><b>PageHeader</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/page-header.png" width="780" alt="PageHeader"></td></tr>
 <tr><td colspan="2"><b>AppShell</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/app-shell.png" width="780" alt="AppShell"></td></tr>
 <tr><td colspan="2"><b>AppShell, menu lateral</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/app-shell-side.png" width="780" alt="AppShell, menu lateral"></td></tr>
+<tr><td colspan="2"><b>AppShell, recorte</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/app-shell-notch.png" width="780" alt="AppShell, recorte"></td></tr>
 <tr><td colspan="2"><b>StickyBar</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/sticky-bar.png" width="780" alt="StickyBar"></td></tr>
 <tr><td colspan="2"><b>Accordion</b><br><img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/accordion.png" width="780" alt="Accordion"></td></tr>
 </table>
@@ -233,6 +234,14 @@ O `AppShell` é a moldura do app: marca, menu, ações e conteúdo. O menu é um
 ```
 
 A moldura ocupa a altura do elemento pai, e só o conteúdo rola. Com `scroll="page"` a página inteira rola, junto com a barra de cima. A largura do conteúdo e o espaço dos lados mudam com `--bz-shell-max` e `--bz-shell-gutter`.
+
+Com `notch` a tela atual é um botão que fica em um recorte da barra. Quando a tela muda, o botão pula para a nova e o recorte vai junto. No menu de cima o botão fica pendurado embaixo da barra, com o ícone e o nome. Em tela estreita a barra de baixo flutua sobre a página e o botão é um círculo com o ícone, e ele fica no "Mais" quando a tela atual está dentro dele. O menu lateral não muda, só a barra de baixo dele.
+
+```tsx
+<AppShell notch ... />
+```
+
+<img src="https://raw.githubusercontent.com/gilmarp/ux-kit/main/docs/components/app-shell-notch-phone.png" width="300" alt="AppShell com recorte no celular">
 
 Até a versão 0.8 só existia o menu lateral. Se o seu app já usa o `AppShell` e você quer manter esse menu, coloque `nav="side"`.
 

@@ -74,7 +74,7 @@ const columns: Column<Person>[] = [
 </AppShell>
 ```
 
-`AppShell` takes the height of the parent element, so the parent needs a height (for example `height: 100vh`). With `scroll="page"` the whole page scrolls and the parent needs no height. The menu is at the top by default. Use `nav="side"` for an app with many screens or many groups.
+`AppShell` takes the height of the parent element, so the parent needs a height (for example `height: 100vh`). With `scroll="page"` the whole page scrolls and the parent needs no height. The menu is at the top by default. Use `nav="side"` for an app with many screens or many groups. With `notch` the current screen is a button in a notch of the bar, that hops when the screen changes. It works in the menu at the top and in the bar that replaces the menu on a narrow screen.
 
 ## Rules of use
 
