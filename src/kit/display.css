@@ -1228,6 +1228,8 @@ button.bz-list__main:hover b {
   left: 0;
   top: 0;
   display: grid;
+  /* one column with the width of the button. Without it the column takes the width of the longest name and the others are not in the middle */
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   background: var(--bz-grad-primary);
   color: #fff;
